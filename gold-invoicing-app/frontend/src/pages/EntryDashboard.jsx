@@ -9,7 +9,7 @@ const EntryDashboard = () => {
     const [entryType, setEntryType] = useState('');
     const [form, setForm] = useState({
         dated: new Date().toISOString().slice(0, 10),
-        bank: false,
+        bank: true,
         remark_text: null,
         bill_no: null,
         purity: null,
@@ -144,33 +144,90 @@ const EntryDashboard = () => {
             case 'bill':
                 return (
                     <>
-                        <input className="entry-dashboard__input" placeholder="Bill No" value={form.bill_no} onChange={(e) => handleChange('bill_no', e.target.value)} />
-                        <div></div >
-                        Weight Details: <span></span>
-                        <input className="entry-dashboard__input" placeholder="Purity" value={form.purity} onChange={(e) => handleChange('purity', e.target.value)} />
-                        <input
-                            className="entry-dashboard__input"
-                            placeholder="Weight (wt)"
-                            type="number"
-                            value={parseFloat(form.wt).toFixed(3) || ''}
-                            onChange={(e) => handleChange('wt', parseFloat(e.target.value) || 0)}
-                        />
-                        <input className="entry-dashboard__input" placeholder="Rate" type="number" value={form.rate} onChange={(e) => handleChange('rate', e.target.value)} />
-                        <div></div>
-                        Taxes: <span></span>
-                        <input className="entry-dashboard__input" placeholder="CGST" type="number" value={form.cgst} onChange={(e) => handleChange('cgst', e.target.value)} />
-                        <input className="entry-dashboard__input" placeholder="SGST" type="number" value={form.sgst} onChange={(e) => handleChange('sgst', e.target.value)} />
-                        <input className="entry-dashboard__input" placeholder="IGST" type="number" value={form.igst} onChange={(e) => handleChange('igst', e.target.value)} />
-                        <button
-                            type="button"
-                            className={`entry-dashboard__button ${form.is_debit ? 'entry-dashboard__button--debit' : 'entry-dashboard__button--credit'}`}
-                            onClick={() => handleChange('is_debit', !form.is_debit)}
-                        >
-                            {form.is_debit ? 'Debit' : 'Credit'}
-                        </button>
+                        <div className="entry-dashboard__field">
+                            <label>Bill No</label>
+                            <input
+                                className="entry-dashboard__input"
+                                placeholder="Bill No"
+                                value={form.bill_no}
+                                onChange={(e) => handleChange('bill_no', e.target.value)}
+                            />
+                        </div>
+
+                        <div className="entry-dashboard__field">
+                            <div className="entry-dashboard__button-group">
+                                <input
+                                    className="entry-dashboard__input"
+                                    placeholder="Purity"
+                                    value={form.purity}
+                                    onChange={(e) => handleChange('purity', e.target.value)}
+                                />
+                                {['18CT', '18CT HUID', '22CT', '22CT HUID', '99.5', '99.99', 'HUID'].map((option) => (
+                                    <button
+                                        key={option}
+                                        type="button"
+                                        className={`entry-dashboard__button ${form.purity === option ? 'entry-dashboard__button--active' : ''}`}
+                                        onClick={() => handleChange('purity', option)}
+                                    >
+                                        {option}
+                                    </button>
+                                ))}
+                                <label>Weight Details</label>
+                            </div>
+                            <input
+                                className="entry-dashboard__input"
+                                placeholder="Weight"
+                                type="number"
+                                value={form.wt || ''}
+                                onChange={(e) => handleChange('wt', parseFloat(e.target.value) || 0)}
+                            />
+                            <input
+                                className="entry-dashboard__input"
+                                placeholder="Rate"
+                                type="number"
+                                value={form.rate || ''}
+                                onChange={(e) => handleChange('rate', parseFloat(e.target.value) || 0)}
+                            />
+                        </div>
+
+                        <div className="entry-dashboard__field">
+                            <label>Taxes</label>
+                            <input
+                                className="entry-dashboard__input"
+                                placeholder="CGST"
+                                type="number"
+                                value={form.cgst}
+                                onChange={(e) => handleChange('cgst', parseFloat(e.target.value) || 0)}
+                            />
+                            <input
+                                className="entry-dashboard__input"
+                                placeholder="SGST"
+                                type="number"
+                                value={form.sgst}
+                                onChange={(e) => handleChange('sgst', parseFloat(e.target.value) || 0)}
+                            />
+                            <input
+                                className="entry-dashboard__input"
+                                placeholder="IGST"
+                                type="number"
+                                value={form.igst}
+                                onChange={(e) => handleChange('igst', parseFloat(e.target.value) || 0)}
+                            />
+                        </div>
+
+                        <div className="entry-dashboard__button-group">
+                            <button
+                                type="button"
+                                className={`entry-dashboard__button ${form.is_debit ? 'entry-dashboard__button--debit' : 'entry-dashboard__button--credit'}`}
+                                onClick={() => handleChange('is_debit', !form.is_debit)}
+                            >
+                                {form.is_debit ? 'Debit' : 'Credit'}
+                            </button>
+                        </div>
+
                         <div className="entry-dashboard__summary">
                             <strong>Formatted Amount: </strong>
-                            {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(form.amount || 0)}
+                            {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(form.wt * form.rate * (1 + (form.cgst + form.sgst + form.igst) / 100) || 0)}
                             <span>
                                 {form.is_debit ? ' Debited' : ' Credited'}
                             </span>
@@ -230,7 +287,7 @@ const EntryDashboard = () => {
                                         value={form.purity}
                                         onChange={(e) => handleChange('purity', e.target.value)}
                                     />
-                                    {['18CT', '22CT', '99.5', '99.99'].map((option) => (
+                                    {['18CT', '18CT HUID', '22CT', '22CT HUID', '99.5', '99.99', 'HUID'].map((option) => (
                                         <button
                                             key={option}
                                             type="button"

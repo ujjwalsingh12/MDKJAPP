@@ -19,10 +19,10 @@ const CreateBill = () => {
   const [customerSearchTerm, setCustomerSearchTerm] = useState('');
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
   const storeInfo = {
-    storeName: 'MDKJ JEWELLERS',
-    storeAddress: 'Shop No. 45, Birhana Road\nKanpur, Uttar Pradesh 208001',
-    phone: '+91 98765 12345',
-    email: 'mdkjjewellers@gmail.com'
+    storeName: 'M.D.K.J. JEWELLERS',
+    storeAddress: '442, Badshahi Mandi (Near Johnston Ganj), Prayagraj, Uttar Pradesh 211003',
+    phone: '0532-2402777, 9415305898, 9415020419',
+    email: 'mdkjjewellers2009@gmail.com'
   };
 
 
@@ -57,7 +57,7 @@ const CreateBill = () => {
 
   // --- State for bill header information ---
   const [billHeader, setBillHeader] = useState({
-    billNumber: 'BILL-' + Date.now().toString().slice(-6),
+    billNumber: Date.now().toString().slice(-6) + ' /' + (d => `${d.getMonth() < 3 ? d.getFullYear() - 1 : d.getFullYear()}`.slice(-2) + '-' + `${d.getMonth() < 3 ? d.getFullYear() : d.getFullYear() + 1}`.slice(-2))(new Date()),
     date: new Date().toISOString().split('T')[0],
     customerName: '',
     customerPhone: '',
@@ -399,6 +399,17 @@ const CreateBill = () => {
               className="create-bill__input"
               value={billHeader.date}
               onChange={(e) => handleHeaderChange('date', e.target.value)}
+            />
+          </div>
+
+          {/* Bill Number */}
+          <div className="create-bill__form-group">
+            <label className="create-bill__label">Bill Number:</label>
+            <input
+              type="text"
+              className="create-bill__input"
+              value={billHeader.billNumber}
+              onChange={(e) => handleHeaderChange('billNumber', e.target.value)}
             />
           </div>
         </div>
@@ -792,10 +803,6 @@ const CreateBill = () => {
                 style={{ ...buttonStyle, backgroundColor: '#ffc107', color: 'black', fontSize: '16px', padding: '12px 24px' }}
                 onClick={async () => {
                   // Validation checks
-                  if (!billHeader.customerName || !billHeader.customerPhone || !billHeader.customerAddress) {
-                    alert('Please fill all mandatory customer details.');
-                    return;
-                  }
 
                   const customerExists = customers.some(customer => customer.gstin === billHeader.customerGstin);
                   if (!customerExists && billHeader.customerGstin) {

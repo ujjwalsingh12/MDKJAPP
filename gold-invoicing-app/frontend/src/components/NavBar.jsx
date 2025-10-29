@@ -34,6 +34,7 @@ export default function NavBar() {
         { to: '/create-bill', label: 'Create Bill' },
         { to: '/UnifiedEntryForm', label: 'Unified Entry Form' },
         { to: '/accounts', label: 'Accounts' },
+        { to: '/view/Summary', label: 'Summary' },
     ];
 
     return (

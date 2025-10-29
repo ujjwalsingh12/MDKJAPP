@@ -75,3 +75,7 @@ export const deleteRecord = (table, id, remark_text = null) =>
         entry_id: id,
         remark_text  // Optional, can be used for audit
     });
+
+export const createCustomer = async (customerData) => {
+    return axios.post(`${API_BASE}/customer_details/add`, customerData);
+};

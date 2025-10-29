@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-// import { createCustomer } from '../api/index'; // Uncomment and implement this API call
+import { createCustomer } from '../api/index'; // Uncomment and implement this API call
 import '../pages/EntryDashboard.css';
 const initialState = {
     gstin: '',
@@ -19,7 +19,7 @@ const NewCustomerForm = ({ onSuccess }) => {
     };
 
     const validate = () => {
-        if (!form.gstin || form.gstin.length < 5) return "GSTIN is required";
+        if (!form.gstin || form.gstin.length < 3) return "GSTIN is required";
         if (!form.name) return "Name is required";
         // Optionally add more validation here
         return '';
@@ -35,7 +35,7 @@ const NewCustomerForm = ({ onSuccess }) => {
         }
         setLoading(true);
         try {
-            // await createCustomer(form); // Implement this API call
+            await createCustomer(form); // Implement this API call
             setLoading(false);
             alert('Customer created successfully!');
             setForm(initialState);

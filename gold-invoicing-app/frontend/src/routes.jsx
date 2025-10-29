@@ -22,6 +22,7 @@ import Stock from './pages/Stock';
 import Journal from './pages/Journal';
 import Bill from './pages/Bill';
 import CreateBill from './components/CreateBill';
+import Summary from './components/Summary';
 
 
 const AppRoutes = () => (
@@ -44,6 +45,7 @@ const AppRoutes = () => (
             <Route path="/entry-dashboard" element={<EntryDashboard />} />
             <Route path="/accounts" element={<Accounts />} />
             <Route path="/view-tables" element={<ViewTables />} />
+            <Route path="/view/summary" element={<Summary />} />
         </Routes>
     </Router>
 );
