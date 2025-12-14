@@ -3,6 +3,7 @@ import { fetchAll, fetchByGSTIN } from "../api";
 import ViewTables from "../components/ViewTables";
 import CreateCustomer from "../components/CreateCustomer";
 import "./Accounts.css";
+import "../pages/EntryDashboard.css";
 
 export default function Accounts() {
     const [customers, setCustomers] = useState([]);
@@ -155,10 +156,8 @@ export default function Accounts() {
                 </div>
 
                 {selectedCustomer && (
-                    <div className="accounts__customer-block">
-                        <div className="accounts__customer-title">
-                            Transactions for: <strong>{selectedCustomer.name}</strong>
-                        </div>
+                    <div className="accounts__customer-block css-reset">
+                        Transactions for: <strong>{selectedCustomer.name}</strong>
                         <div className="accounts__customer-meta">GSTIN: {selectedCustomer.gstin}</div>
 
                         <div className="accounts__table-wrap">
@@ -169,16 +168,6 @@ export default function Accounts() {
                         </div>
                     </div>
                 )}
-            </section>
-
-            {/* Section 3: Create Customer (styled wrapper) */}
-            <section className="accounts__card">
-                <div className="accounts__card-head">
-                    <h3 className="accounts__card-title">Add New Customer</h3>
-                </div>
-                <div className="accounts__create-customer">
-                    <CreateCustomer />
-                </div>
             </section>
         </div>
     );

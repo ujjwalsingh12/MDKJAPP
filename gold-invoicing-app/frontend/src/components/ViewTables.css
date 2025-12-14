@@ -136,7 +136,8 @@ body.dark-mode .view-tables__header-cell {
 body.dark-mode .view-tables__header-cell:hover {
     background: linear-gradient(180deg,
             rgba(255, 255, 255, 0.06),
-            rgba(0, 0, 0, 0.22));
+            rgba(0, 0, 0, 0.22),
+            color-mix(in srgb, var(--vt-accent) 10%, transparent));
 }
 
 .view-tables__header-cell--sortable.asc::after,
@@ -184,12 +185,12 @@ body.dark-mode .view-tables__row:nth-child(even) {
 
 .view-tables__row:hover {
     background: linear-gradient(180deg,
-            rgba(255, 255, 255, 0.7),
-            rgba(0, 0, 0, 0.02));
+            rgba(255, 255, 255, 0.85),
+            color-mix(in srgb, var(--vt-accent) 10%, transparent));
 }
 
 body.dark-mode .view-tables__row:hover {
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(200, 200, 255, 0.04);
 }
 
 .view-tables__row--active {

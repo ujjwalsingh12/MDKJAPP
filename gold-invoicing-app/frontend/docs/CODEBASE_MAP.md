@@ -1,6 +1,6 @@
 # Codebase Map
 - Project root: `/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend`
-- Generated: `2025-12-14T19:57:29.403948`
+- Generated: `2025-12-14T22:46:13.659599`
 
 ---
 ## Quick Index
@@ -32,6 +32,7 @@
   - `src/components/CreateCustomer.jsx`
   - `src/components/ViewTables.jsx`
   - `src/pages/Accounts.jsx`
+  - `src/pages/CreateCustomerPage.jsx`
   - `src/pages/EntryDashboard.jsx`
 
 ### `src/components/BillHeaderForm.jsx`
@@ -83,6 +84,7 @@
   - `src/pages/EntryDashboard.css`
 - **Used by (reverse deps):**
   - `src/pages/Accounts.jsx`
+  - `src/pages/CreateCustomerPage.jsx`
 
 ### `src/components/Dashboardx.jsx`
 - **Default export:** `Dashboardx`
@@ -91,8 +93,6 @@
   - `react`
 
 ### `src/components/DataTable.jsx`
-- **Used by (reverse deps):**
-  - `src/pages/Accounts.jsx`
 
 ### `src/components/Header.jsx`
 - **Default export:** `Header`
@@ -201,6 +201,7 @@
   - `src/components/Summary.jsx`
   - `src/pages/Accounts.jsx`
   - `src/pages/Bill.jsx`
+  - `src/pages/CreateCustomerPage.jsx`
   - `src/pages/EntryDashboard.jsx`
   - `src/pages/Journal.jsx`
   - `src/pages/Stock.jsx`
@@ -231,19 +232,18 @@
 
 ### `src/pages/Accounts.jsx`
 - **Functions (detected):** `handleCustomerSearch`, `handleCustomerSelect`, `loadCustomers`, `loadMetrics`
-- **External imports:**
-  - `bootstrap/dist/css/bootstrap.min.css`
-  - `bootstrap/dist/js/bootstrap.bundle.min.js`
 - **Local imports:**
   - `../api` → `src/api/index.jsx`
-  - `../components/DataTable` → `src/components/DataTable.jsx`
   - `../components/ViewTables` → `src/components/ViewTables.jsx`
   - `../components/CreateCustomer` → `src/components/CreateCustomer.jsx`
+  - `./Accounts.css` → `src/pages/Accounts.css`
+  - `../pages/EntryDashboard.css` → `src/pages/EntryDashboard.css`
 - **Depends on (resolved local):**
   - `src/api/index.jsx`
   - `src/components/CreateCustomer.jsx`
-  - `src/components/DataTable.jsx`
   - `src/components/ViewTables.jsx`
+  - `src/pages/Accounts.css`
+  - `src/pages/EntryDashboard.css`
 - **Used by (reverse deps):**
   - `src/routes.jsx`
 
@@ -258,6 +258,23 @@
   - `../components/ViewTables` → `src/components/ViewTables.jsx`
 - **Depends on (resolved local):**
   - `src/components/ViewTables.jsx`
+- **Used by (reverse deps):**
+  - `src/routes.jsx`
+
+### `src/pages/CreateCustomerPage.jsx`
+- **Functions (detected):** `handleCustomerSearch`, `handleCustomerSelect`, `loadCustomers`, `loadMetrics`
+- **Local imports:**
+  - `../api` → `src/api/index.jsx`
+  - `../components/ViewTables` → `src/components/ViewTables.jsx`
+  - `../components/CreateCustomer` → `src/components/CreateCustomer.jsx`
+  - `./Accounts.css` → `src/pages/Accounts.css`
+  - `../pages/EntryDashboard.css` → `src/pages/EntryDashboard.css`
+- **Depends on (resolved local):**
+  - `src/api/index.jsx`
+  - `src/components/CreateCustomer.jsx`
+  - `src/components/ViewTables.jsx`
+  - `src/pages/Accounts.css`
+  - `src/pages/EntryDashboard.css`
 - **Used by (reverse deps):**
   - `src/routes.jsx`
 
@@ -326,6 +343,7 @@
   - `./pages/EntryDashboard` → `src/pages/EntryDashboard.jsx`
   - `./pages/Accounts` → `src/pages/Accounts.jsx`
   - `./components/Summary` → `src/components/Summary.jsx`
+  - `./pages/CreateCustomerPage` → `src/pages/CreateCustomerPage.jsx`
 - **Depends on (resolved local):**
   - `src/components/CreateBill.jsx`
   - `src/components/NavBar.jsx`
@@ -333,6 +351,7 @@
   - `src/components/Summary.jsx`
   - `src/pages/Accounts.jsx`
   - `src/pages/Bill.jsx`
+  - `src/pages/CreateCustomerPage.jsx`
   - `src/pages/Dashboard.jsx`
   - `src/pages/EntryDashboard.jsx`
   - `src/pages/Journal.jsx`
@@ -349,6 +368,10 @@
 ---
 ## Other files (listed, not parsed)
 - `README.md`
+- `docs/CODEBASE_MAP.md`
+- `docs/CSS_MAP.md`
+- `docs/codebase_map.json`
+- `docs/css_map.json`
 - `package.json`
 - `src/components/BillGenerator.css`
 - `src/components/CreateBill.css`
@@ -356,4 +379,5 @@
 - `src/components/NavBar.css`
 - `src/components/Sidebar.css`
 - `src/components/ViewTables.css`
+- `src/pages/Accounts.css`
 - `src/pages/EntryDashboard.css`

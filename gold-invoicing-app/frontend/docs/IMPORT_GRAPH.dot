@@ -20,9 +20,11 @@ digraph Imports {
   "src/main.jsx" -> "src/routes.jsx";
   "src/pages/Accounts.jsx" -> "src/api/index.jsx";
   "src/pages/Accounts.jsx" -> "src/components/CreateCustomer.jsx";
-  "src/pages/Accounts.jsx" -> "src/components/DataTable.jsx";
   "src/pages/Accounts.jsx" -> "src/components/ViewTables.jsx";
   "src/pages/Bill.jsx" -> "src/components/ViewTables.jsx";
+  "src/pages/CreateCustomerPage.jsx" -> "src/api/index.jsx";
+  "src/pages/CreateCustomerPage.jsx" -> "src/components/CreateCustomer.jsx";
+  "src/pages/CreateCustomerPage.jsx" -> "src/components/ViewTables.jsx";
   "src/pages/Dashboard.jsx" -> "src/pages/EntryDashboard.jsx";
   "src/pages/EntryDashboard.jsx" -> "src/api/index.jsx";
   "src/pages/EntryDashboard.jsx" -> "src/components/ViewTables.jsx";
@@ -34,6 +36,7 @@ digraph Imports {
   "src/routes.jsx" -> "src/components/Summary.jsx";
   "src/routes.jsx" -> "src/pages/Accounts.jsx";
   "src/routes.jsx" -> "src/pages/Bill.jsx";
+  "src/routes.jsx" -> "src/pages/CreateCustomerPage.jsx";
   "src/routes.jsx" -> "src/pages/Dashboard.jsx";
   "src/routes.jsx" -> "src/pages/EntryDashboard.jsx";
   "src/routes.jsx" -> "src/pages/Journal.jsx";
