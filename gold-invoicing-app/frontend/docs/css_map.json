@@ -1,0 +1,1098 @@
+{
+  "project_root": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend",
+  "generated_at": "2025-12-14T20:24:18.806487",
+  "files": {
+    "eslint.config.js": {
+      "rel_path": "eslint.config.js",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/DarkModeContext.jsx": {
+      "rel_path": "src/DarkModeContext.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/api/index.jsx": {
+      "rel_path": "src/api/index.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/BillGenerator.css": {
+      "rel_path": "src/components/BillGenerator.css",
+      "kind": "css",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {
+        "classes": [
+          "add-item-button",
+          "amount-in-words",
+          "bill-info",
+          "bill-preview",
+          "button",
+          "container",
+          "controls",
+          "customer-dropdown",
+          "customer-option",
+          "delete-button",
+          "edit-button",
+          "form-grid",
+          "header-section",
+          "input",
+          "input-group",
+          "label",
+          "print-bill-button",
+          "print-hide",
+          "save-button",
+          "selected-row",
+          "store-info",
+          "table",
+          "thank-you-message",
+          "totals-section",
+          "totals-table",
+          "usage-instructions"
+        ],
+        "ids": [
+          "c82333",
+          "ccc",
+          "ced4da",
+          "dc3545",
+          "ddd",
+          "dee2e6",
+          "e3f2fd",
+          "e9ecef",
+          "eee",
+          "f0f0f0",
+          "f5f5f5",
+          "f8f9fa",
+          "f9f9f9",
+          "fcfcfc",
+          "fff",
+          "ffffff"
+        ],
+        "keyframes": [],
+        "variables": []
+      }
+    },
+    "src/components/BillHeaderForm.jsx": {
+      "rel_path": "src/components/BillHeaderForm.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [
+        "color",
+        "gridColumn",
+        "marginBottom",
+        "minHeight",
+        "padding",
+        "position",
+        "resize"
+      ],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/BillPreview.jsx": {
+      "rel_path": "src/components/BillPreview.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [
+        "backgroundColor",
+        "border",
+        "borderBottom",
+        "borderRadius",
+        "boxShadow",
+        "color",
+        "display",
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "justifyContent",
+        "lineHeight",
+        "margin",
+        "marginBottom",
+        "marginTop",
+        "maxWidth",
+        "padding",
+        "paddingBottom",
+        "textAlign",
+        "whiteSpace"
+      ],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/CreateBill.css": {
+      "rel_path": "src/components/CreateBill.css",
+      "kind": "css",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {
+        "classes": [
+          "amount-in-words",
+          "amount_in_words",
+          "bill-customer",
+          "bill-customer-detail",
+          "bill-customer-name",
+          "bill-header",
+          "bill-info",
+          "bill-metadata",
+          "bill-metadata-line",
+          "bill-preview",
+          "bill-section-title",
+          "bill-store-address",
+          "bill-store-address-line",
+          "bill-store-contact",
+          "bill-subtitle",
+          "bill-title",
+          "bill-totals-container",
+          "bill-totals-label",
+          "bill-totals-table",
+          "bill-totals-value",
+          "bold-cell",
+          "bottom-fixed",
+          "container",
+          "controlStyle",
+          "create-bill__button",
+          "create-bill__button--delete",
+          "create-bill__button--edit",
+          "create-bill__button--print",
+          "create-bill__button--save",
+          "create-bill__dropdown",
+          "create-bill__dropdown-item",
+          "create-bill__dropdown-item--hover",
+          "create-bill__editable-text",
+          "create-bill__editable-text--bold",
+          "create-bill__form-grid",
+          "create-bill__form-group",
+          "create-bill__form-group--relative",
+          "create-bill__header-section",
+          "create-bill__header-title",
+          "create-bill__input",
+          "create-bill__input--small",
+          "create-bill__is-editing",
+          "create-bill__label",
+          "create-bill__table",
+          "create-bill__table-cell",
+          "create-bill__table-cell--bold",
+          "create-bill__table-cell--center",
+          "create-bill__table-cell--header",
+          "create-bill__table-cell--right",
+          "create-bill__table-head",
+          "create-bill__table-row",
+          "create-bill__table-row--highlight",
+          "create-bill__textarea",
+          "create-bill__thank-you",
+          "create-bill__totals",
+          "dark-mode",
+          "footer-note",
+          "grand-total",
+          "grand-total-label",
+          "grand-total-value",
+          "hallmark-row",
+          "hallmarking-input",
+          "indent",
+          "label",
+          "navbar",
+          "print-hide",
+          "right-align",
+          "separator",
+          "shaded-cell",
+          "value"
+        ],
+        "ids": [
+          "aaa",
+          "b0bec5",
+          "b71c1c",
+          "ccc",
+          "d4af37",
+          "dc3545",
+          "ddd",
+          "e0dcd2",
+          "e0e0e0",
+          "e8f0fe",
+          "eee",
+          "f0f0f0",
+          "f5f5f5",
+          "fdf6ec",
+          "fff",
+          "ffffff",
+          "hallmarking_total_label",
+          "hallmarking_total_value"
+        ],
+        "keyframes": [],
+        "variables": [
+          "--accent-dark",
+          "--accent-light",
+          "--bg-dark",
+          "--bg-light",
+          "--input-border-dark",
+          "--input-border-light",
+          "--is-editing-bg",
+          "--label-dark",
+          "--print",
+          "--table-header-bg-light",
+          "--table-highlight-dark",
+          "--table-highlight-light",
+          "--text-dark",
+          "--text-light",
+          "--thankyou-text-dark"
+        ]
+      }
+    },
+    "src/components/CreateBill.jsx": {
+      "rel_path": "src/components/CreateBill.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "./CreateBill.css",
+          "resolved": "src/components/CreateBill.css",
+          "kind": "side-effect",
+          "alias": null
+        }
+      ],
+      "used_classes": [
+        "amount-in-words",
+        "bill-customer",
+        "bill-customer-detail",
+        "bill-customer-name",
+        "bill-header",
+        "bill-info",
+        "bill-metadata",
+        "bill-metadata-line",
+        "bill-preview",
+        "bill-section-title",
+        "bill-store-address",
+        "bill-store-address-line",
+        "bill-store-contact",
+        "bill-subtitle",
+        "bill-title",
+        "bill-totals-container",
+        "bill-totals-label",
+        "bill-totals-table",
+        "bill-totals-value",
+        "bold-cell",
+        "bottom-fixed",
+        "controlStyle",
+        "create-bill__button",
+        "create-bill__button--add",
+        "create-bill__button--delete",
+        "create-bill__dropdown",
+        "create-bill__dropdown-item",
+        "create-bill__editable-text",
+        "create-bill__editable-text--bold",
+        "create-bill__form-grid",
+        "create-bill__form-group",
+        "create-bill__form-group--relative",
+        "create-bill__header-section",
+        "create-bill__header-title",
+        "create-bill__input",
+        "create-bill__input--small",
+        "create-bill__label",
+        "create-bill__table",
+        "create-bill__table-body",
+        "create-bill__table-cell",
+        "create-bill__table-cell--bold",
+        "create-bill__table-cell--center",
+        "create-bill__table-cell--header",
+        "create-bill__table-cell--right",
+        "create-bill__table-head",
+        "create-bill__table-row",
+        "create-bill__table-row--header",
+        "create-bill__textarea",
+        "grand-total-label",
+        "grand-total-value",
+        "indent",
+        "print-hide",
+        "right-align"
+      ],
+      "used_ids": [
+        "hallmarking_total_label",
+        "hallmarking_total_value"
+      ],
+      "used_inline_style_keys": [
+        "alignItems",
+        "alignSelf",
+        "backgroundColor",
+        "border",
+        "borderRadius",
+        "color",
+        "display",
+        "fontSize",
+        "fontStyle",
+        "fontWeight",
+        "gap",
+        "lineHeight",
+        "margin",
+        "marginTop",
+        "padding",
+        "paddingLeft",
+        "textAlign",
+        "whiteSpace",
+        "width"
+      ],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/CreateCustomer.jsx": {
+      "rel_path": "src/components/CreateCustomer.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "../pages/EntryDashboard.css",
+          "resolved": "src/pages/EntryDashboard.css",
+          "kind": "side-effect",
+          "alias": null
+        }
+      ],
+      "used_classes": [
+        "entry-dashboard__container",
+        "entry-dashboard__field",
+        "entry-dashboard__form",
+        "entry-dashboard__input",
+        "entry-dashboard__submit-button",
+        "entry-dashboard__textarea",
+        "entry-dashboard__title"
+      ],
+      "used_ids": [],
+      "used_inline_style_keys": [
+        "color",
+        "marginBottom"
+      ],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/Dashboardx.jsx": {
+      "rel_path": "src/components/Dashboardx.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [
+        "dashboard",
+        "lead",
+        "p-4"
+      ],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/DataTable.jsx": {
+      "rel_path": "src/components/DataTable.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/Header.jsx": {
+      "rel_path": "src/components/Header.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [
+        "bg-primary",
+        "header",
+        "p-4",
+        "text-white"
+      ],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/ItemsTable.css": {
+      "rel_path": "src/components/ItemsTable.css",
+      "kind": "css",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {
+        "classes": [
+          "table"
+        ],
+        "ids": [
+          "ddd",
+          "f2f2f2"
+        ],
+        "keyframes": [],
+        "variables": []
+      }
+    },
+    "src/components/ItemsTable.jsx": {
+      "rel_path": "src/components/ItemsTable.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [
+        "backgroundColor",
+        "cursor",
+        "marginBottom",
+        "textAlign",
+        "width"
+      ],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/NavBar.css": {
+      "rel_path": "src/components/NavBar.css",
+      "kind": "css",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {
+        "classes": [
+          "active",
+          "bg-dark",
+          "btn",
+          "btn-outline-secondary",
+          "container-fluid",
+          "dark-mode",
+          "nav-item",
+          "nav-link",
+          "navbar",
+          "navbar-nav",
+          "text-white"
+        ],
+        "ids": [
+          "e0e0e0",
+          "ffffff"
+        ],
+        "keyframes": [],
+        "variables": []
+      }
+    },
+    "src/components/NavBar.jsx": {
+      "rel_path": "src/components/NavBar.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "./NavBar.css",
+          "resolved": "src/components/NavBar.css",
+          "kind": "side-effect",
+          "alias": null
+        }
+      ],
+      "used_classes": [
+        "btn",
+        "btn-outline-secondary",
+        "collapse",
+        "container-fluid",
+        "fs-4",
+        "fw-bold",
+        "ms-auto",
+        "navbar-brand",
+        "navbar-collapse",
+        "navbar-nav",
+        "navbar-toggler",
+        "navbar-toggler-icon"
+      ],
+      "used_ids": [
+        "navbarNav"
+      ],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/PrintPreview.jsx": {
+      "rel_path": "src/components/PrintPreview.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [
+        "backgroundColor",
+        "borderBottom",
+        "boxShadow",
+        "color",
+        "display",
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "justifyContent",
+        "lineHeight",
+        "margin",
+        "marginBottom",
+        "marginTop",
+        "maxWidth",
+        "padding",
+        "paddingBottom",
+        "textAlign",
+        "whiteSpace"
+      ],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/ReceiptPage.jsx": {
+      "rel_path": "src/components/ReceiptPage.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "./ItemsTable",
+          "resolved": "src/components/ItemsTable.css",
+          "kind": "default",
+          "alias": "ItemsTable"
+        }
+      ],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [
+        "marginBottom"
+      ],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/Sidebar.css": {
+      "rel_path": "src/components/Sidebar.css",
+      "kind": "css",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {
+        "classes": [
+          "closed",
+          "nav-item",
+          "open",
+          "sidebar"
+        ],
+        "ids": [
+          "dee2e6",
+          "e9ecef",
+          "f8f9fa"
+        ],
+        "keyframes": [],
+        "variables": []
+      }
+    },
+    "src/components/Sidebar.jsx": {
+      "rel_path": "src/components/Sidebar.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "./Sidebar.css",
+          "resolved": "src/components/Sidebar.css",
+          "kind": "side-effect",
+          "alias": null
+        }
+      ],
+      "used_classes": [
+        "list-unstyled",
+        "nav-item"
+      ],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/Summary.jsx": {
+      "rel_path": "src/components/Summary.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "./ViewTables",
+          "resolved": "src/components/ViewTables.css",
+          "kind": "default",
+          "alias": "ViewTables"
+        }
+      ],
+      "used_classes": [
+        "container",
+        "my-4",
+        "text-center"
+      ],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/TaxSummary.jsx": {
+      "rel_path": "src/components/TaxSummary.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [
+        "backgroundColor",
+        "border",
+        "borderCollapse",
+        "fontSize",
+        "fontWeight",
+        "marginLeft",
+        "marginRight",
+        "marginTop",
+        "padding",
+        "paddingLeft",
+        "textAlign",
+        "width"
+      ],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/ViewTables.css": {
+      "rel_path": "src/components/ViewTables.css",
+      "kind": "css",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {
+        "classes": [
+          "asc",
+          "dark-mode",
+          "desc",
+          "view-tables",
+          "view-tables__alert",
+          "view-tables__alert--error",
+          "view-tables__body",
+          "view-tables__button",
+          "view-tables__button--cancel",
+          "view-tables__button--edit",
+          "view-tables__button--save",
+          "view-tables__cell",
+          "view-tables__controls",
+          "view-tables__header",
+          "view-tables__header-cell",
+          "view-tables__header-cell--sortable",
+          "view-tables__header-row",
+          "view-tables__input",
+          "view-tables__label",
+          "view-tables__loading",
+          "view-tables__pagination",
+          "view-tables__pagination-info",
+          "view-tables__row",
+          "view-tables__row--active",
+          "view-tables__select",
+          "view-tables__table",
+          "view-tables__title"
+        ],
+        "ids": [
+          "a5d6a7",
+          "b0bec5",
+          "b71c1c",
+          "d93025",
+          "dadce0",
+          "e0e0e0",
+          "e6f4ea",
+          "e8f0fe",
+          "ef5350",
+          "ef9a9a",
+          "f1f3f4",
+          "f9ab00",
+          "f9f9f9",
+          "fce8e6",
+          "fef7e0",
+          "ffcc80",
+          "ffffff"
+        ],
+        "keyframes": [],
+        "variables": []
+      }
+    },
+    "src/components/ViewTables.jsx": {
+      "rel_path": "src/components/ViewTables.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "./ViewTables.css",
+          "resolved": "src/components/ViewTables.css",
+          "kind": "side-effect",
+          "alias": null
+        }
+      ],
+      "used_classes": [
+        "view-tables",
+        "view-tables__alert",
+        "view-tables__alert--error",
+        "view-tables__body",
+        "view-tables__button",
+        "view-tables__button--cancel",
+        "view-tables__button--next",
+        "view-tables__button--prev",
+        "view-tables__cell",
+        "view-tables__controls",
+        "view-tables__header-cell",
+        "view-tables__header-cell--sortable",
+        "view-tables__header-row",
+        "view-tables__input",
+        "view-tables__label",
+        "view-tables__loading",
+        "view-tables__pagination",
+        "view-tables__pagination-info",
+        "view-tables__select",
+        "view-tables__table",
+        "view-tables__title"
+      ],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/common/apiService.js": {
+      "rel_path": "src/components/common/apiService.js",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/common/utils.js": {
+      "rel_path": "src/components/common/utils.js",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/components/styles.jsx": {
+      "rel_path": "src/components/styles.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/main.jsx": {
+      "rel_path": "src/main.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/pages/Accounts.jsx": {
+      "rel_path": "src/pages/Accounts.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "../components/ViewTables",
+          "resolved": "src/components/ViewTables.css",
+          "kind": "default",
+          "alias": "ViewTables"
+        }
+      ],
+      "used_classes": [
+        "bg-light",
+        "border",
+        "card",
+        "col-md-4",
+        "container",
+        "form-control",
+        "form-label",
+        "h4",
+        "list-group",
+        "list-group-item",
+        "list-group-item-action",
+        "mb-3",
+        "mb-4",
+        "mt-1",
+        "mt-3",
+        "mt-4",
+        "p-3",
+        "p-4",
+        "position-absolute",
+        "position-relative",
+        "rounded",
+        "row",
+        "text-info",
+        "text-primary",
+        "text-success",
+        "w-100",
+        "zindex-dropdown"
+      ],
+      "used_ids": [],
+      "used_inline_style_keys": [
+        "zIndex"
+      ],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/pages/AddEntry.jsx": {
+      "rel_path": "src/pages/AddEntry.jsx",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/pages/Bill.jsx": {
+      "rel_path": "src/pages/Bill.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "../components/ViewTables",
+          "resolved": "src/components/ViewTables.css",
+          "kind": "default",
+          "alias": "ViewTables"
+        }
+      ],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/pages/Dashboard.jsx": {
+      "rel_path": "src/pages/Dashboard.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "./EntryDashboard",
+          "resolved": "src/pages/EntryDashboard.css",
+          "kind": "default",
+          "alias": "EntryDashboard"
+        }
+      ],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/pages/EntryDashboard.css": {
+      "rel_path": "src/pages/EntryDashboard.css",
+      "kind": "css",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {
+        "classes": [
+          "dark-mode",
+          "div",
+          "entry-dashboard__button",
+          "entry-dashboard__button--active",
+          "entry-dashboard__button--bank",
+          "entry-dashboard__button--cash",
+          "entry-dashboard__button--credit",
+          "entry-dashboard__button--debit",
+          "entry-dashboard__button-group",
+          "entry-dashboard__button-group-nav",
+          "entry-dashboard__container",
+          "entry-dashboard__dropdown",
+          "entry-dashboard__dropdown-item",
+          "entry-dashboard__field",
+          "entry-dashboard__form",
+          "entry-dashboard__input",
+          "entry-dashboard__recent-title",
+          "entry-dashboard__submit-button",
+          "entry-dashboard__summary",
+          "entry-dashboard__textarea",
+          "entry-dashboard__title",
+          "entry-dashboard__toggle-button"
+        ],
+        "ids": [
+          "a5d6a7",
+          "a7d9ed",
+          "b0bec5",
+          "b3d4f8",
+          "b71c1c",
+          "c5dafc",
+          "d2e3fc",
+          "d93025",
+          "dadce0",
+          "e0e0e0",
+          "e0f2f7",
+          "e6f4ea",
+          "e8f0fe",
+          "ef9a9a",
+          "f1f3f4",
+          "f5f5f5",
+          "f8f9fa",
+          "f9ab00",
+          "fce8e6",
+          "ffd54f",
+          "fffde7",
+          "ffffff"
+        ],
+        "keyframes": [],
+        "variables": []
+      }
+    },
+    "src/pages/EntryDashboard.jsx": {
+      "rel_path": "src/pages/EntryDashboard.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "../components/ViewTables",
+          "resolved": "src/components/ViewTables.css",
+          "kind": "default",
+          "alias": "ViewTables"
+        },
+        {
+          "source": "./EntryDashboard.css",
+          "resolved": "src/pages/EntryDashboard.css",
+          "kind": "side-effect",
+          "alias": null
+        }
+      ],
+      "used_classes": [
+        "div",
+        "entry-dashboard__button",
+        "entry-dashboard__button-group",
+        "entry-dashboard__button-group-nav",
+        "entry-dashboard__container",
+        "entry-dashboard__dropdown",
+        "entry-dashboard__dropdown-item",
+        "entry-dashboard__field",
+        "entry-dashboard__form",
+        "entry-dashboard__input",
+        "entry-dashboard__recent-title",
+        "entry-dashboard__submit-button",
+        "entry-dashboard__summary",
+        "entry-dashboard__textarea",
+        "entry-dashboard__title",
+        "entry-dashboard__toggle-button"
+      ],
+      "used_ids": [],
+      "used_inline_style_keys": [
+        "color"
+      ],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/pages/Journal.jsx": {
+      "rel_path": "src/pages/Journal.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "../components/ViewTables",
+          "resolved": "src/components/ViewTables.css",
+          "kind": "default",
+          "alias": "ViewTables"
+        }
+      ],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/pages/Stock.jsx": {
+      "rel_path": "src/pages/Stock.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "../components/ViewTables",
+          "resolved": "src/components/ViewTables.css",
+          "kind": "default",
+          "alias": "ViewTables"
+        }
+      ],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "src/routes.jsx": {
+      "rel_path": "src/routes.jsx",
+      "kind": "code",
+      "css_imports": [
+        {
+          "source": "./components/NavBar",
+          "resolved": "src/components/NavBar.css",
+          "kind": "default",
+          "alias": "NavBar"
+        },
+        {
+          "source": "./components/CreateBill",
+          "resolved": "src/components/CreateBill.css",
+          "kind": "default",
+          "alias": "CreateBill"
+        },
+        {
+          "source": "./pages/EntryDashboard",
+          "resolved": "src/pages/EntryDashboard.css",
+          "kind": "default",
+          "alias": "EntryDashboard"
+        }
+      ],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    },
+    "vite.config.js": {
+      "rel_path": "vite.config.js",
+      "kind": "code",
+      "css_imports": [],
+      "used_classes": [],
+      "used_ids": [],
+      "used_inline_style_keys": [],
+      "css_module_usages": {},
+      "css_components": {}
+    }
+  },
+  "reverse_css_imports": {
+    "src/components/CreateBill.css": [
+      "src/components/CreateBill.jsx",
+      "src/routes.jsx"
+    ],
+    "src/pages/EntryDashboard.css": [
+      "src/components/CreateCustomer.jsx",
+      "src/pages/Dashboard.jsx",
+      "src/pages/EntryDashboard.jsx",
+      "src/routes.jsx"
+    ],
+    "src/components/NavBar.css": [
+      "src/components/NavBar.jsx",
+      "src/routes.jsx"
+    ],
+    "src/components/ItemsTable.css": [
+      "src/components/ReceiptPage.jsx"
+    ],
+    "src/components/Sidebar.css": [
+      "src/components/Sidebar.jsx"
+    ],
+    "src/components/ViewTables.css": [
+      "src/components/Summary.jsx",
+      "src/components/ViewTables.jsx",
+      "src/pages/Accounts.jsx",
+      "src/pages/Bill.jsx",
+      "src/pages/EntryDashboard.jsx",
+      "src/pages/Journal.jsx",
+      "src/pages/Stock.jsx"
+    ]
+  }
+}

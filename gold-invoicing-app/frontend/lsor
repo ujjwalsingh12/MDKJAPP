@@ -9,31 +9,18 @@ index.html
 eslint.config.js
 Dockerfile
 create.py
-consolefrontend.txt
-console.txt
-combined2.txt
-combined.txt
 
 ./src:
-services
 routes.jsx
-responsive.css
 pages
 main.jsx
-index.css
 DarkModeContext.jsx
 components
 assets
-App.jsx
-App.css
 app
 api
 
-./src/services:
-
 ./src/pages:
-ViewRecords.jsx
-UnifiedEntryForm
 Stock.jsx
 ReceiptPage
 Journal.jsx
@@ -44,56 +31,42 @@ Bill.jsx
 AddEntry.jsx
 Accounts.jsx
 
-./src/pages/UnifiedEntryForm:
-UnifiedEntryForm.css
-
 ./src/pages/ReceiptPage:
-components
-
-./src/pages/ReceiptPage/components:
 
 ./src/components:
-xCreateBill.jsx
 ViewTables.jsx
 ViewTables.css
-ViewTable.jsx
-utils.js
-UnifiedEntryForm.jsx
-UnifiedEntryForm.css
 TaxSummary.jsx
 Summary.jsx
 styles.jsx
-Stock.jsx
+styles
 Sidebar.jsx
 Sidebar.css
-Sales.jsx
 ReceiptPage.jsx
-Purchase.jsx
 PrintPreview.jsx
-PageTemplate.jsx
 NavBar.jsx
 NavBar.css
 layout
 ItemsTable.jsx
 ItemsTable.css
 Header.jsx
-ExcelInterface.css
 DataTable.jsx
 Dashboardx.jsx
 CreateCustomer.jsx
 CreateBill.jsx
 CreateBill.css
 common
-Bills.jsx
-Bills.css
 BillPreview.jsx
 BillHeaderForm.jsx
 BillGenerator.css
-apiService.js
+
+./src/components/styles:
 
 ./src/components/layout:
 
 ./src/components/common:
+utils.js
+apiService.js
 
 ./src/assets:
 react.svg

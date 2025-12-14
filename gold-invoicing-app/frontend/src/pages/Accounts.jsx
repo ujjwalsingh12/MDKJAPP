@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { fetchAll, fetchByGSTIN } from '../api';
-import DataTable from '../components/DataTable';
+// import DataTable from '../components/DataTable';
 import ViewTables from '../components/ViewTables';
 import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'; // Import Bootstrap JS

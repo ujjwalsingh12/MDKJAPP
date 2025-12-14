@@ -1,0 +1,1284 @@
+{
+  "project_root": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend",
+  "generated_at": "2025-12-14T19:57:29.402303",
+  "files": {
+    "README.md": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/README.md",
+      "rel_path": "README.md",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "eslint.config.js": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/eslint.config.js",
+      "rel_path": "eslint.config.js",
+      "imports": [
+        {
+          "source": "@eslint/js",
+          "default": "js",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "globals",
+          "default": "globals",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "eslint-plugin-react-hooks",
+          "default": "reactHooks",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "eslint-plugin-react-refresh",
+          "default": "reactRefresh",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "package.json": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/package.json",
+      "rel_path": "package.json",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/DarkModeContext.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/DarkModeContext.jsx",
+      "rel_path": "src/DarkModeContext.jsx",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [
+        "toggleDarkMode"
+      ],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/api/index.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/api/index.jsx",
+      "rel_path": "src/api/index.jsx",
+      "imports": [
+        {
+          "source": "axios",
+          "default": "axios",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/components/BillGenerator.css": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/BillGenerator.css",
+      "rel_path": "src/components/BillGenerator.css",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/components/BillHeaderForm.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/BillHeaderForm.jsx",
+      "rel_path": "src/components/BillHeaderForm.jsx",
+      "imports": [],
+      "exports_default": "BillHeaderForm",
+      "exports_named": [],
+      "functions": [
+        "BillHeaderForm"
+      ],
+      "components": [
+        "BillHeaderForm"
+      ],
+      "local_imports_resolved": []
+    },
+    "src/components/BillPreview.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/BillPreview.jsx",
+      "rel_path": "src/components/BillPreview.jsx",
+      "imports": [
+        {
+          "source": "react",
+          "default": "React",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./ItemsTable.jsx",
+          "default": "ItemsTable",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./TaxSummary.jsx",
+          "default": "TaxSummary",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./common/utils.js",
+          "default": "convertToWords",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": "BillPreview",
+      "exports_named": [],
+      "functions": [
+        "BillPreview"
+      ],
+      "components": [
+        "BillPreview"
+      ],
+      "local_imports_resolved": [
+        "src/components/ItemsTable.jsx",
+        "src/components/TaxSummary.jsx",
+        "src/components/common/utils.js"
+      ]
+    },
+    "src/components/CreateBill.css": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/CreateBill.css",
+      "rel_path": "src/components/CreateBill.css",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/components/CreateBill.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/CreateBill.jsx",
+      "rel_path": "src/components/CreateBill.jsx",
+      "imports": [
+        {
+          "source": "../api",
+          "default": null,
+          "named": [
+            "fetchAll",
+            "addRecord",
+            "insertUnifiedEntry"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "react-router-dom",
+          "default": null,
+          "named": [
+            "json"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./CreateBill.css",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        }
+      ],
+      "exports_default": "CreateBill",
+      "exports_named": [],
+      "functions": [
+        "CreateBill",
+        "convertHundreds",
+        "convertToWords",
+        "hallmarking_jax",
+        "handleAddRow",
+        "handleCustomerSearch",
+        "handleCustomerSelect",
+        "handleDeleteRow",
+        "handleEditClick",
+        "handleHeaderChange",
+        "handleItemChange",
+        "handleKeyDown",
+        "handlePrint",
+        "loadCustomers"
+      ],
+      "components": [
+        "CreateBill"
+      ],
+      "local_imports_resolved": [
+        "src/api/index.jsx",
+        "src/components/CreateBill.css"
+      ]
+    },
+    "src/components/CreateCustomer.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/CreateCustomer.jsx",
+      "rel_path": "src/components/CreateCustomer.jsx",
+      "imports": [
+        {
+          "source": "../api/index",
+          "default": null,
+          "named": [
+            "createCustomer"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "../pages/EntryDashboard.css",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        }
+      ],
+      "exports_default": "NewCustomerForm",
+      "exports_named": [],
+      "functions": [
+        "NewCustomerForm",
+        "handleChange",
+        "handleSubmit",
+        "validate"
+      ],
+      "components": [
+        "NewCustomerForm"
+      ],
+      "local_imports_resolved": [
+        "src/api/index.jsx",
+        "src/pages/EntryDashboard.css"
+      ]
+    },
+    "src/components/Dashboardx.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/Dashboardx.jsx",
+      "rel_path": "src/components/Dashboardx.jsx",
+      "imports": [
+        {
+          "source": "react",
+          "default": "React",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": "Dashboardx",
+      "exports_named": [],
+      "functions": [
+        "Dashboardx"
+      ],
+      "components": [
+        "Dashboardx"
+      ],
+      "local_imports_resolved": []
+    },
+    "src/components/DataTable.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/DataTable.jsx",
+      "rel_path": "src/components/DataTable.jsx",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/components/Header.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/Header.jsx",
+      "rel_path": "src/components/Header.jsx",
+      "imports": [
+        {
+          "source": "react",
+          "default": "React",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": "Header",
+      "exports_named": [],
+      "functions": [
+        "Header"
+      ],
+      "components": [
+        "Header"
+      ],
+      "local_imports_resolved": []
+    },
+    "src/components/ItemsTable.css": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/ItemsTable.css",
+      "rel_path": "src/components/ItemsTable.css",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/components/ItemsTable.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/ItemsTable.jsx",
+      "rel_path": "src/components/ItemsTable.jsx",
+      "imports": [],
+      "exports_default": "ItemsTable",
+      "exports_named": [],
+      "functions": [
+        "ItemsTable",
+        "handleAddRow",
+        "handleDeleteRow",
+        "handleEditClick",
+        "handleItemChange",
+        "handleKeyDown"
+      ],
+      "components": [
+        "ItemsTable"
+      ],
+      "local_imports_resolved": []
+    },
+    "src/components/NavBar.css": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/NavBar.css",
+      "rel_path": "src/components/NavBar.css",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/components/NavBar.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/NavBar.jsx",
+      "rel_path": "src/components/NavBar.jsx",
+      "imports": [
+        {
+          "source": "react-router-dom",
+          "default": null,
+          "named": [
+            "NavLink"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "../DarkModeContext",
+          "default": null,
+          "named": [
+            "DarkModeContext"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "bootstrap/dist/css/bootstrap.min.css",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        },
+        {
+          "source": "bootstrap/dist/js/bootstrap.bundle.min.js",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        },
+        {
+          "source": "./NavBar.css",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        }
+      ],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [
+        "NavItem"
+      ],
+      "components": [
+        "NavItem"
+      ],
+      "local_imports_resolved": [
+        "src/DarkModeContext.jsx",
+        "src/components/NavBar.css"
+      ]
+    },
+    "src/components/PrintPreview.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/PrintPreview.jsx",
+      "rel_path": "src/components/PrintPreview.jsx",
+      "imports": [
+        {
+          "source": "./common/utils.js",
+          "default": "convertToWords",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": "PrintPreview",
+      "exports_named": [],
+      "functions": [
+        "PrintPreview"
+      ],
+      "components": [
+        "PrintPreview"
+      ],
+      "local_imports_resolved": [
+        "src/components/common/utils.js"
+      ]
+    },
+    "src/components/ReceiptPage.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/ReceiptPage.jsx",
+      "rel_path": "src/components/ReceiptPage.jsx",
+      "imports": [
+        {
+          "source": "react-dom/server",
+          "default": "ReactDOMServer",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./BillHeaderForm",
+          "default": "BillHeaderForm",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./ItemsTable",
+          "default": "ItemsTable",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./TaxSummary",
+          "default": "TaxSummary",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./PrintPreview",
+          "default": "PrintPreview",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./styles",
+          "default": null,
+          "named": [
+            "containerStyle"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./BillPreview",
+          "default": "BillPreview",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": "ReceiptPage",
+      "exports_named": [],
+      "functions": [
+        "ReceiptPage",
+        "calculateTotals",
+        "defaultItem",
+        "handleAddRow",
+        "handleCustomerSearch",
+        "handleCustomerSelect",
+        "handleDeleteRow",
+        "handleEditClick",
+        "handleHallmarkingChargesChange",
+        "handleHallmarkingPiecesChange",
+        "handleHeaderChange",
+        "handleItemChange",
+        "handleKeyDown"
+      ],
+      "components": [
+        "ReceiptPage"
+      ],
+      "local_imports_resolved": [
+        "src/components/BillHeaderForm.jsx",
+        "src/components/BillPreview.jsx",
+        "src/components/ItemsTable.jsx",
+        "src/components/PrintPreview.jsx",
+        "src/components/TaxSummary.jsx",
+        "src/components/styles.jsx"
+      ]
+    },
+    "src/components/Sidebar.css": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/Sidebar.css",
+      "rel_path": "src/components/Sidebar.css",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/components/Sidebar.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/Sidebar.jsx",
+      "rel_path": "src/components/Sidebar.jsx",
+      "imports": [
+        {
+          "source": "react",
+          "default": "React",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./Sidebar.css",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        }
+      ],
+      "exports_default": "Sidebar",
+      "exports_named": [],
+      "functions": [
+        "Sidebar"
+      ],
+      "components": [
+        "Sidebar"
+      ],
+      "local_imports_resolved": [
+        "src/components/Sidebar.css"
+      ]
+    },
+    "src/components/Summary.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/Summary.jsx",
+      "rel_path": "src/components/Summary.jsx",
+      "imports": [
+        {
+          "source": "./ViewTables",
+          "default": "ViewTables",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": "Summary",
+      "exports_named": [],
+      "functions": [
+        "Summary"
+      ],
+      "components": [
+        "Summary"
+      ],
+      "local_imports_resolved": [
+        "src/components/ViewTables.jsx"
+      ]
+    },
+    "src/components/TaxSummary.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/TaxSummary.jsx",
+      "rel_path": "src/components/TaxSummary.jsx",
+      "imports": [],
+      "exports_default": "TaxSummary",
+      "exports_named": [],
+      "functions": [
+        "TaxSummary",
+        "calculateHallmarkingTaxes"
+      ],
+      "components": [
+        "TaxSummary"
+      ],
+      "local_imports_resolved": []
+    },
+    "src/components/ViewTables.css": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/ViewTables.css",
+      "rel_path": "src/components/ViewTables.css",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/components/ViewTables.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/ViewTables.jsx",
+      "rel_path": "src/components/ViewTables.jsx",
+      "imports": [
+        {
+          "source": "../api/index",
+          "default": null,
+          "named": [
+            "fetchAll",
+            "updateRecord",
+            "check",
+            "fetchTableSchema"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "bootstrap/dist/css/bootstrap.min.css",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        },
+        {
+          "source": "bootstrap/dist/js/bootstrap.bundle.min.js",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        },
+        {
+          "source": "./ViewTables.css",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        }
+      ],
+      "exports_default": "ViewTables",
+      "exports_named": [],
+      "functions": [
+        "ViewTables",
+        "fetchData",
+        "fetchSchema",
+        "formatFriendlyDate",
+        "handleCancelClick",
+        "handleCellChange",
+        "handleEditClick",
+        "handlePageChange",
+        "handlePageSizeChange",
+        "handleRowHover",
+        "handleSaveClick",
+        "handleSort",
+        "sameDay"
+      ],
+      "components": [
+        "ViewTables"
+      ],
+      "local_imports_resolved": [
+        "src/api/index.jsx",
+        "src/components/ViewTables.css"
+      ]
+    },
+    "src/components/common/apiService.js": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/common/apiService.js",
+      "rel_path": "src/components/common/apiService.js",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/components/common/utils.js": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/common/utils.js",
+      "rel_path": "src/components/common/utils.js",
+      "imports": [],
+      "exports_default": "convertToWords",
+      "exports_named": [],
+      "functions": [
+        "convertHundreds",
+        "convertToWords",
+        "formatINR",
+        "numberToWords",
+        "round2Decimals"
+      ],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/components/styles.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/components/styles.jsx",
+      "rel_path": "src/components/styles.jsx",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/main.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/main.jsx",
+      "rel_path": "src/main.jsx",
+      "imports": [
+        {
+          "source": "react",
+          "default": "React",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "react-dom/client",
+          "default": "ReactDOM",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./routes",
+          "default": "AppRoutes",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./DarkModeContext",
+          "default": null,
+          "named": [
+            "DarkModeProvider"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": [
+        "src/DarkModeContext.jsx",
+        "src/routes.jsx"
+      ]
+    },
+    "src/pages/Accounts.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/pages/Accounts.jsx",
+      "rel_path": "src/pages/Accounts.jsx",
+      "imports": [
+        {
+          "source": "../api",
+          "default": null,
+          "named": [
+            "fetchAll",
+            "fetchByGSTIN"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "../components/DataTable",
+          "default": "DataTable",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "../components/ViewTables",
+          "default": "ViewTables",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "bootstrap/dist/css/bootstrap.min.css",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        },
+        {
+          "source": "bootstrap/dist/js/bootstrap.bundle.min.js",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        },
+        {
+          "source": "../components/CreateCustomer",
+          "default": "CreateCustomer",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [
+        "handleCustomerSearch",
+        "handleCustomerSelect",
+        "loadCustomers",
+        "loadMetrics"
+      ],
+      "components": [],
+      "local_imports_resolved": [
+        "src/api/index.jsx",
+        "src/components/CreateCustomer.jsx",
+        "src/components/DataTable.jsx",
+        "src/components/ViewTables.jsx"
+      ]
+    },
+    "src/pages/AddEntry.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/pages/AddEntry.jsx",
+      "rel_path": "src/pages/AddEntry.jsx",
+      "imports": [
+        {
+          "source": "react",
+          "default": null,
+          "named": [
+            "useState"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "axios",
+          "default": "axios",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [
+        "handleChange",
+        "handleSubmit"
+      ],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/pages/Bill.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/pages/Bill.jsx",
+      "rel_path": "src/pages/Bill.jsx",
+      "imports": [
+        {
+          "source": "../components/ViewTables",
+          "default": "ViewTables",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": [
+        "src/components/ViewTables.jsx"
+      ]
+    },
+    "src/pages/Dashboard.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/pages/Dashboard.jsx",
+      "rel_path": "src/pages/Dashboard.jsx",
+      "imports": [
+        {
+          "source": "react",
+          "default": "React",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./EntryDashboard",
+          "default": "EntryDashboard",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": "EntryDashboard",
+      "exports_named": [],
+      "functions": [
+        "EntryDashboard"
+      ],
+      "components": [
+        "EntryDashboard"
+      ],
+      "local_imports_resolved": [
+        "src/pages/EntryDashboard.jsx"
+      ]
+    },
+    "src/pages/EntryDashboard.css": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/pages/EntryDashboard.css",
+      "rel_path": "src/pages/EntryDashboard.css",
+      "imports": [],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    },
+    "src/pages/EntryDashboard.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/pages/EntryDashboard.jsx",
+      "rel_path": "src/pages/EntryDashboard.jsx",
+      "imports": [
+        {
+          "source": "../api/index",
+          "default": null,
+          "named": [
+            "insertUnifiedEntry"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "../api/index",
+          "default": null,
+          "named": [
+            "fetchAll"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "../components/ViewTables",
+          "default": "ViewTables",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "bootstrap/dist/js/bootstrap.bundle.min.js",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        },
+        {
+          "source": "./EntryDashboard.css",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        }
+      ],
+      "exports_default": "EntryDashboard",
+      "exports_named": [],
+      "functions": [
+        "EntryDashboard",
+        "handleChange",
+        "handleCustomerSelect",
+        "handleSubmit",
+        "loadCustomers",
+        "renderFields"
+      ],
+      "components": [
+        "EntryDashboard"
+      ],
+      "local_imports_resolved": [
+        "src/api/index.jsx",
+        "src/components/ViewTables.jsx",
+        "src/pages/EntryDashboard.css"
+      ]
+    },
+    "src/pages/Journal.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/pages/Journal.jsx",
+      "rel_path": "src/pages/Journal.jsx",
+      "imports": [
+        {
+          "source": "../components/ViewTables",
+          "default": "ViewTables",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": [
+        "src/components/ViewTables.jsx"
+      ]
+    },
+    "src/pages/Stock.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/pages/Stock.jsx",
+      "rel_path": "src/pages/Stock.jsx",
+      "imports": [
+        {
+          "source": "../components/ViewTables",
+          "default": "ViewTables",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": [
+        "src/components/ViewTables.jsx"
+      ]
+    },
+    "src/routes.jsx": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/src/routes.jsx",
+      "rel_path": "src/routes.jsx",
+      "imports": [
+        {
+          "source": "react",
+          "default": "React",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "react-router-dom",
+          "default": null,
+          "named": [
+            "BrowserRouter as Router",
+            "Routes",
+            "Route"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "bootstrap/dist/css/bootstrap.min.css",
+          "default": null,
+          "named": [],
+          "namespace": null,
+          "side_effect_only": true
+        },
+        {
+          "source": "./components/NavBar",
+          "default": "NavBar",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./pages/Dashboard",
+          "default": "Dashboard",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./pages/Stock",
+          "default": "Stock",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./pages/Bill",
+          "default": "Bill",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./pages/Journal",
+          "default": "Journal",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./components/CreateBill",
+          "default": "CreateBill",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./components/ReceiptPage",
+          "default": "ReceiptPage",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./pages/EntryDashboard",
+          "default": "EntryDashboard",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./pages/Accounts",
+          "default": "Accounts",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "./components/Summary",
+          "default": "Summary",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": "AppRoutes",
+      "exports_named": [],
+      "functions": [
+        "AppRoutes"
+      ],
+      "components": [
+        "AppRoutes"
+      ],
+      "local_imports_resolved": [
+        "src/components/CreateBill.jsx",
+        "src/components/NavBar.jsx",
+        "src/components/ReceiptPage.jsx",
+        "src/components/Summary.jsx",
+        "src/pages/Accounts.jsx",
+        "src/pages/Bill.jsx",
+        "src/pages/Dashboard.jsx",
+        "src/pages/EntryDashboard.jsx",
+        "src/pages/Journal.jsx",
+        "src/pages/Stock.jsx"
+      ]
+    },
+    "vite.config.js": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend/vite.config.js",
+      "rel_path": "vite.config.js",
+      "imports": [
+        {
+          "source": "vite",
+          "default": null,
+          "named": [
+            "defineConfig"
+          ],
+          "namespace": null,
+          "side_effect_only": false
+        },
+        {
+          "source": "@vitejs/plugin-react",
+          "default": "react",
+          "named": [],
+          "namespace": null,
+          "side_effect_only": false
+        }
+      ],
+      "exports_default": null,
+      "exports_named": [],
+      "functions": [],
+      "components": [],
+      "local_imports_resolved": []
+    }
+  },
+  "reverse_deps": {
+    "README.md": [],
+    "eslint.config.js": [],
+    "package.json": [],
+    "src/DarkModeContext.jsx": [
+      "src/components/NavBar.jsx",
+      "src/main.jsx"
+    ],
+    "src/api/index.jsx": [
+      "src/components/CreateBill.jsx",
+      "src/components/CreateCustomer.jsx",
+      "src/components/ViewTables.jsx",
+      "src/pages/Accounts.jsx",
+      "src/pages/EntryDashboard.jsx"
+    ],
+    "src/components/BillGenerator.css": [],
+    "src/components/BillHeaderForm.jsx": [
+      "src/components/ReceiptPage.jsx"
+    ],
+    "src/components/BillPreview.jsx": [
+      "src/components/ReceiptPage.jsx"
+    ],
+    "src/components/CreateBill.css": [
+      "src/components/CreateBill.jsx"
+    ],
+    "src/components/CreateBill.jsx": [
+      "src/routes.jsx"
+    ],
+    "src/components/CreateCustomer.jsx": [
+      "src/pages/Accounts.jsx"
+    ],
+    "src/components/Dashboardx.jsx": [],
+    "src/components/DataTable.jsx": [
+      "src/pages/Accounts.jsx"
+    ],
+    "src/components/Header.jsx": [],
+    "src/components/ItemsTable.css": [],
+    "src/components/ItemsTable.jsx": [
+      "src/components/BillPreview.jsx",
+      "src/components/ReceiptPage.jsx"
+    ],
+    "src/components/NavBar.css": [
+      "src/components/NavBar.jsx"
+    ],
+    "src/components/NavBar.jsx": [
+      "src/routes.jsx"
+    ],
+    "src/components/PrintPreview.jsx": [
+      "src/components/ReceiptPage.jsx"
+    ],
+    "src/components/ReceiptPage.jsx": [
+      "src/routes.jsx"
+    ],
+    "src/components/Sidebar.css": [
+      "src/components/Sidebar.jsx"
+    ],
+    "src/components/Sidebar.jsx": [],
+    "src/components/Summary.jsx": [
+      "src/routes.jsx"
+    ],
+    "src/components/TaxSummary.jsx": [
+      "src/components/BillPreview.jsx",
+      "src/components/ReceiptPage.jsx"
+    ],
+    "src/components/ViewTables.css": [
+      "src/components/ViewTables.jsx"
+    ],
+    "src/components/ViewTables.jsx": [
+      "src/components/Summary.jsx",
+      "src/pages/Accounts.jsx",
+      "src/pages/Bill.jsx",
+      "src/pages/EntryDashboard.jsx",
+      "src/pages/Journal.jsx",
+      "src/pages/Stock.jsx"
+    ],
+    "src/components/common/apiService.js": [],
+    "src/components/common/utils.js": [
+      "src/components/BillPreview.jsx",
+      "src/components/PrintPreview.jsx"
+    ],
+    "src/components/styles.jsx": [
+      "src/components/ReceiptPage.jsx"
+    ],
+    "src/main.jsx": [],
+    "src/pages/Accounts.jsx": [
+      "src/routes.jsx"
+    ],
+    "src/pages/AddEntry.jsx": [],
+    "src/pages/Bill.jsx": [
+      "src/routes.jsx"
+    ],
+    "src/pages/Dashboard.jsx": [
+      "src/routes.jsx"
+    ],
+    "src/pages/EntryDashboard.css": [
+      "src/components/CreateCustomer.jsx",
+      "src/pages/EntryDashboard.jsx"
+    ],
+    "src/pages/EntryDashboard.jsx": [
+      "src/pages/Dashboard.jsx",
+      "src/routes.jsx"
+    ],
+    "src/pages/Journal.jsx": [
+      "src/routes.jsx"
+    ],
+    "src/pages/Stock.jsx": [
+      "src/routes.jsx"
+    ],
+    "src/routes.jsx": [
+      "src/main.jsx"
+    ],
+    "vite.config.js": []
+  }
+}
