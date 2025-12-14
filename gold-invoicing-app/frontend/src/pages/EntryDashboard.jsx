@@ -23,6 +23,7 @@ const EntryDashboard = () => {
         is_debit: false,
     });
 
+
     const [customers, setCustomers] = useState([]);
     const [customerSearchTerm, setCustomerSearchTerm] = useState('');
     const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);

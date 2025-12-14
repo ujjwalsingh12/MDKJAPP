@@ -3,6 +3,8 @@ import { fetchAll, updateRecord, check, fetchTableSchema } from "../api/index";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import './ViewTables.css';
+import { getCustomerNameByGSTIN } from '../components/common/utils.js';
+
 
 const formatFriendlyDate = (dateStr) => {
     if (!dateStr) return "N/A";
@@ -22,108 +24,7 @@ const formatFriendlyDate = (dateStr) => {
     return date.toLocaleDateString();
 };
 
-const DataRow = ({
-    row,
-    rowIndex,
-    handleCellChange,
-    handleEditClick,
-    handleSaveClick,
-    handleCancelClick,
-    selectedRowIndex,
-    handleRowHover,
-    tableLayout
-}) => (
-    <tr
-        key={rowIndex}
-        className={`view-tables__row ${selectedRowIndex === rowIndex ? 'view-tables__row--active' : ''}`}
-        onMouseEnter={() => handleRowHover(rowIndex)}
-    >
-        <td></td>
-        {tableLayout.map((column) => (
-            <td key={column.key} className="view-tables__cell">
-                {row.isEditing && column.editable ? (
-                    <input
-                        type={
-                            column.type === 'number' ? 'number' :
-                                column.type === 'date' ? 'date' :
-                                    'text'
-                        }
-                        className="view-tables__input"
-                        value={row[column.key] || ""}
-                        onChange={(e) => handleCellChange(rowIndex, column.key, e.target.value)}
-                    />
-                ) : (
-                    column.type === 'date'
-                        ? formatFriendlyDate(row[column.key])
-                        : (row[column.key] ?? "N/A")
-                )}
-            </td>
-        ))}
-        <td className="view-tables__cell">
-            <button
-                className={`view-tables__button ${row.isEditing ? 'view-tables__button--save' : 'view-tables__button--edit'}`}
-                onClick={() => row.isEditing ? handleSaveClick(rowIndex) : handleEditClick(rowIndex)}
-            >
-                {row.isEditing ? 'Save' : 'Edit'}
-            </button>
-        </td>
-        <td className="view-tables__cell">
-            {row.isEditing && (
-                <button className="view-tables__button view-tables__button--cancel" onClick={() => handleCancelClick(rowIndex)}>
-                    Cancel
-                </button>
-            )}
-        </td>
-    </tr>
-);
 
-const DataTable = ({
-    data,
-    handleCellChange,
-    handleEditClick,
-    handleSaveClick,
-    handleCancelClick,
-    selectedRowIndex,
-    handleRowHover,
-    handleSort,
-    tableLayout,
-    params
-}) => (
-    <table className="view-tables__table">
-        <thead className="view-tables">
-            <tr className="view-tables__header-row">
-                <th className="view-tables__header-cell">ID</th>
-                {tableLayout.map((column) => (
-                    <th
-                        key={column.key}
-                        className="view-tables__header-cell view-tables__header-cell--sortable"
-                        onClick={() => handleSort(column.key)}
-                    >
-                        {column.label} {params.sort_by === column.key ? (params.sort_order === "asc" ? "↑" : "↓") : ""}
-                    </th>
-                ))}
-                <th className="view-tables__header-cell">Edit</th>
-                <th className="view-tables__header-cell">Cancel</th>
-            </tr>
-        </thead>
-        <tbody className="view-tables__body">
-            {data.map((row, rowIndex) => (
-                <DataRow
-                    key={rowIndex}
-                    row={row}
-                    rowIndex={rowIndex}
-                    handleCellChange={handleCellChange}
-                    handleEditClick={handleEditClick}
-                    handleSaveClick={handleSaveClick}
-                    handleCancelClick={handleCancelClick}
-                    selectedRowIndex={selectedRowIndex}
-                    handleRowHover={handleRowHover}
-                    tableLayout={tableLayout}
-                />
-            ))}
-        </tbody>
-    </table>
-);
 
 const ViewTables = ({ tableName, initialParams = {} }) => {
     const [data, setData] = useState([]);
@@ -132,6 +33,7 @@ const ViewTables = ({ tableName, initialParams = {} }) => {
     const [selectedRowIndex, setSelectedRowIndex] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [customers, setCustomers] = useState([]);
     const [params, setParams] = useState({
         page: 1,
         page_size: 10,
@@ -139,6 +41,121 @@ const ViewTables = ({ tableName, initialParams = {} }) => {
         sort_order: "desc",
         ...initialParams,
     });
+
+    const DataRow = ({
+        row,
+        rowIndex,
+        handleCellChange,
+        handleEditClick,
+        handleSaveClick,
+        handleCancelClick,
+        selectedRowIndex,
+        handleRowHover,
+        tableLayout
+    }) => (
+        <tr
+            key={rowIndex}
+            className={`view-tables__row ${selectedRowIndex === rowIndex ? 'view-tables__row--active' : ''}`}
+            onMouseEnter={() => handleRowHover(rowIndex)}
+        >
+            <td></td>
+            {tableLayout.map((column) => (
+                <td key={column.key} className="view-tables__cell">
+                    {row.isEditing && column.editable ? (
+                        <input
+                            type={
+                                column.type === 'number' ? 'number' :
+                                    column.type === 'date' ? 'date' :
+                                        'text'
+                            }
+                            className="view-tables__input"
+                            value={row[column.key] || ""}
+                            onChange={(e) => handleCellChange(rowIndex, column.key, e.target.value)}
+                        />
+                    ) : (
+                        column.type === 'date'
+                            ? formatFriendlyDate(row[column.key])
+                            : (column.key === 'gstin' ? getCustomerNameByGSTIN(customers, row[column.key]) :
+                                (column.key === 'amount' ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(row[column.key] || 0) : row[column.key])
+                            ))}
+                </td>
+            ))}
+            <td className="view-tables__cell">
+                <button
+                    className={`view-tables__button ${row.isEditing ? 'view-tables__button--save' : 'view-tables__button--edit'}`}
+                    onClick={() => row.isEditing ? handleSaveClick(rowIndex) : handleEditClick(rowIndex)}
+                >
+                    {row.isEditing ? 'Save' : 'Edit'}
+                </button>
+            </td>
+            <td className="view-tables__cell">
+                {row.isEditing && (
+                    <button className="view-tables__button view-tables__button--cancel" onClick={() => handleCancelClick(rowIndex)}>
+                        Cancel
+                    </button>
+                )}
+            </td>
+        </tr>
+    );
+
+    const DataTable = ({
+        data,
+        handleCellChange,
+        handleEditClick,
+        handleSaveClick,
+        handleCancelClick,
+        selectedRowIndex,
+        handleRowHover,
+        handleSort,
+        tableLayout,
+        params
+    }) => (
+        <table className="view-tables__table">
+            <thead className="view-tables">
+                <tr className="view-tables__header-row">
+                    <th className="view-tables__header-cell">ID</th>
+                    {tableLayout.map((column) => (
+                        <th
+                            key={column.key}
+                            className="view-tables__header-cell view-tables__header-cell--sortable"
+                            onClick={() => handleSort(column.key)}
+                        >
+                            {column.label} {params.sort_by === column.key ? (params.sort_order === "asc" ? "↑" : "↓") : ""}
+                        </th>
+                    ))}
+                    <th className="view-tables__header-cell">Edit</th>
+                    <th className="view-tables__header-cell">Cancel</th>
+                </tr>
+            </thead>
+            <tbody className="view-tables__body">
+                {data.map((row, rowIndex) => (
+                    <DataRow
+                        key={rowIndex}
+                        row={row}
+                        rowIndex={rowIndex}
+                        handleCellChange={handleCellChange}
+                        handleEditClick={handleEditClick}
+                        handleSaveClick={handleSaveClick}
+                        handleCancelClick={handleCancelClick}
+                        selectedRowIndex={selectedRowIndex}
+                        handleRowHover={handleRowHover}
+                        tableLayout={tableLayout}
+                    />
+                ))}
+            </tbody>
+        </table>
+    );
+    useEffect(() => {
+        const loadCustomers = async () => {
+            try {
+                const res = await fetchAll('customer_details', { page: 1, page_size: 100 });
+                setCustomers(res.data);
+            } catch (err) {
+                console.error('Failed to load customers:', err);
+            }
+        };
+        loadCustomers();
+    }, []);
 
     const fetchSchema = async () => {
         try {

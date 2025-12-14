@@ -64,4 +64,10 @@ const convertToWords = (num) => {
 //     formatINR,
 //     round2Decimals
 // };
-export default convertToWords;
+export function getCustomerNameByGSTIN(customers, gstin) {
+    const customer = customers.find(c => c.gstin === gstin);
+    return customer?.name || null;
+}
+
+export default { convertToWords, getCustomerNameByGSTIN };
+
