@@ -1,585 +1,555 @@
-/* General Styles */
+/* =========================
+   Skeuomorphic Theme Layer
+   (EntryDashboard.css)
+   ========================= */
+
+/* Base */
 body {
     font-family: 'Roboto', Arial, sans-serif;
-    background-color: #f5f5f5;
-    /* Light background */
+    background-color: #f2f3f5;
     color: #202124;
-    /* Dark text */
     margin: 0;
     padding: 0;
+
+    /* subtle texture */
+    background-image:
+        radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.04) 1px, transparent 0);
+    background-size: 10px 10px;
 }
 
 body.dark-mode {
-    background-color: #121212;
-    /* Dark mode body background */
-    color: #e0e0e0;
-    /* Light text for dark mode */
+    background-color: #0f1113;
+    color: #e6e6e6;
+
+    background-image:
+        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.04) 1px, transparent 0);
+    background-size: 10px 10px;
 }
 
+/* Theme tokens */
+:root {
+    --panel: #f7f7f8;
+    --panel-2: #ffffff;
+    --border: rgba(0, 0, 0, 0.12);
+    --shadow-hi: rgba(255, 255, 255, 0.95);
+    --shadow-lo: rgba(0, 0, 0, 0.18);
+    --shadow-deep: rgba(0, 0, 0, 0.28);
+    --ink: #202124;
+    --muted: #5f6368;
+
+    --accent: #1a73e8;
+    --accent-2: #174ea6;
+
+    --radius: 14px;
+    --radius-sm: 10px;
+}
+
+body.dark-mode {
+    --panel: #1a1d21;
+    --panel-2: #15181b;
+    --border: rgba(255, 255, 255, 0.12);
+    --shadow-hi: rgba(255, 255, 255, 0.06);
+    --shadow-lo: rgba(0, 0, 0, 0.55);
+    --shadow-deep: rgba(0, 0, 0, 0.72);
+    --ink: #e6e6e6;
+    --muted: #b0bec5;
+
+    --accent: #90caf9;
+    --accent-2: #64b5f6;
+}
+
+/* Container = physical panel */
 .entry-dashboard__container {
-    /* display: flex; */
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px;
-    background-color: #ffffff;
-    /* White container background */
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    /* Subtle shadow */
-    margin: 20px auto;
-    /* Center the container with some top/bottom margin */
+
+    padding: 22px;
+    margin: 18px auto;
     max-width: 900px;
-    /* Limit container width for better readability */
+
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--border);
+
+    /* "raised panel" */
+    box-shadow:
+        0 14px 30px var(--shadow-lo),
+        0 2px 0 var(--shadow-hi) inset,
+        0 -2px 0 rgba(0, 0, 0, 0.04) inset;
 }
 
-body.dark-mode .entry-dashboard__container {
-    background-color: #1e1e1e;
-    /* Dark mode container background */
-    box-shadow: 0 1px 3px rgba(255, 255, 255, 0.1);
-    /* Subtle white shadow for dark mode */
-}
-
-/* Title */
 .entry-dashboard__title {
-    font-size: 28px;
-    /* Slightly larger title */
-    font-weight: 500;
-    color: #1a73e8;
-    /* Google blue */
-    margin-bottom: 25px;
-    /* More space below title */
+    font-size: 26px;
+    font-weight: 650;
+    color: var(--accent);
+    margin: 6px 0 18px;
     text-align: center;
+
+    letter-spacing: 0.2px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 body.dark-mode .entry-dashboard__title {
-    color: #90caf9;
-    /* Lighter blue for dark mode */
+    text-shadow: none;
 }
 
-/* Form Styles */
+/* Form = inner panel */
 .entry-dashboard__form {
-    background-color: #ffffff;
-    /* White form background */
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    padding: 25px;
-    /* Increased padding */
-    margin-bottom: 30px;
-    /* More space below form */
-    /* width: 100%; */
-    /* Ensure form takes full width of its container */
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 18px 18px 20px;
+    margin-bottom: 22px;
     box-sizing: border-box;
-    /* Include padding in width calculation */
-}
 
-body.dark-mode .entry-dashboard__form {
-    background-color: #1e1e1e;
-    /* Dark mode form background */
-    box-shadow: 0 1px 3px rgba(255, 255, 255, 0.1);
+    box-shadow:
+        0 10px 24px var(--shadow-lo),
+        0 1px 0 var(--shadow-hi) inset;
 }
 
 .entry-dashboard__field {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     position: relative;
-    /* Needed for dropdown positioning */
 }
 
 .entry-dashboard__field label {
-    font-size: 14px;
-    font-weight: 500;
-    color: #5f6368;
-    /* Google gray for labels */
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
     display: block;
-    /* Ensure label is on its own line */
     margin-bottom: 8px;
+
+    text-transform: none;
+    letter-spacing: 0.2px;
 }
 
-body.dark-mode .entry-dashboard__field label {
-    color: #b0bec5;
-    /* Lighter gray for dark mode labels */
-}
-
+/* Inputs = inset "carved" */
 .entry-dashboard__input,
 .entry-dashboard__textarea {
-    /* width: 100%; */
-    /* Full width inputs */
     padding: 10px 12px;
-    /* Slightly more horizontal padding */
-    font-size: 15px;
-    /* Slightly larger font size */
-    border: 1px solid #dadce0;
-    /* Light gray border */
-    border-radius: 4px;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
-    /* Softer inner shadow */
-    transition: border-color 0.2s, box-shadow 0.2s;
-    /* Smooth transition for focus */
+    font-size: 14.5px;
+    color: var(--ink);
+
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.86));
+
+    /* inset effect */
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.85) inset,
+        0 -3px 6px rgba(0, 0, 0, 0.12) inset,
+        0 1px 0 rgba(255, 255, 255, 0.55);
+
+    transition: transform 0.08s, border-color 0.18s, box-shadow 0.18s, background 0.18s;
     box-sizing: border-box;
-    /* Include padding and border in width */
 }
 
 body.dark-mode .entry-dashboard__input,
 body.dark-mode .entry-dashboard__textarea {
-    background-color: #2c2c2c;
-    /* Dark input background */
-    color: #e0e0e0;
-    /* Light input text */
-    border: 1px solid #424242;
-    /* Darker border */
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.05);
+    background: linear-gradient(180deg, rgba(35, 38, 43, 0.95), rgba(25, 28, 32, 0.95));
+    color: var(--ink);
+
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 -3px 8px rgba(0, 0, 0, 0.6) inset,
+        0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .entry-dashboard__input:focus,
 .entry-dashboard__textarea:focus {
-    border-color: #1a73e8;
-    /* Google blue on focus */
-    box-shadow: 0 0 0 1px #1a73e8;
-    /* Subtle blue outline on focus */
     outline: none;
-}
-
-body.dark-mode .entry-dashboard__input:focus,
-body.dark-mode .entry-dashboard__textarea:focus {
-    border-color: #90caf9;
-    /* Lighter blue on focus for dark mode */
-    box-shadow: 0 0 0 1px #90caf9;
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.85) inset,
+        0 -3px 6px rgba(0, 0, 0, 0.12) inset,
+        0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .entry-dashboard__textarea {
-    min-height: 80px;
-    /* Minimum height for textarea */
+    min-height: 84px;
     resize: vertical;
 }
 
-/* Button Styles */
+/* Button groups */
 .entry-dashboard__button-group,
 .entry-dashboard__button-group-nav {
-    /* display: flex; */
     flex-wrap: wrap;
-    /* Allow wrapping for smaller screens */
     gap: 10px;
-    /* Space between buttons */
-    margin-bottom: 20px;
+    margin-bottom: 14px;
     justify-content: flex-start;
-    /* Align buttons to the start */
     align-items: center;
 }
 
-/* Specific styling for the 'div' inside button groups from the React code */
+/* your special `.div` hack stays */
 .entry-dashboard__button-group .div,
 .entry-dashboard__button-group-nav .div {
     margin: 0;
-    /* Reset margin for these nested divs */
     padding: 0;
-    /* Reset padding */
     display: contents;
-    /* Makes the children of this div behave as if they are direct children of the flex container */
 }
 
+/* nav pill bar */
 .entry-dashboard__button-group-nav {
-    background-color: #f1f3f4;
-    /* Light gray background for nav */
     padding: 10px;
-    border-radius: 6px;
-    /* Slightly more rounded */
-    border-bottom: none;
-    /* Remove border-bottom from here */
-    margin-bottom: 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0.03));
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.9) inset,
+        0 -2px 6px rgba(0, 0, 0, 0.10) inset;
 }
 
 body.dark-mode .entry-dashboard__button-group-nav {
-    background-color: #2c2c2c;
-    /* Dark mode nav background */
-    border-bottom: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.2));
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 -2px 8px rgba(0, 0, 0, 0.6) inset;
+}
+
+/* Buttons = raised + glossy */
+.entry-dashboard__button,
+.entry-dashboard__submit-button,
+.entry-dashboard__toggle-button {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    white-space: nowrap;
+
+    font-weight: 650;
+    letter-spacing: 0.1px;
+
+    /* raised */
+    box-shadow:
+        0 10px 16px var(--shadow-lo),
+        0 2px 0 var(--shadow-hi) inset,
+        0 -3px 8px rgba(0, 0, 0, 0.12) inset;
+
+    transition: transform 0.08s, box-shadow 0.12s, filter 0.12s, background 0.18s, color 0.18s;
 }
 
 .entry-dashboard__button {
-    padding: 10px 18px;
-    /* More padding for buttons */
-    font-size: 14px;
-    font-weight: 500;
-    color: #3c4043;
-    /* Darker text for default buttons */
-    background-color: #f1f3f4;
-    /* Light gray background */
-    border: 1px solid #dadce0;
-    /* Light gray border */
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-    white-space: nowrap;
-    /* Prevent text wrapping on buttons */
+    padding: 9px 14px;
+    font-size: 13.5px;
+    color: var(--ink);
+
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(0, 0, 0, 0.02));
 }
 
 body.dark-mode .entry-dashboard__button {
-    background-color: #2c2c2c;
-    /* Dark mode button background */
-    color: #e0e0e0;
-    /* Light text for dark mode buttons */
-    border: 1px solid #424242;
-    /* Darker border */
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.22));
+    color: var(--ink);
 }
 
-.entry-dashboard__button:hover {
-    background-color: #e8f0fe;
-    /* Lighter blue on hover */
-    color: #1a73e8;
-    /* Google blue on hover */
-    border-color: #c5dafc;
-    /* Lighter blue border on hover */
+/* hover = a bit brighter */
+.entry-dashboard__button:hover,
+.entry-dashboard__toggle-button:hover {
+    filter: brightness(1.03);
 }
 
-body.dark-mode .entry-dashboard__button:hover {
-    background-color: #424242;
-    /* Darker background on hover for dark mode */
-    color: #90caf9;
-    /* Lighter blue on hover for dark mode */
-    border-color: #555555;
+/* pressed */
+.entry-dashboard__button:active,
+.entry-dashboard__submit-button:active,
+.entry-dashboard__toggle-button:active {
+    transform: translateY(1px);
+    box-shadow:
+        0 4px 8px var(--shadow-lo),
+        0 1px 0 rgba(255, 255, 255, 0.55) inset,
+        0 -2px 10px rgba(0, 0, 0, 0.18) inset;
 }
 
+/* Active = blue "selected plastic" */
 .entry-dashboard__button--active {
-    background-color: #1a73e8;
-    /* Google blue for active button */
-    color: #ffffff;
-    /* White text for active button */
-    border-color: #1a73e8;
+    color: #fff;
+    border-color: color-mix(in srgb, var(--accent) 65%, black 10%);
+    background:
+        linear-gradient(180deg,
+            color-mix(in srgb, var(--accent) 92%, white 8%),
+            color-mix(in srgb, var(--accent-2) 92%, black 8%));
+    box-shadow:
+        0 12px 18px var(--shadow-lo),
+        0 2px 0 rgba(255, 255, 255, 0.35) inset,
+        0 -3px 10px rgba(0, 0, 0, 0.25) inset;
 }
 
-body.dark-mode .entry-dashboard__button--active {
-    background-color: #90caf9;
-    /* Lighter blue for active dark mode button */
-    color: #121212;
-    /* Dark text for active dark mode button */
-    border-color: #90caf9;
-}
-
+/* Debit/Credit/Bank/Cash = keep colors but skeuo */
 .entry-dashboard__button--debit {
-    background-color: #fce8e6;
-    /* Light red for debit */
-    color: #d93025;
-    /* Dark red text */
-    border-color: #fce8e6;
-}
-
-body.dark-mode .entry-dashboard__button--debit {
-    background-color: #b71c1c;
-    /* Darker red for debit in dark mode */
-    color: #ef9a9a;
-    /* Lighter red text */
-    border-color: #b71c1c;
+    color: #fff;
+    border-color: rgba(217, 48, 37, 0.55);
+    background: linear-gradient(180deg, #ff6b60, #c62828);
 }
 
 .entry-dashboard__button--credit {
-    background-color: #e6f4ea;
-    /* Light green for credit */
-    color: #188038;
-    /* Dark green text */
-    border-color: #e6f4ea;
-}
-
-body.dark-mode .entry-dashboard__button--credit {
-    background-color: #2e7d32;
-    /* Darker green for credit in dark mode */
-    color: #a5d6a7;
-    /* Lighter green text */
-    border-color: #2e7d32;
+    color: #fff;
+    border-color: rgba(24, 128, 56, 0.55);
+    background: linear-gradient(180deg, #6fdc8a, #1b7f3a);
 }
 
 .entry-dashboard__button--bank {
-    background-color: #e0f2f7;
-    /* Light blue for bank */
-    color: #016f9f;
-    /* Darker blue text */
-    border-color: #e0f2f7;
-}
-
-body.dark-mode .entry-dashboard__button--bank {
-    background-color: #014c68;
-    /* Darker blue for bank in dark mode */
-    color: #a7d9ed;
-    /* Lighter blue text */
-    border-color: #014c68;
+    color: #fff;
+    border-color: rgba(1, 111, 159, 0.55);
+    background: linear-gradient(180deg, #67c7f0, #0b5c82);
 }
 
 .entry-dashboard__button--cash {
-    background-color: #fffde7;
-    /* Light yellow for cash */
-    color: #f9ab00;
-    /* Orange text */
-    border-color: #fffde7;
+    color: #2a2200;
+    border-color: rgba(249, 171, 0, 0.55);
+    background: linear-gradient(180deg, #ffe58a, #f9ab00);
 }
 
-body.dark-mode .entry-dashboard__button--cash {
-    background-color: #8c7b01;
-    /* Darker yellow for cash in dark mode */
-    color: #ffd54f;
-    /* Lighter yellow text */
-    border-color: #8c7b01;
-}
-
+/* Submit/Toggle buttons as primary controls */
 .entry-dashboard__submit-button {
-    width: auto;
-    /* Allow button to size content */
-    padding: 12px 24px;
-    /* More padding for submit button */
-    font-size: 16px;
-    font-weight: 500;
-    color: #ffffff;
-    background-color: #1a73e8;
-    /* Google blue */
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.2s, box-shadow 0.2s;
-    margin-top: 25px;
-    /* Space above submit button */
+    padding: 12px 22px;
+    font-size: 15px;
+    color: #fff;
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, black 10%);
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
     display: block;
-    /* Take full width for smaller screens, but center */
-    margin-left: auto;
-    margin-right: auto;
-}
-
-body.dark-mode .entry-dashboard__submit-button {
-    background-color: #90caf9;
-    /* Lighter blue for dark mode */
-    color: #121212;
-    /* Dark text */
-}
-
-.entry-dashboard__submit-button:hover {
-    background-color: #174ea6;
-    /* Darker blue on hover */
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    /* Subtle shadow on hover */
-}
-
-body.dark-mode .entry-dashboard__submit-button:hover {
-    background-color: #64b5f6;
-    /* Darker blue for dark mode hover */
-    box-shadow: 0 1px 3px rgba(255, 255, 255, 0.2);
-}
-
-/* Dropdown Styles */
-.entry-dashboard__dropdown {
-    position: absolute;
-    background-color: #ffffff;
-    border: 1px solid #dadce0;
-    border-radius: 4px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    /* More prominent shadow for dropdown */
-    margin-top: 5px;
-    max-height: 200px;
-    overflow-y: auto;
-    z-index: 1000;
-    /* High z-index to ensure it's on top */
-    /* width: 100%; */
-    left: 0;
-    list-style: none;
-    /* Remove bullet points */
-    padding: 0;
-    /* Remove default padding */
-}
-
-body.dark-mode .entry-dashboard__dropdown {
-    background-color: #2c2c2c;
-    /* Dark mode dropdown background */
-    border: 1px solid #424242;
-    /* Darker border */
-    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
-}
-
-.entry-dashboard__dropdown-item {
-    padding: 10px 15px;
-    /* Slightly more padding */
-    font-size: 14px;
-    color: #202124;
-    cursor: pointer;
-    transition: background-color 0.2s, color 0.2s;
-}
-
-body.dark-mode .entry-dashboard__dropdown-item {
-    color: #e0e0e0;
-}
-
-.entry-dashboard__dropdown-item:hover {
-    background-color: #f1f3f4;
-    /* Light gray on hover */
-    color: #1a73e8;
-    /* Google blue on hover */
-}
-
-body.dark-mode .entry-dashboard__dropdown-item:hover {
-    background-color: #424242;
-    /* Darker background on hover for dark mode */
-    color: #90caf9;
-    /* Lighter blue on hover for dark mode */
-}
-
-/* Summary Section */
-.entry-dashboard__summary {
-    background-color: #f8f9fa;
-    /* Light gray background */
-    border: 1px solid #dadce0;
-    /* Light gray border */
-    border-radius: 4px;
-    padding: 15px 20px;
-    /* More horizontal padding */
-    margin-top: 30px;
-    /* More space above summary */
-    width: 100%;
-    box-sizing: border-box;
-}
-
-body.dark-mode .entry-dashboard__summary {
-    background-color: #232323;
-    /* Dark mode summary background */
-    border: 1px solid #424242;
-    /* Darker border */
-}
-
-.entry-dashboard__summary h5 {
-    font-size: 18px;
-    /* Slightly larger heading */
-    font-weight: 500;
-    color: #202124;
-    margin-bottom: 12px;
-    /* More space below heading */
-}
-
-body.dark-mode .entry-dashboard__summary h5 {
-    color: #e0e0e0;
-}
-
-.entry-dashboard__summary p {
-    font-size: 14px;
-    color: #5f6368;
-    margin: 6px 0;
-    /* Adjusted vertical margin */
-    line-height: 1.5;
-    /* Improved readability */
-}
-
-body.dark-mode .entry-dashboard__summary p {
-    color: #b0bec5;
-}
-
-.entry-dashboard__summary strong {
-    color: #202124;
-    /* Ensure strong text is clearly visible */
-}
-
-body.dark-mode .entry-dashboard__summary strong {
-    color: #e0e0e0;
-}
-
-/* Recent Entries Section */
-.entry-dashboard__recent-title {
-    font-size: 22px;
-    /* Consistent with other section titles */
-    font-weight: 500;
-    color: #1a73e8;
-    /* Google blue */
-    margin-top: 40px;
-    /* More space above this section */
-    margin-bottom: 25px;
-    text-align: center;
-}
-
-body.dark-mode .entry-dashboard__recent-title {
-    color: #90caf9;
+    margin: 18px auto 0;
 }
 
 .entry-dashboard__toggle-button {
-    width: auto;
-    /* Let button size to content */
-    padding: 10px 20px;
-    font-size: 15px;
-    font-weight: 500;
-    color: #1a73e8;
-    /* Google blue */
-    background-color: #e8f0fe;
-    /* Light blue background */
-    border: 1px solid #c5dafc;
-    /* Lighter blue border */
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-    margin: 20px auto 30px auto;
-    /* Center button with vertical margin */
+    padding: 10px 18px;
+    font-size: 14px;
+    color: var(--accent);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(0, 0, 0, 0.02));
     display: block;
-    /* Ensure it takes its own line for centering */
+    margin: 14px auto 22px;
 }
 
-body.dark-mode .entry-dashboard__toggle-button {
-    background-color: #424242;
-    /* Dark mode background */
-    color: #90caf9;
-    /* Lighter blue text */
-    border: 1px solid #555555;
-    /* Darker border */
+/* Dropdown = floating card */
+.entry-dashboard__dropdown {
+    position: absolute;
+    left: 0;
+    margin-top: 6px;
+
+    list-style: none;
+    padding: 6px;
+    border-radius: 14px;
+
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 1000;
+
+    box-shadow:
+        0 18px 28px var(--shadow-deep),
+        0 2px 0 var(--shadow-hi) inset;
 }
 
-.entry-dashboard__toggle-button:hover {
-    background-color: #d2e3fc;
-    /* Darker light blue on hover */
-    color: #174ea6;
-    /* Darker blue on hover */
-    border-color: #b3d4f8;
+.entry-dashboard__dropdown-item {
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.12s, transform 0.08s;
 }
 
-body.dark-mode .entry-dashboard__toggle-button:hover {
-    background-color: #555555;
-    /* Even darker background on hover */
-    color: #64b5f6;
-    /* Even lighter blue on hover */
-    border-color: #666666;
+.entry-dashboard__dropdown-item:hover {
+    transform: translateY(-1px);
+    background:
+        linear-gradient(180deg,
+            rgba(255, 255, 255, 0.85),
+            color-mix(in srgb, var(--accent) 12%, transparent));
 }
 
-/* Responsive Adjustments */
+body.dark-mode .entry-dashboard__dropdown-item:hover {
+    background:
+        linear-gradient(180deg,
+            rgba(255, 255, 255, 0.06),
+            rgba(0, 0, 0, 0.18));
+}
+
+/* Summary panel = inset slab */
+.entry-dashboard__summary {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 14px 16px;
+    margin-top: 18px;
+
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.02));
+
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.9) inset,
+        0 -4px 10px rgba(0, 0, 0, 0.14) inset;
+}
+
+body.dark-mode .entry-dashboard__summary {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.22));
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 -6px 14px rgba(0, 0, 0, 0.65) inset;
+}
+
+.entry-dashboard__summary h5 {
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--ink);
+    margin: 0 0 10px;
+}
+
+.entry-dashboard__summary p {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 6px 0;
+    line-height: 1.5;
+}
+
+.entry-dashboard__summary strong {
+    color: var(--ink);
+}
+
+.entry-dashboard__recent-title {
+    font-size: 20px;
+    font-weight: 750;
+    color: var(--accent);
+    margin: 26px 0 14px;
+    text-align: center;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
     .entry-dashboard__container {
-        padding: 15px;
+        padding: 14px;
         margin: 10px;
         max-width: unset;
-        /* Remove max-width on small screens */
     }
 
     .entry-dashboard__form {
-        padding: 15px;
+        padding: 14px;
     }
 
     .entry-dashboard__button-group,
     .entry-dashboard__button-group-nav {
         flex-direction: column;
-        /* Stack buttons vertically on small screens */
         align-items: stretch;
-        /* Stretch buttons to full width */
-    }
-
-    .entry-dashboard__button,
-    .entry-dashboard__submit-button,
-    .entry-dashboard__toggle-button {
-        /* width: 100%; */
-        /* Full width buttons on small screens */
-        margin-left: 0;
-        margin-right: 0;
     }
 
     .entry-dashboard__dropdown {
         position: static;
-        /* Make dropdown flow normally */
-        /* width: 100%; */
         box-shadow: none;
-        /* Remove shadow if it looks odd without absolute positioning */
-        border: none;
-        max-height: 150px;
-        /* Adjust max height for dropdown */
+        border: 1px solid var(--border);
+        max-height: 170px;
+        margin-top: 8px;
     }
 
     .entry-dashboard__input,
     .entry-dashboard__textarea {
         font-size: 14px;
-        /* Slightly smaller font for inputs on small screens */
     }
+}
+
+.css-reset {
+    all: unset;
+}
+
+/* =========================
+   Light mode (your original)
+========================= */
+.summary-table {
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #fff;
+    font-size: 0.95rem;
+}
+
+.summary-header {
+    background-color: #f8f9fa;
+    padding: 10px 14px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.summary-header h5 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.summary-row {
+    display: grid;
+    grid-template-columns: 1.5fr 2.5fr;
+    padding: 8px 14px;
+    border-bottom: 1px solid #eee;
+    align-items: center;
+}
+
+.summary-row:last-child {
+    border-bottom: none;
+}
+
+.summary-row span:first-child {
+    font-weight: 500;
+    color: #555;
+}
+
+.summary-row span:last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.summary-row--debit {
+    background-color: #fff5f5;
+    /* light red */
+}
+
+.summary-row--credit {
+    background-color: #f3fff5;
+    /* light green */
+}
+
+/* =========================
+   Dark mode (simple)
+========================= */
+body.dark-mode .summary-table {
+    background-color: #1e1e1e;
+    border-color: #3a3a3a;
+}
+
+body.dark-mode .summary-header {
+    background-color: #232323;
+    border-bottom-color: #3a3a3a;
+}
+
+body.dark-mode .summary-header h5 {
+    color: #e0e0e0;
+}
+
+body.dark-mode .summary-row {
+    border-bottom-color: #2e2e2e;
+}
+
+body.dark-mode .summary-row span:first-child {
+    color: #bdbdbd;
+    /* keep it simple */
+}
+
+body.dark-mode .summary-row span:last-child {
+    color: #e0e0e0;
+}
+
+/* Dark mode: make debit/credit rows fully colored */
+body.dark-mode .summary-row--debit {
+    background-color: #6c1010;
+    /* full red */
+    color: #fff;
+}
+
+body.dark-mode .summary-row--credit {
+    background-color: #1f5622;
+    /* full green */
+    color: #fff;
+}
+
+/* Ensure text inside colored rows stays readable */
+body.dark-mode .summary-row--debit span,
+body.dark-mode .summary-row--credit span {
+    color: #fff;
 }

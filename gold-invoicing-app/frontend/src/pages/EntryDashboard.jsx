@@ -225,13 +225,7 @@ const EntryDashboard = () => {
                             </button>
                         </div>
 
-                        <div className="entry-dashboard__summary">
-                            <strong>Formatted Amount: </strong>
-                            {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(form.wt * form.rate * (1 + (form.cgst + form.sgst + form.igst) / 100) || 0)}
-                            <span>
-                                {form.is_debit ? ' Debited' : ' Credited'}
-                            </span>
-                        </div>
+
                     </>
                 );
             case 'cash':
@@ -264,13 +258,7 @@ const EntryDashboard = () => {
                                 {form.is_debit ? 'Debit' : 'Credit'}
                             </button >
                         </div>
-                        <div className="entry-dashboard__summary">
-                            <strong>Formatted Amount: </strong>
-                            {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(form.cash_amount || 0)}
-                            <span>
-                                {form.is_debit ? ' Debited' : ' Credited'}
-                            </span>
-                        </div>
+
                     </>
                 );
             case 'stock':
@@ -314,15 +302,7 @@ const EntryDashboard = () => {
                         >
                             {form.is_debit ? 'Debit' : 'Credit'}
                         </button>
-                        <div className="entry-dashboard__summary">
-                            <h4>
-                                <strong>Final Weight: </strong>
-                                {new Intl.NumberFormat('en-IN', { style: 'decimal', minimumFractionDigits: 3 }).format(form.weight || 0)}
-                                <span>
-                                    {form.is_debit ? ' Debited' : ' Credited'}
-                                </span>
-                            </h4>
-                        </div>
+
                     </>
                 );
             case 'remarks':
@@ -338,22 +318,37 @@ const EntryDashboard = () => {
 
     return (
         <div className="entry-dashboard__container">
-            <h2 className="entry-dashboard__title">{(entryType.toUpperCase() || "Unified")} Dashboard</h2>
 
-            <form onSubmit={handleSubmit} className="entry-dashboard__form">
-                <div className="entry-dashboard__field">
-                    <div className="entry-dashboard__button-group-nav">
+
+            <form onSubmit={handleSubmit} className="entry-dashboard__form css-reset">
+                {/* <div className="entry-dashboard__field container-fluid"> */}
+                {/* <div className="row align-items-center"> */}
+
+                {/* Left: Buttons */}
+                <div className="entry-dashboard__button-group-nav">
+                    <div className="col-md-8 col-sm-12">
                         {['bill', 'cash', 'stock', 'gold', 'remarks'].map((type) => (
                             <button
                                 key={type}
                                 type="button"
-                                className={`entry-dashboard__button ${entryType === type ? 'entry-dashboard__button--active' : ''}`}
+                                className={`entry-dashboard__button ${entryType === type ? 'entry-dashboard__button--active' : ''
+                                    }`}
                                 onClick={() => setEntryType(type)}
                             >
                                 {type.charAt(0).toUpperCase() + type.slice(1)}
                             </button>
                         ))}
+                        {/* </div> */}
                     </div>
+
+                    {/* Right: Title
+                        <div className="col-md-4 col-sm-12 text-md-end text-sm-start">
+                            <h2 className="entry-dashboard__title mb-0">
+                                {(entryType || 'Unified').toUpperCase()} Dashboard
+                            </h2>
+                        </div> */}
+
+                    {/* </div> */}
                 </div>
 
                 <div className="entry-dashboard__field">
@@ -426,40 +421,155 @@ const EntryDashboard = () => {
 
                 {renderFields()}
 
-                <div className="entry-dashboard__summary">
-                    <h5>Entry Summary</h5>
-                    <p><strong>Date:</strong> {form.dated} ({new Date(form.dated).toLocaleDateString('en-US', { weekday: 'long' })})</p>
-                    <p><strong>Customer Name:</strong> {selectedCustomer?.name || 'N/A'}</p>
-                    <p><strong>Entry Type:</strong> {entryType || 'N/A'}</p>
+                <div className="entry-dashboard__summary summary-table">
+
+                    <div className="">
+                        <div className="row">
+                            <div className="col text-center">
+                                <h5>
+                                    <strong>{entryType.toUpperCase()}</strong> SUMMARY
+                                </h5>
+                            </div>
+                        </div>
+                    </div>
+                    {entryType == 'bill' && (
+                        <div
+                            className={`summary-row ${form.is_debit ? 'summary-row--debit' : 'summary-row--credit'
+                                }`}
+                        >
+
+                            <strong>Formatted Amount</strong>
+                            <span>
+                                <strong>
+                                    {new Intl.NumberFormat('en-IN', {
+                                        style: 'currency',
+                                        currency: 'INR'
+                                    }).format(
+                                        form.wt * form.rate * (1 + (form.cgst + form.sgst + form.igst) / 100) || 0
+                                    )}
+                                    <span> </span>
+                                    {form.is_debit ? 'Debited' : 'Credited'}
+                                </strong>
+                            </span>
+
+                        </div>)}
+
+                    {entryType == 'cash' && (
+                        <div
+                            className={`summary-row ${form.is_debit ? 'summary-row--debit' : 'summary-row--credit'
+                                }`}
+                        >
+                            <strong>Formatted Amount: </strong>
+                            <span>
+                                <strong>
+                                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(form.cash_amount || 0)}
+                                    <span> </span>
+                                    {form.is_debit ? 'Debited' : 'Credited'}
+                                </strong>
+                            </span>
+                        </div>)}
+                    {(entryType == 'stock' || entryType == 'gold') && (
+
+                        <div
+                            className={`summary-row ${form.is_debit ? 'summary-row--debit' : 'summary-row--credit'
+                                }`}
+                        >
+                            <strong>Final Weight: </strong>
+                            <span>
+                                <strong>
+                                    {new Intl.NumberFormat('en-IN', { style: 'decimal', minimumFractionDigits: 3 }).format(form.weight || 0)}
+                                    <span> </span>
+                                    {form.is_debit ? 'Debited' : 'Credited'}
+                                </strong>
+                            </span>
+                        </div>)}
+
+                    <div className="summary-row">
+                        <span>Date</span>
+                        <span>
+                            {form.dated} (
+                            {new Date(form.dated).toLocaleDateString('en-US', { weekday: 'long' })}
+                            )
+                        </span>
+                    </div>
+
+                    <div className="summary-row">
+                        <span>Customer Name</span>
+                        <span>{selectedCustomer?.name || 'N/A'}</span>
+                    </div>
+
+                    <div className="summary-row">
+                        <span>Entry Type</span>
+                        <span>{entryType || 'N/A'}</span>
+                    </div>
+
                     {entryType === 'bill' && (
                         <>
-                            <p><strong>Bill No:</strong> {form.bill_no || 'N/A'}</p>
-                            <p><strong>Purity:</strong> {form.purity || 'N/A'}</p>
-                            <p><strong>Weight:</strong> {form.wt || 'N/A'}</p>
-                            <p><strong>Rate:</strong> {form.rate || 'N/A'}</p>
+                            <div className="summary-row">
+                                <span>Bill No</span>
+                                <span>{form.bill_no || 'N/A'}</span>
+                            </div>
+                            <div className="summary-row">
+                                <span>Purity</span>
+                                <span>{form.purity || 'N/A'}</span>
+                            </div>
+                            <div className="summary-row">
+                                <span>Weight</span>
+                                <span>{form.wt || 'N/A'}</span>
+                            </div>
+                            <div className="summary-row">
+                                <span>Rate</span>
+                                <span>{form.rate || 'N/A'}</span>
+                            </div>
                         </>
                     )}
-                    {entryType === 'cash' && (
-                        <p><strong>Cash Amount:</strong> {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(form.cash_amount || 0)}</p>
-                    )}
-                    {entryType === 'stock' || entryType === 'gold' ? (
-                        <>
-                            <p><strong>Purity:</strong> {form.purity || 'N/A'}</p>
-                            <p><strong>Weight:</strong> {form.weight || 'N/A'}</p>
-                        </>
-                    ) : null}
-                    {entryType === 'remarks' && (
-                        <p><strong>Remark:</strong> {form.remark_text || 'N/A'}</p>
-                    )}
-                    <p><strong>Bank Transaction:</strong> {form.bank ? 'Yes' : 'No'}</p>
-                </div>
 
+                    {entryType === 'cash' && (
+                        <div className="summary-row">
+                            <span>Cash Amount</span>
+                            <span>
+                                {new Intl.NumberFormat('en-IN', {
+                                    style: 'currency',
+                                    currency: 'INR'
+                                }).format(form.cash_amount || 0)}
+                            </span>
+                        </div>
+                    )}
+
+                    {(entryType === 'stock' || entryType === 'gold') && (
+                        <>
+                            <div className="summary-row">
+                                <span>Purity</span>
+                                <span>{form.purity || 'N/A'}</span>
+                            </div>
+                            <div className="summary-row">
+                                <span>Weight</span>
+                                <span>{form.weight || 'N/A'}</span>
+                            </div>
+                        </>
+                    )}
+
+                    {entryType === 'remarks' && (
+                        <div className="summary-row">
+                            <span>Remark</span>
+                            <span>{form.remark_text || 'N/A'}</span>
+                        </div>
+                    )}
+
+                    <div className="summary-row">
+                        <span>Bank Transaction</span>
+                        <span>{form.bank ? 'Yes' : 'No'}</span>
+                    </div>
+
+                </div>
                 <button type="submit" className="entry-dashboard__submit-button">Submit Entry</button>
 
-                {entryType !== 'remarks' && (
-                    <textarea className="entry-dashboard__textarea" placeholder="Remark (Optional)" value={form.remark_text} onChange={(e) => handleChange('remark_text', e.target.value)} />
-                )}
-            </form>
+                {
+                    entryType !== 'remarks' && (
+                        <textarea className="entry-dashboard__textarea" placeholder="Remark (Optional)" value={form.remark_text} onChange={(e) => handleChange('remark_text', e.target.value)} />
+                    )
+                }
+            </form >
 
             <button
                 type="button"
@@ -469,20 +579,22 @@ const EntryDashboard = () => {
                 {showTable ? 'Hide Recent Entries' : 'Show Recent Entries'}
             </button>
 
-            {showTable && (
-                <>
-                    <h3 className="entry-dashboard__recent-title">Recent Journal Entries</h3>
-                    <ViewTables
-                        tableName={entryType || 'journal'}
-                        initialParams={{
-                            page_size: 5,
-                            sort_by: 'id',
-                            sort_order: "desc"
-                        }}
-                    />
-                </>
-            )}
-        </div>
+            {
+                showTable && (
+                    <>
+                        <h3 className="entry-dashboard__recent-title">Recent Journal Entries</h3>
+                        <ViewTables
+                            tableName={entryType || 'journal'}
+                            initialParams={{
+                                page_size: 5,
+                                sort_by: 'id',
+                                sort_order: "desc"
+                            }}
+                        />
+                    </>
+                )
+            }
+        </div >
     );
 };
 

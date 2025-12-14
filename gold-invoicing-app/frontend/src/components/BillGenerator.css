@@ -1,504 +1,815 @@
-/* Container Styles */
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-    font-family: 'Arial', sans-serif;
-    background-color: #f8f9fa;
+/* ==============================
+   Font Setup
+============================== */
+h2 {
+    font-family: "Perpetua", "Georgia", "Times New Roman", serif;
 }
 
-/* Section Header Styles */
-.header-section {
-    margin-bottom: 30px;
-    padding: 20px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    background-color: #ffffff;
+/* ==============================
+   Theme Variables (extended)
+============================== */
+:root {
+    --bg-light: #ffffff;
+    --bg-dark: #232323;
+    --text-light: #333;
+    --text-dark: #e0e0e0;
+    --label-dark: #b0bec5;
+    --input-border-light: #ddd;
+    --input-border-dark: #424242;
+    --accent-light: #1a73e8;
+    --accent-dark: #90caf9;
+    --table-header-bg-light: #fdf6ec;
+    --table-highlight-light: #e8f0fe;
+    --table-highlight-dark: #232f3e;
+    --thankyou-text-dark: #b0bec5;
+    --is-editing-bg: rgb(255, 146, 146);
+
+    /* skeuo tokens */
+    --paper: #fbfbfc;
+    --paper-2: #f3f4f6;
+    --border: rgba(0, 0, 0, 0.12);
+    --hi: rgba(255, 255, 255, 0.9);
+    --lo: rgba(0, 0, 0, 0.18);
+    --deep: rgba(0, 0, 0, 0.30);
+    --r: 16px;
+    --r-sm: 12px;
 }
 
-.header-section h2 {
-    margin: 0 0 20px 0;
-    color: #333;
-    font-size: 28px;
-    /* Added for consistency, was previously inline */
-    border-bottom: 2px solid #e9ecef;
-    /* Added for consistency, was previously inline */
-    padding-bottom: 15px;
-    /* Added for consistency, was previously inline */
+body {
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Form Grid Styles */
-.form-grid {
+body.dark-mode {
+    --bg-light: var(--bg-dark);
+    --text-light: var(--text-dark);
+    --input-border-light: var(--input-border-dark);
+    --accent-light: var(--accent-dark);
+
+    --paper: #1a1d21;
+    --paper-2: #14171a;
+    --border: rgba(255, 255, 255, 0.12);
+    --hi: rgba(255, 255, 255, 0.06);
+    --lo: rgba(0, 0, 0, 0.58);
+    --deep: rgba(0, 0, 0, 0.72);
+}
+
+/* ==============================
+   SCREEN (Skeuomorphic UI)
+============================== */
+
+/* Layout Containers: paper card */
+.create-bill__header-section,
+.controlStyle {
+    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    padding: 28px;
+    border-radius: var(--r);
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+
+    box-shadow:
+        0 16px 30px var(--lo),
+        0 2px 0 var(--hi) inset,
+        0 -3px 10px rgba(0, 0, 0, 0.10) inset;
+
+    transition: background-color 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+
+body.dark-mode .create-bill__header-section,
+body.dark-mode .controlStyle {
+    box-shadow:
+        0 18px 34px var(--deep),
+        0 1px 0 var(--hi) inset,
+        0 -6px 16px rgba(0, 0, 0, 0.55) inset;
+}
+
+.controlStyle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 18px;
+}
+
+/* Title */
+.create-bill__header-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-light);
+    margin-bottom: 18px;
+    letter-spacing: 0.2px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+body.dark-mode .create-bill__header-title {
+    text-shadow: none;
+}
+
+/* Grid */
+.create-bill__form-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 15px;
-    margin-top: 15px;
+    gap: 18px;
 }
 
-/* Label and Input Styles */
-.label {
-    display: block;
-    margin-bottom: 5px;
-    font-weight: bold;
-    font-size: 14px;
+.create-bill__form-group {
+    display: flex;
+    flex-direction: column;
 }
 
-.input {
+.create-bill__form-group--relative {
+    position: relative;
+}
+
+.create-bill__label {
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--text-light);
+    margin-bottom: 6px;
+    letter-spacing: 0.15px;
+}
+
+/* Inputs: inset carved */
+.create-bill__input,
+.create-bill__textarea {
     width: 100%;
-    padding: 8px 12px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    padding: 10px 12px;
+
+    border: 1px solid color-mix(in srgb, var(--accent-light) 35%, var(--border));
+    border-radius: var(--r-sm);
     font-size: 14px;
-    box-sizing: border-box;
-    /* Ensures padding doesn't increase total width */
-    transition: all 0.3s ease;
-    /* Added for better UX */
+
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(0, 0, 0, 0.02));
+    color: var(--text-light);
+
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.85) inset,
+        0 -4px 10px rgba(0, 0, 0, 0.12) inset,
+        0 1px 0 rgba(255, 255, 255, 0.55);
+
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.08s;
 }
 
-.input:focus {
-    border-color: #007bff;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+body.dark-mode .create-bill__input,
+body.dark-mode .create-bill__textarea {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.22));
+    color: var(--text-light);
+
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 -6px 14px rgba(0, 0, 0, 0.65) inset,
+        0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.create-bill__is-editing {
+    background: linear-gradient(180deg, rgba(255, 146, 146, 0.95), rgba(255, 146, 146, 0.60));
+    border-color: rgba(217, 48, 37, 0.45);
+}
+
+.create-bill__input:focus,
+.create-bill__textarea:focus {
+    border-color: var(--accent-light);
     outline: none;
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.85) inset,
+        0 -4px 10px rgba(0, 0, 0, 0.12) inset,
+        0 0 0 3px color-mix(in srgb, var(--accent-light) 25%, transparent);
 }
 
-textarea.input {
-    min-height: 60px;
-    /* Added for consistency */
+.create-bill__textarea {
     resize: vertical;
-    /* Added for consistency */
+    min-height: 88px;
 }
 
-/* Customer Dropdown Styles (retained from previous comprehensive CSS) */
-.customer-dropdown {
+.create-bill__input--small {
+    width: 90px;
+    padding: 8px 10px;
+}
+
+/* Dropdown: floating card */
+.create-bill__dropdown {
     position: absolute;
-    top: 100%;
+    top: calc(100% + 6px);
     left: 0;
     right: 0;
-    background-color: #fff;
-    border: 1px solid #ced4da;
-    border-radius: 6px;
-    max-height: 200px;
+
+    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-height: 220px;
     overflow-y: auto;
-    z-index: 100;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+
+    box-shadow:
+        0 18px 30px var(--deep),
+        0 2px 0 var(--hi) inset;
+
+    padding: 6px;
 }
 
-.customer-option {
-    padding: 12px 15px;
+.create-bill__dropdown-item {
+    padding: 10px 12px;
     cursor: pointer;
-    border-bottom: 1px solid #e9ecef;
-    transition: background-color 0.2s ease;
+    border-radius: 12px;
+    color: var(--text-light);
+    transition: background-color 0.15s, color 0.15s, transform 0.08s;
+    border: 1px solid transparent;
 }
 
-.customer-option:last-child {
-    border-bottom: none;
+.create-bill__dropdown-item:hover,
+.create-bill__dropdown-item--hover {
+    transform: translateY(-1px);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.85),
+            color-mix(in srgb, var(--accent-light) 14%, transparent));
+    color: var(--accent-light);
+    border-color: color-mix(in srgb, var(--accent-light) 18%, transparent);
 }
 
-.customer-option:hover {
-    background-color: #f0f0f0;
+/* Table: "paper grid" */
+.create-bill__table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 18px 0;
+
+    border-radius: var(--r);
+    overflow: hidden;
+    border: 1px solid var(--border);
+
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.70), rgba(0, 0, 0, 0.02));
+
+    box-shadow:
+        0 10px 22px var(--lo),
+        0 2px 0 var(--hi) inset;
 }
 
-.customer-option strong {
-    color: #333;
+.create-bill__table-head,
+.create-bill__table-cell--header {
+    background: linear-gradient(180deg, var(--table-header-bg-light), rgba(0, 0, 0, 0.03));
+    font-weight: 800;
+    color: var(--text-light);
 }
 
-.customer-option small {
-    color: #777;
+.create-bill__table-row {
+    border-bottom: 1px solid var(--input-border-light);
 }
 
-/* Bill Preview Section */
+.create-bill__table-row--highlight {
+    background: linear-gradient(180deg,
+            color-mix(in srgb, var(--table-highlight-light) 70%, white),
+            rgba(0, 0, 0, 0.01));
+}
+
+.create-bill__table-cell {
+    padding: 10px;
+    border-right: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    text-align: left;
+    color: var(--text-light);
+}
+
+.create-bill__table-cell--center {
+    text-align: center;
+}
+
+.create-bill__table-cell--right {
+    text-align: right;
+}
+
+.create-bill__table-cell--bold {
+    font-weight: 800;
+}
+
+/* Editable text */
+.create-bill__editable-text {
+    cursor: pointer;
+}
+
+.create-bill__editable-text--bold {
+    font-weight: 800;
+}
+
+/* Buttons: raised glossy */
+.create-bill__button {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: white;
+
+    box-shadow:
+        0 10px 16px var(--lo),
+        0 2px 0 rgba(255, 255, 255, 0.35) inset,
+        0 -3px 10px rgba(0, 0, 0, 0.20) inset;
+
+    transition: transform 0.08s, filter 0.12s, box-shadow 0.12s;
+}
+
+.create-bill__button:hover {
+    filter: brightness(1.04);
+}
+
+.create-bill__button:active {
+    transform: translateY(1px);
+    box-shadow:
+        0 4px 8px var(--lo),
+        0 1px 0 rgba(255, 255, 255, 0.25) inset,
+        0 -5px 12px rgba(0, 0, 0, 0.25) inset;
+}
+
+/* Keep your color semantics, but make them skeuo */
+.create-bill__button--save {
+    background: linear-gradient(180deg, #44d06a, #1f8b37);
+    border-color: rgba(24, 128, 56, 0.5);
+}
+
+body.dark-mode .create-bill__button--save {
+    background: linear-gradient(180deg, #3fbf62, #1f6f33);
+}
+
+.create-bill__button--edit {
+    background: linear-gradient(180deg, #3a92ff, #0f55c9);
+    border-color: rgba(26, 115, 232, 0.55);
+}
+
+body.dark-mode .create-bill__button--edit {
+    background: linear-gradient(180deg, #2d7be6, #0e4ca8);
+}
+
+.create-bill__button--delete {
+    background: linear-gradient(180deg, #ff6b60, #c62828);
+    border-color: rgba(217, 48, 37, 0.55);
+}
+
+body.dark-mode .create-bill__button--delete {
+    background: linear-gradient(180deg, #ef5350, #8e1111);
+}
+
+.create-bill__button--print {
+    background: linear-gradient(180deg, #8a949e, #5a6268);
+    border-color: rgba(108, 117, 125, 0.55);
+}
+
+.create-bill__button--print:hover {
+    filter: brightness(1.06);
+}
+
+body.dark-mode .create-bill__button--print {
+    background: linear-gradient(180deg, #5a5f66, #2f3236);
+}
+
+body.dark-mode .create-bill__button--print:hover {
+    filter: brightness(1.07);
+}
+
+/* Totals panel: inset slab */
+.create-bill__totals {
+    width: 400px;
+    margin-left: auto;
+    margin-top: 16px;
+
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(0, 0, 0, 0.02));
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.85) inset,
+        0 -6px 14px rgba(0, 0, 0, 0.12) inset;
+}
+
+.create-bill__totals table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.create-bill__totals td {
+    padding: 10px 10px;
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    color: var(--text-light);
+}
+
+/* Grand total: gold plate */
+.create-bill__totals .grand-total,
+.grand-total-label,
+.grand-total-value {
+    font-size: 18px;
+    font-weight: 900;
+
+    background:
+        linear-gradient(180deg, #f3df97, #d4af37);
+    color: #2a2200;
+
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.65) inset,
+        0 -4px 10px rgba(0, 0, 0, 0.18) inset;
+}
+
+body.dark-mode .create-bill__totals .grand-total,
+body.dark-mode .grand-total-label,
+body.dark-mode .grand-total-value {
+    color: #171400;
+}
+
+/* Amount in Words (screen): subtle card */
+.amount-in-words,
+.amount_in_words {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
+
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--table-header-bg-light), rgba(0, 0, 0, 0.02));
+    border-left: 6px solid #d4af37;
+
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.8) inset,
+        0 -4px 10px rgba(0, 0, 0, 0.10) inset;
+
+    color: var(--text-light);
+}
+
+/* Thank you */
+.create-bill__thank-you {
+    text-align: center;
+    margin-top: 16px;
+    color: #666;
+    font-size: 15px;
+}
+
+body.dark-mode .create-bill__thank-you {
+    color: var(--thankyou-text-dark);
+}
+
+/* Responsive tweaks */
+@media (max-width: 600px) {
+    .create-bill__totals {
+        width: 100%;
+    }
+
+    .controlStyle {
+        flex-direction: column;
+    }
+}
+
+/* Bill preview (screen): keep readable, slightly paper-ish */
 .bill-preview {
-    border: 2px solid #333;
     padding: 40px;
-    background-color: #ffffff;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    /* Retained for aesthetics */
-    border-radius: 10px;
-    /* Retained for aesthetics */
+    font-family: Arial, sans-serif;
+    background: linear-gradient(180deg, #ffffff, #f7f7f8);
+    font-size: 12px;
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 26px var(--lo);
 }
 
-/* Bill Header Info (retain some inline for clarity if needed, or move to classes) */
-.bill-preview h1 {
-    font-size: 36px;
+body.dark-mode .bill-preview {
+    background: linear-gradient(180deg, #1b1e22, #14171a);
+}
+
+.bill-header {
+    text-align: center;
+    margin-bottom: 40px;
+    border-bottom: 2px solid #333;
+    padding-bottom: 20px;
+}
+
+/* Keep your existing typography rules as-is */
+.bill-title {
+    font-size: 12px;
     margin: 0 0 10px 0;
     color: #333;
 }
 
-.bill-preview h2 {
-    font-size: 24px;
+.bill-subtitle {
+    font-size: 50px;
     margin: 0 0 15px 0;
     color: #333;
+    font-family: "Perpetua", Georgia, serif;
 }
 
-.bill-preview .store-info p {
-    margin: 5px 0;
+/* ...rest of your bill preview typography unchanged... */
+.bill-store-address {
     color: #666;
     line-height: 1.4;
+}
+
+.bill-store-address-line {
+    margin: 5px 0;
+}
+
+.bill-store-contact {
+    color: #666;
+    margin: 10px 0 0 0;
 }
 
 .bill-info {
     display: flex;
     justify-content: space-between;
     margin-bottom: 30px;
-    border-bottom: 1px solid #eee;
-    /* Retained for clarity */
-    padding-bottom: 15px;
-    /* Retained for clarity */
 }
 
-.bill-info h3 {
+.bill-customer {
+    text-align: left;
+}
+
+.bill-section-title {
     margin: 0 0 10px 0;
     font-weight: bold;
-    color: #333;
+    font-size: 18px;
 }
 
-.bill-info p {
+.bill-customer-name {
     margin: 5px 0;
     font-size: 16px;
-    color: #555;
 }
 
-.bill-info p strong {
-    color: #333;
-}
-
-/* Items Table */
-.table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 30px;
-}
-
-.table th {
-    border: 1px solid #333;
-    padding: 12px 8px;
-    background-color: #f5f5f5;
-    font-weight: bold;
-    text-align: left;
-    white-space: nowrap;
-    /* Prevent wrapping for headers */
-}
-
-.table td {
-    border: 1px solid #333;
-    padding: 8px;
-    vertical-align: middle;
-}
-
-.table tbody tr {
-    transition: background-color 0.2s ease;
-    /* Retained from previous comprehensive CSS */
-}
-
-.table tbody tr:hover {
-    background-color: #f8f9fa;
-    /* Retained from previous comprehensive CSS */
-}
-
-.table tbody tr.selected-row {
-    background-color: #e3f2fd;
-    /* Retained from previous comprehensive CSS */
-}
-
-.table td span {
-    display: block;
-    padding: 4px;
-    cursor: pointer;
-}
-
-.table td input {
-    width: calc(100% - 8px);
-    /* Adjust for padding */
-    padding: 8px;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    box-sizing: border-box;
-}
-
-/* Buttons */
-.button {
-    padding: 8px 16px;
-    margin: 0 4px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
+.bill-customer-detail {
+    margin: 5px 0;
     font-size: 14px;
-    transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
-.edit-button {
-    background-color: #007bff;
-    color: white;
-}
-
-.edit-button:hover {
-    transform: translateY(-1px);
-    background-color: #0056b3;
-}
-
-.save-button {
-    background-color: #28a745;
-    color: white;
-}
-
-.save-button:hover {
-    transform: translateY(-1px);
-    background-color: #218838;
-}
-
-.delete-button {
-    background-color: #dc3545;
-    color: white;
-}
-
-.delete-button:hover {
-    transform: translateY(-1px);
-    background-color: #c82333;
-}
-
-/* Controls Section */
-.controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background-color: #ffffff;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-}
-
-.controls button {
-    /* Generic button style within controls */
-    padding: 12px 24px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 16px;
-    font-weight: bold;
-    transition: background-color 0.2s ease, transform 0.1s ease;
-    white-space: nowrap;
-}
-
-.controls button:hover {
-    transform: translateY(-2px);
-}
-
-.add-item-button {
-    /* Specific button style, like add item */
-    background-color: #28a745;
-    color: white;
-}
-
-.add-item-button:hover {
-    background-color: #218838;
-}
-
-.print-bill-button {
-    /* Specific button style, like print */
-    background-color: #007bff;
-    color: white;
-}
-
-.print-bill-button:hover {
-    background-color: #0056b3;
-}
-
-.controls .input-group {
-    /* Grouping for labels and inputs in controls */
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.controls .input-group label {
-    font-size: 14px;
-    font-weight: bold;
-    color: #555;
-}
-
-.controls .input-group input {
-    width: 80px;
-    padding: 10px;
-    border: 1px solid #ced4da;
-    border-radius: 6px;
-    font-size: 15px;
-    text-align: center;
-}
-
-
-/* Totals Section */
-.totals-section {
-    margin-left: auto;
-    width: 350px;
-    border: 1px solid #333;
-    /* This border will apply to the div itself */
-    margin-top: 30px;
-    /* Added for spacing */
-}
-
-.totals-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.totals-table td {
-    padding: 10px 12px;
-    border: 1px solid #dee2e6;
+.bill-metadata {
     text-align: right;
-    font-size: 15px;
 }
 
-.totals-table tr:first-child td {
-    font-weight: bold;
-    background-color: #f5f5f5;
+.bill-metadata-line {
+    margin: 5px 0;
+    font-size: 14px;
 }
 
-.totals-table tr:nth-child(even) td {
-    background-color: #fcfcfc;
-}
-
-.totals-table tr:last-child td {
-    font-weight: bold;
-    font-size: 18px;
-    background-color: #e9ecef;
-    border: 2px solid #333;
-}
-
-.totals-table small {
+.hallmark-row {
+    gap: 12px;
     font-size: 12px;
-    color: #777;
+    margin: 14px;
+    font-style: italics !important;
+    align-items: center;
+    padding: 14px 14px;
 }
 
-/* Amount in Words */
-.amount-in-words {
-    margin-top: 30px;
-    padding: 18px;
-    background-color: #f9f9f9;
-    border: 1px solid #e9ecef;
-    border-radius: 8px;
-    color: #333;
-}
-
-.amount-in-words strong {
+.hallmark-row .label {
+    font-weight: 500;
+    font-style: italics !important;
     color: #555;
-    font-size: 15px;
 }
 
-.amount-in-words span {
-    font-size: 17px;
+.hallmark-row .value {
     font-weight: bold;
-    color: #333;
+    font-style: italics !important;
+    color: #222;
 }
 
-/* Thank you message */
-.thank-you-message {
-    text-align: center;
-    margin-top: 40px;
-    color: #666;
-    font-size: 16px;
-    padding-top: 15px;
-    border-top: 1px dashed #ced4da;
+.hallmark-row .separator {
+    color: #aaa;
 }
 
-/* Usage Instructions (from previous comprehensive CSS) */
-.usage-instructions {
-    margin-top: 30px;
-    padding: 25px;
-    background-color: #e3f2fd;
-    border-radius: 10px;
-    border: 1px solid #90caf9;
-    color: #333;
-    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.1);
-}
-
-.usage-instructions h3 {
-    margin: 0 0 15px 0;
-    color: #1976d2;
-    font-size: 22px;
-}
-
-.usage-instructions ul {
-    margin: 0;
-    padding-left: 25px;
-    color: #444;
-    line-height: 1.8;
-    list-style-type: disc;
-}
-
-.usage-instructions li {
-    margin-bottom: 8px;
-}
-
-/* Print Specific Styles */
+/* ==============================
+   PRINT STYLES
+   (keep flat + reliable)
+============================== */
 @media print {
-    body * {
-        visibility: hidden;
-    }
-
-    .bill-preview,
-    .bill-preview * {
-        visibility: visible;
-    }
-
-    .bill-preview {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        margin: 0;
-        padding: 0;
-        box-shadow: none;
-        border: none;
-    }
-
     .print-hide {
-        display: none !important;
-    }
-
-    .container {
-        padding: 0;
-        box-shadow: none;
-    }
-
-    .header-section,
-    .controls,
-    .usage-instructions {
         display: none;
     }
 
-    .table th,
-    .table td {
-        padding: 8px 6px;
-        /* Smaller padding for print */
+    @page {
+        size: A4;
+        margin: 0;
+    }
+
+    html,
+    body {
+        margin: 20px;
+        padding: 0;
+        width: 210mm;
+        height: 297mm;
+        font-family: 'Georgia', 'Times New Roman', serif;
         font-size: 13px;
-        /* Smaller font for print */
+        background-color: white;
+        color: #222;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        overflow: hidden;
     }
 
-    .bill-preview h1 {
-        font-size: 28px;
+    .container {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        height: 297mm;
+        padding: 10mm;
+        box-sizing: border-box;
+        position: relative;
     }
 
-    .bill-preview h2 {
-        font-size: 20px;
+    .bill-header {
+        text-align: center;
+        border-bottom: 2px solid #d4af37;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
     }
 
-    .bill-info p {
+    .bill-title {
+        font-size: 12px;
+        font-weight: bold;
+        color: #222;
+        letter-spacing: 1px;
+    }
+
+    .bill-subtitle {
+        font-size: 60px !important;
+        margin-top: 4px;
+        color: #555;
+        font-family: "Perpetua", "Georgia", "Times New Roman", serif;
+    }
+
+    .bill-store-address,
+    .bill-store-contact {
+        margin: 0 !important;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .bill-info {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        flex-wrap: wrap;
         font-size: 13px;
     }
 
-    .totals-table td {
-        font-size: 13px;
+    .bill-section-title {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .bill-customer-name {
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .bill-metadata-line {
+        margin-bottom: 3px;
+    }
+
+    .create-bill__table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 12px;
+        flex-shrink: 1;
+        min-height: 100px;
+        overflow: hidden;
+    }
+
+    .create-bill__table th,
+    .create-bill__table td,
+    .create-bill__table-cell,
+    .create-bill__table-cell--header {
+        margin: 5px;
+        background-color: var(--table-header-bg-light);
+        border: 1px solid #ccc !important;
         padding: 6px 8px;
+        vertical-align: center;
+        align-items: center;
+        text-align: center;
     }
 
-    .totals-table tr:last-child td {
-        font-size: 16px;
+    .create-bill__table th,
+    .create-bill__table-head,
+    .amount_in_words {
+        background-color: var(--table-header-bg-light) !important;
+        color: #333;
+        font-weight: bold;
+    }
+
+    .create-bill__table td input {
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: white;
+        font-size: 12px;
+        font-family: 'Georgia', serif;
+    }
+
+    .bill-totals-container {
+        border-top: 2px solid #d4af37 !important;
+        padding-top: 1px 20px;
+        flex-grow: 0;
+    }
+
+    #hallmarking_total_label,
+    #hallmarking_total_value {
+        border-top: 2px solid #d4af37 !important;
+        margin-top: 20px;
+    }
+
+    .bill-totals-table {
+        width: 100%;
+        font-size: 13px;
+    }
+
+    .bill-totals-label,
+    .bill-totals-value {
+        margin: 1px 20px;
+        padding: 5px 10px;
+        color: #444;
+        border: 0px !important;
+    }
+
+    .bill-totals-value {
+        text-align: right;
+    }
+
+    .indent {
+        padding-left: 20px;
+        font-style: italic;
+        color: #666;
+    }
+
+    .grand-total-label,
+    .grand-total-value {
+        background-color: #d4af37 !important;
+        color: white !important;
+        font-weight: bold;
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    .amount-in-words {
+        margin-top: 13px;
+        padding: 8px 16px;
+        border: 1px solid #e0dcd2;
+        background-color: var(--table-header-bg-light) !important;
+        border-left: 5px solid #d4af37;
+        border-radius: 4px;
+        font-size: 13px;
+        color: #4a4a4a;
+    }
+
+    .amount-in-words strong {
+        font-size: 13px;
+        color: #333;
     }
 
     .amount-in-words span {
-        font-size: 14px;
+        font-size: 13px;
+        font-weight: bold;
+        color: #2f2f2f;
+        margin-top: auto;
     }
+
+    .bottom-fixed {
+        position: absolute;
+        bottom: 15mm;
+        left: 10mm;
+        right: 10mm;
+        width: auto;
+    }
+
+    .footer-note {
+        text-align: center;
+        font-size: 13px;
+        margin-top: 20px;
+        color: #666;
+    }
+
+    .print-hide,
+    .create-bill__button,
+    .navbar {
+        display: none !important;
+    }
+}
+
+.entry-summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: #fff;
+}
+
+.entry-summary-table th,
+.entry-summary-table td {
+    border: 1px solid #dee2e6;
+    padding: 8px 10px;
+    white-space: nowrap;
+}
+
+.entry-summary-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    text-align: left;
+}
+
+.entry-summary-table td {
+    font-weight: 500;
+}
+
+.entry-summary-table tbody tr:hover {
+    background-color: #f1f3f5;
 }
