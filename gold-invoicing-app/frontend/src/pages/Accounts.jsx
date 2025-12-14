@@ -1,14 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { fetchAll, fetchByGSTIN } from '../api';
-// import DataTable from '../components/DataTable';
-import ViewTables from '../components/ViewTables';
-import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
-import 'bootstrap/dist/js/bootstrap.bundle.min.js'; // Import Bootstrap JS
-import CreateCustomer from '../components/CreateCustomer';
+import React, { useEffect, useMemo, useState } from "react";
+import { fetchAll, fetchByGSTIN } from "../api";
+import ViewTables from "../components/ViewTables";
+import CreateCustomer from "../components/CreateCustomer";
+import "./Accounts.css";
 
 export default function Accounts() {
     const [customers, setCustomers] = useState([]);
-    const [customerSearchTerm, setCustomerSearchTerm] = useState('');
+    const [customerSearchTerm, setCustomerSearchTerm] = useState("");
     const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
     const [selectedCustomer, setSelectedCustomer] = useState(null);
     const [journalEntries, setJournalEntries] = useState([]);
@@ -23,32 +21,33 @@ export default function Accounts() {
     useEffect(() => {
         const loadCustomers = async () => {
             try {
-                const res = await fetchAll('customer_details', { page: 1, page_size: 100 });
-                setCustomers(res.data);
-                setOverallMetrics(prev => ({ ...prev, totalCustomers: res.data.length }));
+                const res = await fetchAll("customer_details", { page: 1, page_size: 100 });
+                setCustomers(res.data || []);
+                setOverallMetrics((prev) => ({ ...prev, totalCustomers: (res.data || []).length }));
             } catch (err) {
-                console.error('Failed to load customers:', err);
+                console.error("Failed to load customers:", err);
             }
         };
         loadCustomers();
     }, []);
 
-    // Load overall journal and metrics
+    // Load overall journal + metrics
     useEffect(() => {
         const loadMetrics = async () => {
             try {
-                const res = await fetchAll('journal', { page: 1, page_size: 1000 });
+                const res = await fetchAll("journal", { page: 1, page_size: 1000 });
                 const entries = res.data || [];
                 const totalBillAmount = entries
-                    .filter(e => e.entry_type === 'bill')
+                    .filter((e) => e.entry_type === "bill")
                     .reduce((sum, e) => sum + parseFloat(e.amount || 0), 0);
-                setOverallMetrics(prev => ({
+
+                setOverallMetrics((prev) => ({
                     ...prev,
                     totalJournalEntries: entries.length,
                     totalBillAmount,
                 }));
             } catch (err) {
-                console.error('Failed to load journal entries:', err);
+                console.error("Failed to load journal entries:", err);
             }
         };
         loadMetrics();
@@ -56,9 +55,9 @@ export default function Accounts() {
 
     const filteredCustomers = useMemo(() => {
         if (!customerSearchTerm) return customers;
-        return customers.filter(c =>
-            c.name.toLowerCase().includes(customerSearchTerm.toLowerCase()) ||
-            (c.phone || '').includes(customerSearchTerm)
+        const q = customerSearchTerm.toLowerCase();
+        return customers.filter(
+            (c) => c.name.toLowerCase().includes(q) || (c.phone || "").includes(customerSearchTerm)
         );
     }, [customerSearchTerm, customers]);
 
@@ -67,11 +66,10 @@ export default function Accounts() {
         setCustomerSearchTerm(customer.name);
         setShowCustomerDropdown(false);
 
-        // Load customer journal
-        fetchByGSTIN('journal', customer.gstin)
-            .then(res => setJournalEntries(res.data || []))
-            .catch(err => {
-                console.error('Failed to fetch customer journal:', err);
+        fetchByGSTIN("journal", customer.gstin)
+            .then((res) => setJournalEntries(res.data || []))
+            .catch((err) => {
+                console.error("Failed to fetch customer journal:", err);
                 setJournalEntries([]);
             });
     };
@@ -79,90 +77,109 @@ export default function Accounts() {
     const handleCustomerSearch = (val) => {
         setCustomerSearchTerm(val);
         setSelectedCustomer(null);
-        setShowCustomerDropdown(val.length > 0);
+        setShowCustomerDropdown(val.trim().length > 0);
         setJournalEntries([]);
     };
 
     return (
-        <div className="container mt-4">
-            <h1 className="mb-4">Accounts Overview</h1>
+        <div className="accounts__page">
+            <div className="accounts__header">
+                <h1 className="accounts__title">Accounts Overview</h1>
+                <p className="accounts__subtitle">Customers, journal activity, and billing totals at a glance.</p>
+            </div>
 
             {/* Section 1: Overall Metrics */}
-            <div className="card p-4 mb-4">
-                <h3>Overall Metrics</h3>
-                <div className="row mt-3">
-                    <div className="col-md-4">
-                        <div className="p-3 bg-light border rounded">
-                            <h6>Total Customers</h6>
-                            <p className="h4 text-primary">{overallMetrics.totalCustomers}</p>
-                        </div>
+            <section className="accounts__card">
+                <div className="accounts__card-head">
+                    <h3 className="accounts__card-title">Overall Metrics</h3>
+                </div>
+
+                <div className="accounts__metrics">
+                    <div className="accounts__metric accounts__metric--primary">
+                        <div className="accounts__metric-label">Total Customers</div>
+                        <div className="accounts__metric-value">{overallMetrics.totalCustomers}</div>
                     </div>
-                    <div className="col-md-4">
-                        <div className="p-3 bg-light border rounded">
-                            <h6>Total Journal Entries</h6>
-                            <p className="h4 text-success">{overallMetrics.totalJournalEntries}</p>
-                        </div>
+
+                    <div className="accounts__metric accounts__metric--success">
+                        <div className="accounts__metric-label">Total Journal Entries</div>
+                        <div className="accounts__metric-value">{overallMetrics.totalJournalEntries}</div>
                     </div>
-                    <div className="col-md-4">
-                        <div className="p-3 bg-light border rounded">
-                            <h6>Total Bill Amount</h6>
-                            <p className="h4 text-info">₹{overallMetrics.totalBillAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+
+                    <div className="accounts__metric accounts__metric--info">
+                        <div className="accounts__metric-label">Total Bill Amount</div>
+                        <div className="accounts__metric-value">
+                            ₹{overallMetrics.totalBillAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             {/* Section 2: Customer Summary */}
-            <div className="card p-4">
-                <h3>Customer Account Summary</h3>
+            <section className="accounts__card">
+                <div className="accounts__card-head">
+                    <h3 className="accounts__card-title">Customer Account Summary</h3>
+                </div>
 
-                {/* Customer Search */}
-                <div className="mb-3 position-relative">
-                    <label className="form-label">Search Customer by Name/Phone</label>
+                <div className="accounts__field accounts__field--relative">
+                    <label className="accounts__label">Search Customer by Name/Phone</label>
                     <input
-                        className="form-control"
+                        className="accounts__input"
                         value={customerSearchTerm}
                         onChange={(e) => handleCustomerSearch(e.target.value)}
                         onFocus={() => setShowCustomerDropdown(customerSearchTerm.trim().length > 0)}
                         placeholder="e.g. Rajesh or 9876543210"
                     />
+
                     {showCustomerDropdown && (
-                        <ul className="list-group position-absolute w-100 zindex-dropdown mt-1" style={{ zIndex: 999 }}>
+                        <ul className="accounts__dropdown" role="listbox">
                             {filteredCustomers.length > 0 ? (
                                 filteredCustomers.map((c) => (
                                     <li
                                         key={c.gstin}
-                                        className="list-group-item list-group-item-action"
+                                        className="accounts__dropdown-item"
                                         onClick={() => handleCustomerSelect(c)}
+                                        role="option"
                                     >
-                                        <strong>{c.name}</strong> ({c.phone})<br />
-                                        <small>{c.address}</small>
+                                        <div className="accounts__dropdown-top">
+                                            <strong className="accounts__dropdown-name">{c.name}</strong>
+                                            <span className="accounts__dropdown-phone">({c.phone})</span>
+                                        </div>
+                                        <div className="accounts__dropdown-sub">{c.address}</div>
                                     </li>
                                 ))
                             ) : (
-                                <li className="list-group-item">No customers found</li>
+                                <li className="accounts__dropdown-empty">No customers found</li>
                             )}
                         </ul>
                     )}
                 </div>
 
-                {/* Selected Customer Journal */}
                 {selectedCustomer && (
-                    <>
-                        <div className="mt-3 mb-3">
-                            <h5>
-                                Transactions for: <strong>{selectedCustomer.name}</strong> (GSTIN: {selectedCustomer.gstin})
-                            </h5>
+                    <div className="accounts__customer-block">
+                        <div className="accounts__customer-title">
+                            Transactions for: <strong>{selectedCustomer.name}</strong>
                         </div>
-                        <ViewTables
-                            tableName="journal"
-                            initialParams={{ page: 1, page_size: 1000, gstin: selectedCustomer.gstin }}
+                        <div className="accounts__customer-meta">GSTIN: {selectedCustomer.gstin}</div>
 
-                        />
-                    </>
+                        <div className="accounts__table-wrap">
+                            <ViewTables
+                                tableName="journal"
+                                initialParams={{ page: 1, page_size: 1000, gstin: selectedCustomer.gstin }}
+                            />
+                        </div>
+                    </div>
                 )}
-            </div>
-            <CreateCustomer />
+            </section>
+
+            {/* Section 3: Create Customer (styled wrapper) */}
+            <section className="accounts__card">
+                <div className="accounts__card-head">
+                    <h3 className="accounts__card-title">Add New Customer</h3>
+                </div>
+                <div className="accounts__create-customer">
+                    <CreateCustomer />
+                </div>
+            </section>
         </div>
     );
 }
