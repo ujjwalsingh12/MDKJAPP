@@ -157,39 +157,7 @@ export default function Accounts() {
                         <ViewTables
                             tableName="journal"
                             initialParams={{ page: 1, page_size: 1000, gstin: selectedCustomer.gstin }}
-                        // render={(data) => {
-                        //     const filteredEntries = data.filter(entry => entry.gstin === selectedCustomer.gstin);
 
-                        //     // Consolidate data (e.g., summing amounts by entry type)
-                        //     const consolidatedData = filteredEntries.reduce(
-                        //         (acc, entry) => {
-                        //             acc.totalAmount += parseFloat(entry.amount || 0);
-                        //             acc[entry.entry_type] = (acc[entry.entry_type] || 0) + parseFloat(entry.amount || 0);
-                        //             return acc;
-                        //         },
-                        //         { totalAmount: 0 }
-                        //     );
-                        //     console.log('Consolidated Data:', consolidatedData);
-
-                        //     return filteredEntries.length > 0 ? (
-                        //         <>
-                        //             <DataTable data={filteredEntries} />
-                        //             <div className="mt-4">
-                        //                 <h5>Consolidated Data</h5>
-                        //                 <p>Total Amount: ₹{consolidatedData.totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
-                        //                 {Object.entries(consolidatedData).map(([key, value]) =>
-                        //                     key !== 'totalAmount' ? (
-                        //                         <p key={key}>
-                        //                             {key}: ₹{value.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                        //                         </p>
-                        //                     ) : null
-                        //                 )}
-                        //             </div>
-                        //         </>
-                        //     ) : (
-                        //         <p>No entries found for this customer.</p>
-                        //     );
-                        // }}
                         />
                     </>
                 )}

@@ -57,4 +57,4 @@ export const updateData = async (updatedEntry) => {
   }
 };
 
-module.export = {addData,fetchData,updateData};
+module.export = { addData, fetchData, updateData };

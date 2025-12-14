@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import convertToWords from './utils.js';
+import convertToWords from './common/utils.js';
 const tableStyle = {
     width: '100%',
     borderCollapse: 'collapse',

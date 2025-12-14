@@ -1,7 +1,7 @@
 import React from 'react';
 import ItemsTable from './ItemsTable.jsx';
 import TaxSummary from './TaxSummary.jsx';
-import convertToWords from './utils.js';
+import convertToWords from './common/utils.js';
 
 
 const tableStyle = {
