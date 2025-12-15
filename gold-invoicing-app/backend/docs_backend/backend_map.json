@@ -1,0 +1,1063 @@
+{
+  "project_root": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend",
+  "generated_at": "2025-12-15T00:11:52.045572",
+  "files": {
+    "app/__init__.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/__init__.py",
+      "rel_path": "app/__init__.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "Flask",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "config",
+          "name": "Config",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "db",
+          "name": "db",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "db",
+          "name": "init_db",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "flask_cors",
+          "name": "CORS",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.routes.entries",
+          "name": "entries_bp",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.routes.customer",
+          "name": "customer_bp",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.routes.queries",
+          "name": "queries_bp",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [
+        "app/routes/customer.py",
+        "app/routes/entries.py",
+        "app/routes/queries.py",
+        "config.py",
+        "db.py"
+      ],
+      "functions": [
+        "create_app",
+        "home"
+      ],
+      "classes": [],
+      "routes": [
+        {
+          "decorator": "app.route",
+          "rule": "/",
+          "methods": [],
+          "endpoint_fn": "home"
+        }
+      ]
+    },
+    "app/_routes.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/_routes.py",
+      "rel_path": "app/_routes.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "Blueprint",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "jsonify",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [],
+      "functions": [
+        "home"
+      ],
+      "classes": [],
+      "routes": [
+        {
+          "decorator": "main.route",
+          "rule": "/",
+          "methods": [],
+          "endpoint_fn": "home"
+        }
+      ]
+    },
+    "app/models.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/models.py",
+      "rel_path": "app/models.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": ".",
+          "name": "db",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [
+        "app.py"
+      ],
+      "functions": [],
+      "classes": [
+        "Invoice"
+      ],
+      "routes": []
+    },
+    "app/routes/__init__.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/routes/__init__.py",
+      "rel_path": "app/routes/__init__.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": ".entries",
+          "name": "entries_bp",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": ".customer",
+          "name": "customer_bp",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": ".queries",
+          "name": "queries_bp",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [
+        "app/routes/customer.py",
+        "app/routes/entries.py",
+        "app/routes/queries.py"
+      ],
+      "functions": [
+        "register_routes"
+      ],
+      "classes": [],
+      "routes": []
+    },
+    "app/routes/customer.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/routes/customer.py",
+      "rel_path": "app/routes/customer.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "Blueprint",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "jsonify",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [],
+      "functions": [
+        "check"
+      ],
+      "classes": [],
+      "routes": [
+        {
+          "decorator": "customer_bp.route",
+          "rule": "/health",
+          "methods": [],
+          "endpoint_fn": "check"
+        }
+      ]
+    },
+    "app/routes/entries.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/routes/entries.py",
+      "rel_path": "app/routes/entries.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "Blueprint",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "request",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "jsonify",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.journal",
+          "name": "insert_entry",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.journal",
+          "name": "delete_entry",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [
+        "app/services/journal.py"
+      ],
+      "functions": [
+        "delete",
+        "insert"
+      ],
+      "classes": [],
+      "routes": [
+        {
+          "decorator": "entries_bp.route",
+          "rule": "/insert",
+          "methods": [
+            "POST"
+          ],
+          "endpoint_fn": "insert"
+        },
+        {
+          "decorator": "entries_bp.route",
+          "rule": "/delete",
+          "methods": [
+            "POST"
+          ],
+          "endpoint_fn": "delete"
+        }
+      ]
+    },
+    "app/routes/queries.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/routes/queries.py",
+      "rel_path": "app/routes/queries.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "Blueprint",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "request",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "jsonify",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.queries",
+          "name": "get_table_data",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.queries",
+          "name": "insert_record",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.queries",
+          "name": "update_record_by_id",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.queries",
+          "name": "delete_record_by_id",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.queries",
+          "name": "unified_insert_journal_entry",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.queries",
+          "name": "batch_insert_journal_entries",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.queries",
+          "name": "unified_update_journal_entry",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.queries",
+          "name": "unified_delete_journal_entry",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.queries",
+          "name": "run_free_query",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "app.services.queries",
+          "name": "get_table_schema",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [
+        "app/services/queries.py"
+      ],
+      "functions": [
+        "add_batch_journal_entries",
+        "add_journal_entry",
+        "add_record",
+        "delete_journal_entry",
+        "delete_record",
+        "execute_free_query",
+        "get_all_records",
+        "get_by_gstin",
+        "get_table_schema_route",
+        "health",
+        "update_journal_entry",
+        "update_record"
+      ],
+      "classes": [],
+      "routes": [
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/health",
+          "methods": [
+            "GET"
+          ],
+          "endpoint_fn": "health"
+        },
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/<table>/all",
+          "methods": [
+            "GET"
+          ],
+          "endpoint_fn": "get_all_records"
+        },
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/<table>/customer/<gstin>",
+          "methods": [
+            "GET"
+          ],
+          "endpoint_fn": "get_by_gstin"
+        },
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/<table>/add",
+          "methods": [
+            "POST"
+          ],
+          "endpoint_fn": "add_record"
+        },
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/<table>/update/<int:record_id>",
+          "methods": [
+            "PUT"
+          ],
+          "endpoint_fn": "update_record"
+        },
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/<table>/delete/<int:record_id>",
+          "methods": [
+            "DELETE"
+          ],
+          "endpoint_fn": "delete_record"
+        },
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/journal/entry",
+          "methods": [
+            "POST"
+          ],
+          "endpoint_fn": "add_journal_entry"
+        },
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/journal/update",
+          "methods": [
+            "POST"
+          ],
+          "endpoint_fn": "update_journal_entry"
+        },
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/journal/delete",
+          "methods": [
+            "POST"
+          ],
+          "endpoint_fn": "delete_journal_entry"
+        },
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/journal/entries",
+          "methods": [
+            "POST"
+          ],
+          "endpoint_fn": "add_batch_journal_entries"
+        },
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/<table>/schema",
+          "methods": [
+            "GET"
+          ],
+          "endpoint_fn": "get_table_schema_route"
+        },
+        {
+          "decorator": "queries_bp.route",
+          "rule": "/free",
+          "methods": [
+            "POST"
+          ],
+          "endpoint_fn": "execute_free_query"
+        }
+      ]
+    },
+    "app/services/__init__.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/services/__init__.py",
+      "rel_path": "app/services/__init__.py",
+      "imports": [],
+      "local_imports_resolved": [],
+      "functions": [],
+      "classes": [],
+      "routes": []
+    },
+    "app/services/journal.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/services/journal.py",
+      "rel_path": "app/services/journal.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": "sqlalchemy",
+          "name": "text",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "db",
+          "name": "db",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [
+        "db.py"
+      ],
+      "functions": [
+        "delete_entry",
+        "insert_entry"
+      ],
+      "classes": [],
+      "routes": []
+    },
+    "app/services/queries.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/services/queries.py",
+      "rel_path": "app/services/queries.py",
+      "imports": [
+        {
+          "kind": "import",
+          "module": "pandas",
+          "name": null,
+          "alias": "pd"
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy.sql",
+          "name": "text",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "typing",
+          "name": "Optional",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "typing",
+          "name": "Union",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "typing",
+          "name": "Dict",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "typing",
+          "name": "Any",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "typing",
+          "name": "List",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "decimal",
+          "name": "Decimal",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "datetime",
+          "name": "date",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "datetime",
+          "name": "datetime",
+          "alias": null
+        },
+        {
+          "kind": "import",
+          "module": "math",
+          "name": null,
+          "alias": null
+        },
+        {
+          "kind": "import",
+          "module": "logging",
+          "name": null,
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "db",
+          "name": "get_db_connection",
+          "alias": null
+        },
+        {
+          "kind": "import",
+          "module": "logging",
+          "name": null,
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "flask_sqlalchemy",
+          "name": "SQLAlchemy",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy",
+          "name": "create_engine",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy.orm",
+          "name": "scoped_session",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy.orm",
+          "name": "sessionmaker",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy.sql",
+          "name": "text",
+          "alias": null
+        },
+        {
+          "kind": "import",
+          "module": "logging",
+          "name": null,
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "datetime",
+          "name": "datetime",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "datetime",
+          "name": "datetime",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [
+        "db.py"
+      ],
+      "functions": [
+        "batch_insert_journal_entries",
+        "delete_record_by_id",
+        "get_db_connectionx",
+        "get_table_data",
+        "get_table_schema",
+        "init_db",
+        "insert_record",
+        "run_free_query",
+        "run_paginated_query",
+        "safe_format",
+        "unified_delete_journal_entry",
+        "unified_insert_journal_entry",
+        "unified_update_journal_entry",
+        "update_record_by_id"
+      ],
+      "classes": [],
+      "routes": []
+    },
+    "app/utils/__init__.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/utils/__init__.py",
+      "rel_path": "app/utils/__init__.py",
+      "imports": [],
+      "local_imports_resolved": [],
+      "functions": [],
+      "classes": [],
+      "routes": []
+    },
+    "app/utils/converters.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app/utils/converters.py",
+      "rel_path": "app/utils/converters.py",
+      "imports": [
+        {
+          "kind": "import",
+          "module": "pandas",
+          "name": null,
+          "alias": "pd"
+        },
+        {
+          "kind": "from",
+          "module": "io",
+          "name": "StringIO",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [],
+      "functions": [
+        "df_to_csv",
+        "df_to_excel"
+      ],
+      "classes": [],
+      "routes": []
+    },
+    "app.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/app.py",
+      "rel_path": "app.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": "flask",
+          "name": "Flask",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "config",
+          "name": "Config",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "db",
+          "name": "db",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "routes.entries",
+          "name": "entries_bp",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "routes.customer",
+          "name": "customer_bp",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "routes.queries",
+          "name": "queries_bp",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [
+        "config.py",
+        "db.py"
+      ],
+      "functions": [
+        "create_app"
+      ],
+      "classes": [],
+      "routes": []
+    },
+    "config.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/config.py",
+      "rel_path": "config.py",
+      "imports": [
+        {
+          "kind": "import",
+          "module": "os",
+          "name": null,
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [],
+      "functions": [],
+      "classes": [
+        "Config"
+      ],
+      "routes": []
+    },
+    "create.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/create.py",
+      "rel_path": "create.py",
+      "imports": [
+        {
+          "kind": "import",
+          "module": "os",
+          "name": null,
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [],
+      "functions": [
+        "read_selected_files"
+      ],
+      "classes": [],
+      "routes": []
+    },
+    "create_backend_docs.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/create_backend_docs.py",
+      "rel_path": "create_backend_docs.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": "__future__",
+          "name": "annotations",
+          "alias": null
+        },
+        {
+          "kind": "import",
+          "module": "ast",
+          "name": null,
+          "alias": null
+        },
+        {
+          "kind": "import",
+          "module": "os",
+          "name": null,
+          "alias": null
+        },
+        {
+          "kind": "import",
+          "module": "sys",
+          "name": null,
+          "alias": null
+        },
+        {
+          "kind": "import",
+          "module": "json",
+          "name": null,
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "dataclasses",
+          "name": "dataclass",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "dataclasses",
+          "name": "asdict",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "pathlib",
+          "name": "Path",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "typing",
+          "name": "Dict",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "typing",
+          "name": "List",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "typing",
+          "name": "Optional",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "typing",
+          "name": "Set",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "typing",
+          "name": "Tuple",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [],
+      "functions": [
+        "build_map",
+        "build_reverse_deps",
+        "classify_import",
+        "decorator_name",
+        "extract_methods_kw",
+        "get_str",
+        "is_skipped_dir",
+        "iter_py_files",
+        "main",
+        "module_to_path",
+        "parse_file",
+        "resolve_local_import",
+        "safe_read",
+        "to_rel",
+        "write_dot",
+        "write_json",
+        "write_md"
+      ],
+      "classes": [
+        "FileInfo",
+        "ImportItem",
+        "RouteItem"
+      ],
+      "routes": []
+    },
+    "db.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/db.py",
+      "rel_path": "db.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": "flask_sqlalchemy",
+          "name": "SQLAlchemy",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy",
+          "name": "create_engine",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy.orm",
+          "name": "scoped_session",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy.orm",
+          "name": "sessionmaker",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy.sql",
+          "name": "text",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [],
+      "functions": [
+        "get_db_connection",
+        "init_db"
+      ],
+      "classes": [],
+      "routes": []
+    },
+    "tester.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/tester.py",
+      "rel_path": "tester.py",
+      "imports": [
+        {
+          "kind": "import",
+          "module": "logging",
+          "name": null,
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy",
+          "name": "create_engine",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy",
+          "name": "text",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy",
+          "name": "event",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy.orm",
+          "name": "sessionmaker",
+          "alias": null
+        },
+        {
+          "kind": "from",
+          "module": "sqlalchemy.dialects",
+          "name": "postgresql",
+          "alias": null
+        },
+        {
+          "kind": "import",
+          "module": "psycopg2",
+          "name": null,
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [],
+      "functions": [
+        "__enter__",
+        "__exit__",
+        "__init__",
+        "call_function_raw_psycopg2",
+        "call_function_with_notices",
+        "call_journal_function",
+        "clear_notices",
+        "create_api_function_caller",
+        "create_engine_with_notices",
+        "example_usage",
+        "execute_function",
+        "get_notices",
+        "notice_handler",
+        "notice_receiver",
+        "set_notice_receiver",
+        "setup_notice_logging",
+        "test_notice_capture"
+      ],
+      "classes": [
+        "NoticeCapture",
+        "PostgreSQLNoticeSession"
+      ],
+      "routes": []
+    },
+    "wsgi.py": {
+      "path": "/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend/wsgi.py",
+      "rel_path": "wsgi.py",
+      "imports": [
+        {
+          "kind": "from",
+          "module": "app",
+          "name": "create_app",
+          "alias": null
+        }
+      ],
+      "local_imports_resolved": [
+        "app.py"
+      ],
+      "functions": [],
+      "classes": [],
+      "routes": []
+    }
+  },
+  "reverse_deps": {
+    "app/__init__.py": [],
+    "app/_routes.py": [],
+    "app/models.py": [],
+    "app/routes/__init__.py": [],
+    "app/routes/customer.py": [
+      "app/__init__.py",
+      "app/routes/__init__.py"
+    ],
+    "app/routes/entries.py": [
+      "app/__init__.py",
+      "app/routes/__init__.py"
+    ],
+    "app/routes/queries.py": [
+      "app/__init__.py",
+      "app/routes/__init__.py"
+    ],
+    "app/services/__init__.py": [],
+    "app/services/journal.py": [
+      "app/routes/entries.py"
+    ],
+    "app/services/queries.py": [
+      "app/routes/queries.py"
+    ],
+    "app/utils/__init__.py": [],
+    "app/utils/converters.py": [],
+    "app.py": [
+      "app/models.py",
+      "wsgi.py"
+    ],
+    "config.py": [
+      "app.py",
+      "app/__init__.py"
+    ],
+    "create.py": [],
+    "create_backend_docs.py": [],
+    "db.py": [
+      "app.py",
+      "app/__init__.py",
+      "app/services/journal.py",
+      "app/services/queries.py"
+    ],
+    "tester.py": [],
+    "wsgi.py": []
+  }
+}

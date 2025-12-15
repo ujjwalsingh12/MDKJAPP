@@ -1,0 +1,20 @@
+digraph Imports {
+  rankdir="LR";
+  node [shape=box, fontsize=10];
+  "app/__init__.py" -> "app/routes/customer.py";
+  "app/__init__.py" -> "app/routes/entries.py";
+  "app/__init__.py" -> "app/routes/queries.py";
+  "app/__init__.py" -> "config.py";
+  "app/__init__.py" -> "db.py";
+  "app/models.py" -> "app.py";
+  "app/routes/__init__.py" -> "app/routes/customer.py";
+  "app/routes/__init__.py" -> "app/routes/entries.py";
+  "app/routes/__init__.py" -> "app/routes/queries.py";
+  "app/routes/entries.py" -> "app/services/journal.py";
+  "app/routes/queries.py" -> "app/services/queries.py";
+  "app/services/journal.py" -> "db.py";
+  "app/services/queries.py" -> "db.py";
+  "app.py" -> "config.py";
+  "app.py" -> "db.py";
+  "wsgi.py" -> "app.py";
+}
