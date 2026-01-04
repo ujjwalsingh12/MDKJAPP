@@ -39,6 +39,9 @@ const ViewTables = ({ tableName, initialParams = {} }) => {
 
     const reqIdRef = useRef(0);
 
+    // iframe ref for printing (prints only the table HTML)
+    const printFrameRef = useRef(null);
+
     // customers (for gstin -> name display)
     useEffect(() => {
         const loadCustomers = async () => {
@@ -84,7 +87,8 @@ const ViewTables = ({ tableName, initialParams = {} }) => {
                     type:
                         column.data_type === "integer" || column.data_type === "numeric"
                             ? "number"
-                            : column.data_type === "date" || column.data_type === "timestamp without time zone"
+                            : column.data_type === "date" ||
+                                column.data_type === "timestamp without time zone"
                                 ? "date"
                                 : "text",
                     editable: true,
@@ -179,7 +183,8 @@ const ViewTables = ({ tableName, initialParams = {} }) => {
         }));
     };
 
-    const handlePageChange = (newPage) => setParams((prev) => ({ ...prev, page: Math.max(1, newPage) }));
+    const handlePageChange = (newPage) =>
+        setParams((prev) => ({ ...prev, page: Math.max(1, newPage) }));
 
     const handlePageSizeChange = (e) => {
         const newPageSize = parseInt(e.target.value, 10) || 10;
@@ -240,83 +245,273 @@ const ViewTables = ({ tableName, initialParams = {} }) => {
         setParams((prev) => ({ ...prev, page: 1 }));
     };
 
+    // -------- PRINT (table only, always) --------
+    const ensurePrintFrame = () => {
+        if (printFrameRef.current) return printFrameRef.current;
+
+        const frame = document.createElement("iframe");
+        frame.style.position = "fixed";
+        frame.style.right = "0";
+        frame.style.bottom = "0";
+        frame.style.width = "0";
+        frame.style.height = "0";
+        frame.style.border = "0";
+        frame.style.visibility = "hidden";
+        document.body.appendChild(frame);
+
+        printFrameRef.current = frame;
+        return frame;
+    };
+
+    const formatPrintDateTime = () => {
+        const d = new Date();
+        // Example: 04 Jan 2026, 03:15 PM
+        const datePart = d.toLocaleDateString(undefined, {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        });
+        const timePart = d.toLocaleTimeString(undefined, {
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+        return `${datePart}, ${timePart}`;
+    };
+
+    const handlePrint = () => {
+        const tableEl = document.querySelector(".vt-scope .print-table-only");
+        if (!tableEl) {
+            alert("Table not found to print.");
+            return;
+        }
+
+        const subtitle = `${String(tableName || "").toUpperCase()}  •  ${formatPrintDateTime()}`;
+
+        const css = `
+    @page { size: A4; margin: 1cm; }
+
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; color: #000; }
+
+    .print-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      border-bottom: 2px solid #000;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+    }
+
+    .print-subtitle {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    table { border-collapse: collapse; width: 100%; border: 1px solid #000; }
+    th, td { border: 1px solid #000; padding: 6px 8px; font-size: 10px; vertical-align: top; }
+
+    input, select, textarea {
+      border: none; outline: none; background: transparent;
+      padding: 0; margin: 0; font-size: 10px;
+      appearance: none; -webkit-appearance: none;
+    }
+
+    * { box-shadow: none !important; background: transparent !important; }
+
+    table { page-break-inside: auto; }
+    tr, td, th { page-break-inside: avoid; page-break-after: auto; }
+
+    .print-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      font-size: 10px;
+      text-align: right;
+      padding: 0.2cm 0;
+    }
+  `;
+
+        // clone so we can edit it without touching the live UI
+        const clone = tableEl.cloneNode(true);
+
+        // Ensure input values appear in print
+        clone.querySelectorAll("input").forEach((inp) => {
+            inp.setAttribute("value", inp.value ?? "");
+        });
+
+        // ✅ REMOVE "Edit" and "Cancel" columns from the cloned table (print-only)
+        const table = clone.querySelector("table");
+        if (table) {
+            const headerCells = Array.from(table.querySelectorAll("thead th"));
+            const removeIdx = headerCells
+                .map((th, idx) => ({ idx, txt: (th.textContent || "").trim().toLowerCase() }))
+                .filter(({ txt }) => txt === "edit" || txt === "cancel")
+                .map(({ idx }) => idx)
+                .sort((a, b) => b - a); // remove from right to left
+
+            removeIdx.forEach((colIndex) => {
+                // remove header cell
+                const ths = table.querySelectorAll("thead th");
+                if (ths[colIndex]) ths[colIndex].remove();
+
+                // remove each row's td at that index
+                table.querySelectorAll("tbody tr").forEach((tr) => {
+                    const tds = tr.querySelectorAll("td");
+                    if (tds[colIndex]) tds[colIndex].remove();
+                });
+            });
+        }
+
+        const html = `
+    <!doctype html>
+    <html>
+      <head>
+        <meta charset="utf-8" />
+        <title>MDKJ JEWELLERS</title>
+        <style>${css}</style>
+      </head>
+      <body>
+        <div class="print-title">MDKJ JEWELLERS</div>
+        <div class="print-subtitle">${subtitle}</div>
+
+        ${clone.outerHTML}
+
+        <div class="print-footer" id="printFooter"></div>
+
+        <script>
+          (function(){
+            var footer = document.getElementById('printFooter');
+            if (!footer) return;
+            footer.textContent = "Printed from MDKJ System";
+          })();
+        </script>
+      </body>
+    </html>
+  `;
+
+        const frame = ensurePrintFrame();
+        const win = frame.contentWindow;
+        const doc = win.document;
+
+        doc.open();
+        doc.write(html);
+        doc.close();
+
+        win.focus();
+        setTimeout(() => {
+            win.print();
+        }, 50);
+    };
+
+    // cleanup iframe on unmount
+    useEffect(() => {
+        return () => {
+            if (printFrameRef.current) {
+                try {
+                    document.body.removeChild(printFrameRef.current);
+                } catch { }
+                printFrameRef.current = null;
+            }
+        };
+    }, []);
+
     return (
-        <div className="view-tables">
-            <h3 className="view-tables__title">Viewing Table: {tableName}</h3>
+        <div className="vt-scope">
+            <div className="view-tables">
+                <h3 className="view-tables__title">Viewing Table: {tableName}</h3>
 
-            {error && <div className="view-tables__alert view-tables__alert--error">{error}</div>}
+                {error && <div className="view-tables__alert view-tables__alert--error">{error}</div>}
 
-            {/* Everything that should print lives inside this */}
-            <div className="view-tables__print-area">
-                {/* Print-only header (CSS will show only in print) */}
-                <div className="view-tables__print-header">MDKJ JEWELLERS</div>
+                <div className="view-tables__print-area">
+                    <div className="view-tables__print-header">MDKJ JEWELLERS</div>
 
-                <FiltersPanel
-                    layout={tableLayout}
-                    draft={draftFilters}
-                    onChange={handleDraftFilterChange}
-                    onApply={applyFilters}
-                    onClear={clearFilters}
-                />
-
-                <div style={{ position: "relative" }}>
-                    {loading && (
-                        <div
-                            style={{
-                                position: "absolute",
-                                inset: 0,
-                                background: "rgba(255,255,255,0.55)",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                zIndex: 10,
-                                pointerEvents: "none",
-                            }}
-                        >
-                            <div className="view-tables__loading">Loading...</div>
-                        </div>
-                    )}
-
-                    <div className="view-tables__controls">
-                        <label className="view-tables__label">Page Size: </label>
-                        <select className="view-tables__select" value={params.page_size} onChange={handlePageSizeChange}>
-                            <option value={5}>5</option>
-                            <option value={10}>10</option>
-                            <option value={20}>20</option>
-                            <option value={50}>50</option>
-                        </select>
-                    </div>
-
-                    <DataTable
-                        data={data}
-                        handleCellChange={handleCellChange}
-                        handleEditClick={handleEditClick}
-                        handleSaveClick={handleSaveClick}
-                        handleCancelClick={handleCancelClick}
-                        tableLayout={tableLayout}
-                        handleSort={handleSort}
-                        params={params}
-                        handleRowHover={handleRowHover}
-                        selectedRowIndex={selectedRowIndex}
-                        customers={customers}
+                    <FiltersPanel
+                        layout={tableLayout}
+                        draft={draftFilters}
+                        onChange={handleDraftFilterChange}
+                        onApply={applyFilters}
+                        onClear={clearFilters}
                     />
 
-                    <div className="view-tables__pagination">
-                        <button
-                            className="view-tables__button view-tables__button--prev"
-                            onClick={() => handlePageChange(params.page - 1)}
-                            disabled={params.page === 1}
-                        >
-                            Previous
-                        </button>
-                        <span className="view-tables__pagination-info">Page {params.page}</span>
-                        <button
-                            className="view-tables__button view-tables__button--next"
-                            onClick={() => handlePageChange(params.page + 1)}
-                            disabled={data.length < params.page_size}
-                        >
-                            Next
-                        </button>
+                    <div style={{ position: "relative" }}>
+                        {loading && (
+                            <div
+                                style={{
+                                    position: "absolute",
+                                    inset: 0,
+                                    background: "rgba(255,255,255,0.55)",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    zIndex: 10,
+                                    pointerEvents: "none",
+                                }}
+                            >
+                                <div className="view-tables__loading">Loading...</div>
+                            </div>
+                        )}
+
+                        <div className="view-tables__controls">
+                            <label className="view-tables__label">Page Size: </label>
+                            <select
+                                className="view-tables__select"
+                                value={params.page_size}
+                                onChange={handlePageSizeChange}
+                            >
+                                <option value={5}>5</option>
+                                <option value={10}>10</option>
+                                <option value={20}>20</option>
+                                <option value={50}>50</option>
+                            </select>
+
+                            <button
+                                type="button"
+                                className="view-tables__button"
+                                onClick={handlePrint}
+                                style={{ marginLeft: 12 }}
+                            >
+                                Print Table
+                            </button>
+                        </div>
+
+                        <div className="print-table-only">
+                            <DataTable
+                                data={data}
+                                handleCellChange={handleCellChange}
+                                handleEditClick={handleEditClick}
+                                handleSaveClick={handleSaveClick}
+                                handleCancelClick={handleCancelClick}
+                                tableLayout={tableLayout}
+                                handleSort={handleSort}
+                                params={params}
+                                handleRowHover={handleRowHover}
+                                selectedRowIndex={selectedRowIndex}
+                                customers={customers}
+                            />
+                        </div>
+
+                        <div className="view-tables__pagination">
+                            <button
+                                className="view-tables__button view-tables__button--prev"
+                                onClick={() => handlePageChange(params.page - 1)}
+                                disabled={params.page === 1}
+                            >
+                                Previous
+                            </button>
+                            <span className="view-tables__pagination-info">Page {params.page}</span>
+                            <button
+                                className="view-tables__button view-tables__button--next"
+                                onClick={() => handlePageChange(params.page + 1)}
+                                disabled={data.length < params.page_size}
+                            >
+                                Next
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

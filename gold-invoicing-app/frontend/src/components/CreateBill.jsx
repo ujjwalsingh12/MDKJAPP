@@ -308,586 +308,587 @@ const CreateBill = () => {
   };
 
   return (
-    <div style={containerStyle} >
-      {/* --- Customer Details Section --- */}
-      <div className="create-bill__header-section print-hide">
-        <h2 className="create-bill__header-title">Customer Information</h2>
-        <div className="create-bill__form-grid">
-          {/* Customer Name with Search */}
-          <div className="create-bill__form-group create-bill__form-group--relative">
-            <label className="create-bill__label">Customer Name:</label>
-            <input
-              type="text"
-              className="create-bill__input"
-              value={customerSearchTerm}
-              onChange={(e) => handleCustomerSearch(e.target.value)}
-              onFocus={() => setShowCustomerDropdown(customerSearchTerm.length > 0)}
-              placeholder="Search or enter customer name"
-            />
-            {showCustomerDropdown && (
-              <div className="create-bill__dropdown">
-                {filteredCustomers.length > 0 ? (
-                  filteredCustomers.map((customer) => (
-                    <div
-                      key={customer.id}
-                      className="create-bill__dropdown-item"
-                      onClick={() => handleCustomerSelect(customer)}
-                      onMouseEnter={(e) => e.target.classList.add('create-bill__dropdown-item--hover')}
-                      onMouseLeave={(e) => e.target.classList.remove('create-bill__dropdown-item--hover')}
-                    >
-                      <strong>{customer.name}</strong><br />
-                      <small>{customer.phone}</small>
+    <div className="bill-scope">
+      <div style={containerStyle} >
+        {/* --- Customer Details Section --- */}
+        <div className="create-bill__header-section print-hide">
+          <h2 className="create-bill__header-title">Customer Information</h2>
+          <div className="create-bill__form-grid">
+            {/* Customer Name with Search */}
+            <div className="create-bill__form-group create-bill__form-group--relative">
+              <label className="create-bill__label">Customer Name:</label>
+              <input
+                type="text"
+                className="create-bill__input"
+                value={customerSearchTerm}
+                onChange={(e) => handleCustomerSearch(e.target.value)}
+                onFocus={() => setShowCustomerDropdown(customerSearchTerm.length > 0)}
+                placeholder="Search or enter customer name"
+              />
+              {showCustomerDropdown && (
+                <div className="create-bill__dropdown">
+                  {filteredCustomers.length > 0 ? (
+                    filteredCustomers.map((customer) => (
+                      <div
+                        key={customer.id}
+                        className="create-bill__dropdown-item"
+                        onClick={() => handleCustomerSelect(customer)}
+                        onMouseEnter={(e) => e.target.classList.add('create-bill__dropdown-item--hover')}
+                        onMouseLeave={(e) => e.target.classList.remove('create-bill__dropdown-item--hover')}
+                      >
+                        <strong>{customer.name}</strong><br />
+                        <small>{customer.phone}</small>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="create-bill__dropdown-item" style={{ color: '#888', fontStyle: 'italic' }}>
+                      No matching customers
                     </div>
-                  ))
-                ) : (
-                  <div className="create-bill__dropdown-item" style={{ color: '#888', fontStyle: 'italic' }}>
-                    No matching customers
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+                  )}
+                </div>
+              )}
+            </div>
 
-          {/* Customer Phone */}
-          <div className="create-bill__form-group">
-            <label className="create-bill__label">Customer Phone:</label>
-            <input
-              type="text"
-              className="create-bill__input"
-              value={billHeader.customerPhone}
-              onChange={(e) => handleHeaderChange('customerPhone', e.target.value)}
-            />
-          </div>
+            {/* Customer Phone */}
+            <div className="create-bill__form-group">
+              <label className="create-bill__label">Customer Phone:</label>
+              <input
+                type="text"
+                className="create-bill__input"
+                value={billHeader.customerPhone}
+                onChange={(e) => handleHeaderChange('customerPhone', e.target.value)}
+              />
+            </div>
 
-          {/* Customer GSTIN */}
-          <div className="create-bill__form-group">
-            <label className="create-bill__label">Customer GSTIN:</label>
-            <input
-              type="text"
-              className="create-bill__input"
-              value={billHeader.customerGstin || ''}
-              onChange={(e) => handleHeaderChange('customerGstin', e.target.value)}
-            />
-          </div>
+            {/* Customer GSTIN */}
+            <div className="create-bill__form-group">
+              <label className="create-bill__label">Customer GSTIN:</label>
+              <input
+                type="text"
+                className="create-bill__input"
+                value={billHeader.customerGstin || ''}
+                onChange={(e) => handleHeaderChange('customerGstin', e.target.value)}
+              />
+            </div>
 
-          {/* Customer Address */}
-          <div className="create-bill__form-group">
-            <label className="create-bill__label">Customer Address:</label>
-            <textarea
-              className="create-bill__textarea"
-              value={billHeader.customerAddress}
-              onChange={(e) => handleHeaderChange('customerAddress', e.target.value)}
-            />
-          </div>
+            {/* Customer Address */}
+            <div className="create-bill__form-group">
+              <label className="create-bill__label">Customer Address:</label>
+              <textarea
+                className="create-bill__textarea"
+                value={billHeader.customerAddress}
+                onChange={(e) => handleHeaderChange('customerAddress', e.target.value)}
+              />
+            </div>
 
-          {/* Customer Email */}
-          <div className="create-bill__form-group">
-            <label className="create-bill__label">Customer Email:</label>
-            <input
-              type="email"
-              className="create-bill__input"
-              value={billHeader.customerEmail}
-              onChange={(e) => handleHeaderChange('customerEmail', e.target.value)}
-            />
-          </div>
+            {/* Customer Email */}
+            <div className="create-bill__form-group">
+              <label className="create-bill__label">Customer Email:</label>
+              <input
+                type="email"
+                className="create-bill__input"
+                value={billHeader.customerEmail}
+                onChange={(e) => handleHeaderChange('customerEmail', e.target.value)}
+              />
+            </div>
 
-          {/* Bill Date */}
-          <div className="create-bill__form-group">
-            <label className="create-bill__label">Bill Date:</label>
-            <input
-              type="date"
-              className="create-bill__input"
-              value={billHeader.date}
-              onChange={(e) => handleHeaderChange('date', e.target.value)}
-            />
-          </div>
+            {/* Bill Date */}
+            <div className="create-bill__form-group">
+              <label className="create-bill__label">Bill Date:</label>
+              <input
+                type="date"
+                className="create-bill__input"
+                value={billHeader.date}
+                onChange={(e) => handleHeaderChange('date', e.target.value)}
+              />
+            </div>
 
-          {/* Bill Number */}
-          <div className="create-bill__form-group">
-            <label className="create-bill__label">Bill Number:</label>
-            <input
-              type="text"
-              className="create-bill__input"
-              value={billHeader.billNumber}
-              onChange={(e) => handleHeaderChange('billNumber', e.target.value)}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* --- Bill Preview Section --- */}
-      <div ref={billRef} className="bill-preview">
-        {/* Bill Header */}
-        <div className="bill-header">
-          <h1 className="bill-title">INVOICE</h1>
-          <h2 className="bill-subtitle">{storeInfo.storeName}</h2>
-          <div className="bill-store-address">
-            {storeInfo.storeAddress.split('|').map((line, i) => (
-              <p key={i} className="bill-store-address-line">{line}</p>
-            ))}
-          </div>
-          <p className="bill-store-contact">
-            Phone: {storeInfo.phone} | Email: {storeInfo.email}
-          </p>
-        </div>
-
-        {/* Bill Info */}
-        <div className="bill-info">
-          <div className="bill-customer">
-            <h3 className="bill-section-title">Bill To:</h3>
-            <p className="bill-customer-name"><strong>{billHeader.customerName || 'Customer Name'}</strong></p>
-            {billHeader.customerPhone && <p className="bill-customer-detail">Phone: {billHeader.customerPhone}</p>}
-            {billHeader.customerGstin && <p className="bill-customer-detail">GSTIN: {billHeader.customerGstin}</p>}
-            {billHeader.customerAddress && <p className="bill-customer-detail" style={{ whiteSpace: 'pre-line' }}>{billHeader.customerAddress}</p>}
-            {billHeader.customerEmail && <p className="bill-customer-detail">Email: {billHeader.customerEmail}</p>}
-          </div>
-          <div className="bill-metadata">
-            <p className="bill-metadata-line"><strong>Bill #:</strong> {billHeader.billNumber}</p>
-            <p className="bill-metadata-line"><strong>Date:</strong> {billHeader.date}</p>
+            {/* Bill Number */}
+            <div className="create-bill__form-group">
+              <label className="create-bill__label">Bill Number:</label>
+              <input
+                type="text"
+                className="create-bill__input"
+                value={billHeader.billNumber}
+                onChange={(e) => handleHeaderChange('billNumber', e.target.value)}
+              />
+            </div>
           </div>
         </div>
 
-        {/* Items Table */}
-        <table className="create-bill__table">
-          <thead className="create-bill__table-head">
-            <tr className="create-bill__table-row create-bill__table-row--header">
-              <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">S.No</th>
-              <th className="create-bill__table-cell create-bill__table-cell--header">Description</th>
-              <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">HSN/SAC</th>
-              <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">Purity</th>
-              <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">Weight (in gms)</th>
-              <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--right">Rate (₹)</th>
-              <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--right">Amount (₹)</th>
-              <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center print-hide">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="create-bill__table-body">
-            {items.map((item, rowIndex) => (
-              <tr
-                key={item.id}
-                className={`create-bill__table-row ${selectedRowIndex === rowIndex ? 'create-bill__table-row--highlight' : ''} ${item.isEditing === true ? 'create-bill__is-editing' : ''}`}
-                onMouseEnter={() => setSelectedRowIndex(rowIndex)}
-                onMouseLeave={() => setSelectedRowIndex(null)}
-              >
-                <td className="create-bill__table-cell create-bill__table-cell--center create-bill__table-cell--bold ">
-                  {rowIndex + 1}
-                </td>
-                <td className="create-bill__table-cell">
-                  {item.isEditing ? (
-                    <input
-                      type="text"
-                      className="create-bill__input"
-                      value={item.description}
-                      data-row={rowIndex}
-                      data-field="description"
-                      onChange={(e) => handleItemChange(rowIndex, 'description', e.target.value)}
-                      onKeyDown={(e) => handleKeyDown(e, rowIndex, 'description')}
-                      autoFocus
-                    />
-                  ) : (
-                    <span
-                      className="create-bill__editable-text"
-                      onClick={() => handleEditClick(rowIndex)}
-                    >
-                      {item.description || 'Click to edit'}
-                    </span>
-                  )}
-                </td>
-                <td className="create-bill__table-cell create-bill__table-cell--center">
-                  {item.isEditing ? (
-                    <input
-                      type="text"
-                      className="create-bill__input create-bill__input--small"
-                      value={item.hsnSac}
-                      data-row={rowIndex}
-                      data-field="hsnSac"
-                      onChange={(e) => handleItemChange(rowIndex, 'hsnSac', e.target.value)}
-                      onKeyDown={(e) => handleKeyDown(e, rowIndex, 'hsnSac')}
-                    />
-                  ) : (
-                    <span
-                      className="create-bill__editable-text"
-                      onClick={() => handleEditClick(rowIndex)}
-                    >
-                      {item.hsnSac}
-                    </span>
-                  )}
-                </td>
-                <td className="create-bill__table-cell create-bill__table-cell--center">
-                  {item.isEditing ? (
-                    <input
-                      type="text"
-                      className="create-bill__input create-bill__input--small"
-                      value={item.purity}
-                      data-row={rowIndex}
-                      data-field="purity"
-                      onChange={(e) => handleItemChange(rowIndex, 'purity', e.target.value)}
-                      onKeyDown={(e) => handleKeyDown(e, rowIndex, 'purity')}
-                    />
-                  ) : (
-                    <span
-                      className="create-bill__editable-text"
-                      onClick={() => handleEditClick(rowIndex)}
-                    >
-                      {item.purity}
-                    </span>
-                  )}
-                </td>
-                <td className="create-bill__table-cell create-bill__table-cell--center">
-                  {item.isEditing ? (
-                    <input
-                      type="number"
-                      className="create-bill__input create-bill__input--small"
-                      value={item.weight}
-                      data-row={rowIndex}
-                      data-field="weight"
-                      onChange={(e) => handleItemChange(rowIndex, 'weight', e.target.value)}
-                      onKeyDown={(e) => handleKeyDown(e, rowIndex, 'weight')}
-                      min="0"
-                      step="0.001"
-                    />
-                  ) : (
-                    <span
-                      className="create-bill__editable-text"
-                      onClick={() => handleEditClick(rowIndex)}
-                    >
-                      {item.weight.toFixed(3)}
-                    </span>
-                  )}
-                </td>
-                <td className="create-bill__table-cell create-bill__table-cell--right">
-                  {item.isEditing ? (
-                    <input
-                      type="number"
-                      className="create-bill__input create-bill__input--small"
-                      value={item.rate}
-                      data-row={rowIndex}
-                      data-field="rate"
-                      onChange={(e) => handleItemChange(rowIndex, 'rate', e.target.value)}
-                      onKeyDown={(e) => handleKeyDown(e, rowIndex, 'rate')}
-                      min="0"
-                      step="0.01"
-                    />
-                  ) : (
-                    <span
-                      className="create-bill__editable-text"
-                      onClick={() => handleEditClick(rowIndex)}
-                    >
-                      ₹{item.rate.toFixed(2)}
-                    </span>
-                  )}
-                </td>
-                <td className="create-bill__table-cell create-bill__table-cell--right">
-                  {item.isEditing ? (
-                    <input
-                      type="number"
-                      className="create-bill__input create-bill__input--small"
-                      value={item.amount}
-                      data-row={rowIndex}
-                      data-field="amount"
-                      onChange={(e) => handleItemChange(rowIndex, 'amount', e.target.value)}
-                      onKeyDown={(e) => handleKeyDown(e, rowIndex, 'amount')}
-                      min="0"
-                      step="0.01"
-                    />
-                  ) : (
-                    <span
-                      className="create-bill__editable-text create-bill__editable-text--bold"
-                      onClick={() => handleEditClick(rowIndex)}
-                    >
-                      ₹{item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
-                  )}
-                </td>
-                <td className="create-bill__table-cell create-bill__table-cell--center print-hide">
-                  <button
-                    className={`create-bill__button ${item.isEditing ? 'create-bill__button--save' : 'create-bill__button--edit'}`}
-                    onClick={() => handleEditClick(rowIndex)}
-                  >
-                    {item.isEditing ? 'Save' : 'Edit'}
-                  </button>
-                  <button
-                    className="create-bill__button create-bill__button--delete"
-                    onClick={() => handleDeleteRow(rowIndex)}
-                  >
-                    Del
-                  </button>
-                </td>
+        {/* --- Bill Preview Section --- */}
+        <div ref={billRef} className="bill-preview">
+          {/* Bill Header */}
+          <div className="bill-header">
+            <h1 className="bill-title">INVOICE</h1>
+            <h2 className="bill-subtitle">{storeInfo.storeName}</h2>
+            <div className="bill-store-address">
+              {storeInfo.storeAddress.split('|').map((line, i) => (
+                <p key={i} className="bill-store-address-line">{line}</p>
+              ))}
+            </div>
+            <p className="bill-store-contact">
+              Phone: {storeInfo.phone} | Email: {storeInfo.email}
+            </p>
+          </div>
+
+          {/* Bill Info */}
+          <div className="bill-info">
+            <div className="bill-customer">
+              <h3 className="bill-section-title">Bill To:</h3>
+              <p className="bill-customer-name"><strong>{billHeader.customerName || 'Customer Name'}</strong></p>
+              {billHeader.customerPhone && <p className="bill-customer-detail">Phone: {billHeader.customerPhone}</p>}
+              {billHeader.customerGstin && <p className="bill-customer-detail">GSTIN: {billHeader.customerGstin}</p>}
+              {billHeader.customerAddress && <p className="bill-customer-detail" style={{ whiteSpace: 'pre-line' }}>{billHeader.customerAddress}</p>}
+              {billHeader.customerEmail && <p className="bill-customer-detail">Email: {billHeader.customerEmail}</p>}
+            </div>
+            <div className="bill-metadata">
+              <p className="bill-metadata-line"><strong>Bill #:</strong> {billHeader.billNumber}</p>
+              <p className="bill-metadata-line"><strong>Date:</strong> {billHeader.date}</p>
+            </div>
+          </div>
+
+          {/* Items Table */}
+          <table className="create-bill__table">
+            <thead className="create-bill__table-head">
+              <tr className="create-bill__table-row create-bill__table-row--header">
+                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">S.No</th>
+                <th className="create-bill__table-cell create-bill__table-cell--header">Description</th>
+                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">HSN/SAC</th>
+                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">Purity</th>
+                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">Weight (in gms)</th>
+                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--right">Rate (₹)</th>
+                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--right">Amount (₹)</th>
+                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center print-hide">Actions</th>
               </tr>
-            ))}
-            {hallmarkingPieces > 0 ?
-              hallmarking_jax(hallmarkingPieces, hallmarkingCharges) : ""
-            }
-          </tbody>
-        </table>
-        <div>
+            </thead>
+            <tbody className="create-bill__table-body">
+              {items.map((item, rowIndex) => (
+                <tr
+                  key={item.id}
+                  className={`create-bill__table-row ${selectedRowIndex === rowIndex ? 'create-bill__table-row--highlight' : ''} ${item.isEditing === true ? 'create-bill__is-editing' : ''}`}
+                  onMouseEnter={() => setSelectedRowIndex(rowIndex)}
+                  onMouseLeave={() => setSelectedRowIndex(null)}
+                >
+                  <td className="create-bill__table-cell create-bill__table-cell--center create-bill__table-cell--bold ">
+                    {rowIndex + 1}
+                  </td>
+                  <td className="create-bill__table-cell">
+                    {item.isEditing ? (
+                      <input
+                        type="text"
+                        className="create-bill__input"
+                        value={item.description}
+                        data-row={rowIndex}
+                        data-field="description"
+                        onChange={(e) => handleItemChange(rowIndex, 'description', e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(e, rowIndex, 'description')}
+                        autoFocus
+                      />
+                    ) : (
+                      <span
+                        className="create-bill__editable-text"
+                        onClick={() => handleEditClick(rowIndex)}
+                      >
+                        {item.description || 'Click to edit'}
+                      </span>
+                    )}
+                  </td>
+                  <td className="create-bill__table-cell create-bill__table-cell--center">
+                    {item.isEditing ? (
+                      <input
+                        type="text"
+                        className="create-bill__input create-bill__input--small"
+                        value={item.hsnSac}
+                        data-row={rowIndex}
+                        data-field="hsnSac"
+                        onChange={(e) => handleItemChange(rowIndex, 'hsnSac', e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(e, rowIndex, 'hsnSac')}
+                      />
+                    ) : (
+                      <span
+                        className="create-bill__editable-text"
+                        onClick={() => handleEditClick(rowIndex)}
+                      >
+                        {item.hsnSac}
+                      </span>
+                    )}
+                  </td>
+                  <td className="create-bill__table-cell create-bill__table-cell--center">
+                    {item.isEditing ? (
+                      <input
+                        type="text"
+                        className="create-bill__input create-bill__input--small"
+                        value={item.purity}
+                        data-row={rowIndex}
+                        data-field="purity"
+                        onChange={(e) => handleItemChange(rowIndex, 'purity', e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(e, rowIndex, 'purity')}
+                      />
+                    ) : (
+                      <span
+                        className="create-bill__editable-text"
+                        onClick={() => handleEditClick(rowIndex)}
+                      >
+                        {item.purity}
+                      </span>
+                    )}
+                  </td>
+                  <td className="create-bill__table-cell create-bill__table-cell--center">
+                    {item.isEditing ? (
+                      <input
+                        type="number"
+                        className="create-bill__input create-bill__input--small"
+                        value={item.weight}
+                        data-row={rowIndex}
+                        data-field="weight"
+                        onChange={(e) => handleItemChange(rowIndex, 'weight', e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(e, rowIndex, 'weight')}
+                        min="0"
+                        step="0.001"
+                      />
+                    ) : (
+                      <span
+                        className="create-bill__editable-text"
+                        onClick={() => handleEditClick(rowIndex)}
+                      >
+                        {item.weight.toFixed(3)}
+                      </span>
+                    )}
+                  </td>
+                  <td className="create-bill__table-cell create-bill__table-cell--right">
+                    {item.isEditing ? (
+                      <input
+                        type="number"
+                        className="create-bill__input create-bill__input--small"
+                        value={item.rate}
+                        data-row={rowIndex}
+                        data-field="rate"
+                        onChange={(e) => handleItemChange(rowIndex, 'rate', e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(e, rowIndex, 'rate')}
+                        min="0"
+                        step="0.01"
+                      />
+                    ) : (
+                      <span
+                        className="create-bill__editable-text"
+                        onClick={() => handleEditClick(rowIndex)}
+                      >
+                        ₹{item.rate.toFixed(2)}
+                      </span>
+                    )}
+                  </td>
+                  <td className="create-bill__table-cell create-bill__table-cell--right">
+                    {item.isEditing ? (
+                      <input
+                        type="number"
+                        className="create-bill__input create-bill__input--small"
+                        value={item.amount}
+                        data-row={rowIndex}
+                        data-field="amount"
+                        onChange={(e) => handleItemChange(rowIndex, 'amount', e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(e, rowIndex, 'amount')}
+                        min="0"
+                        step="0.01"
+                      />
+                    ) : (
+                      <span
+                        className="create-bill__editable-text create-bill__editable-text--bold"
+                        onClick={() => handleEditClick(rowIndex)}
+                      >
+                        ₹{item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    )}
+                  </td>
+                  <td className="create-bill__table-cell create-bill__table-cell--center print-hide">
+                    <button
+                      className={`create-bill__button ${item.isEditing ? 'create-bill__button--save' : 'create-bill__button--edit'}`}
+                      onClick={() => handleEditClick(rowIndex)}
+                    >
+                      {item.isEditing ? 'Save' : 'Edit'}
+                    </button>
+                    <button
+                      className="create-bill__button create-bill__button--delete"
+                      onClick={() => handleDeleteRow(rowIndex)}
+                    >
+                      Del
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {hallmarkingPieces > 0 ?
+                hallmarking_jax(hallmarkingPieces, hallmarkingCharges) : ""
+              }
+            </tbody>
+          </table>
+          <div>
 
-          <div className='controlStyle print-hide'>
-            <button
-              style={{ ...buttonStyle, backgroundColor: '#28a745', color: 'white', fontSize: '16px', padding: '12px 24px' }}
-              onClick={handleAddRow}
-              className="create-bill__button create-bill__button--add print-hide"
-            >
-              Add Item
-            </button>
-          </div>
-
-          {/* Totals Section */}
-          <div style={{ display: 'flex', 'justify-content': 'flex-end', 'align-items': 'flex-start', gap: '20px' }}>
-            <div style={{ 'flex-grow': 1 }}>
-              <p>
-
-              </p>
-            </div>
-
-            <div className="bill-totals-container">
-              <table className="bill-totals-table">
-                <tbody>
-                  <tr>
-
-                    <td className="bill-totals-label bold-cell">
-                      Total Taxable
-                    </td>
-                    <td className="bill-totals-value bold-cell right-align">
-
-                      ₹{parseFloat(calculations.totalTaxable).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="bill-totals-label">CGST {cgstRate}%</td>
-                    <td className="bill-totals-value right-align">
-                      ₹{parseFloat(calculations.cgstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="bill-totals-label">SGST {sgstRate}%</td>
-                    <td className="bill-totals-value right-align">
-                      ₹{parseFloat(calculations.sgstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="bill-totals-label">IGST {igstRate}%</td>
-                    <td className="bill-totals-value right-align">
-                      ₹{parseFloat(calculations.igstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </td>
-                  </tr>
-                  {hallmarkingPieces > 0 ?
-
-                    <>
-                      <tr>
-
-                        <td id='hallmarking_total_label' className="bill-totals-label">
-                          Hallmarking Charges
-                        </td>
-                        <td id='hallmarking_total_value' className="bill-totals-value right-align">
-
-                          ₹{parseFloat(calculations.hallmarkingTotal).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="bill-totals-label indent">CGST {hallmarkingCgst}%</td>
-                        <td className="bill-totals-value right-align">
-                          ₹{parseFloat(calculations.hallmarkingCgstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="bill-totals-label indent">SGST {hallmarkingSgst}%</td>
-                        <td className="bill-totals-value right-align">
-                          ₹{parseFloat(calculations.hallmarkingSgstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="bill-totals-label indent">IGST 0.0%</td>
-                        <td className="bill-totals-value right-align">₹0.00</td>
-                      </tr>
-                      <tr>
-                        <td className="bill-totals-label">Round off</td>
-                        <td className="bill-totals-value right-align">
-                          {parseFloat(calculations.roundOff) >= 0 ? '+' : ''}₹{calculations.roundOff}
-                        </td>
-                      </tr>
-                    </> : ""
-                  }
-
-                  <tr>
-                    <td className="grand-total-label">Grand Total</td>
-                    <td className="grand-total-value right-align">
-                      ₹{parseFloat(calculations.grandTotal).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </td>
-                  </tr>
-                </tbody >
-              </table >
-            </div >
-          </div >
-          {/* Amount in Words */}
-          < div className='bottom-fixed' >
-            <div className='amount-in-words'>
-              <strong>Amount in word(s):</strong><br />
-              <span style={{ fontSize: '16px', fontWeight: 'bold', color: '#333' }}>
-                {calculations.grandTotalWords}
-              </span>
-            </div>
-
-            {/* Thank you message */}
-            <div style={{ textAlign: 'center', marginTop: '40px', color: '#666' }}>
-              <p style={{ margin: 0, fontSize: '16px' }}>Thank you for choosing MDKJ Jewellers!</p>
-              <p style={{ margin: 20, fontSize: '11px' }}>This is a computer generated bill</p>
-            </div>
-          </div >
-
-          {/* Controls */}
-
-          < div className='print-hide controlStyle' >
-            <div style={{ alignItems: 'center', gap: '8px' }} >
-              <label style={{ fontSize: '14px', fontWeight: 'bold' }}>CGST (%):</label>
-              <input
-                type="number"
-                style={{ ...inputStyle, width: '80px' }}
-                value={cgstRate}
-                onChange={(e) => setCgstRate(parseFloat(e.target.value) || 0)}
-                min="0"
-                step="0.1"
-              />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <label style={{ fontSize: '14px', fontWeight: 'bold' }}>SGST (%):</label>
-              <input
-                type="number"
-                style={{ ...inputStyle, width: '80px' }}
-                value={sgstRate}
-                onChange={(e) => setSgstRate(parseFloat(e.target.value) || 0)}
-                min="0"
-                step="0.1"
-              />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <label style={{ fontSize: '14px', fontWeight: 'bold' }}>IGST (%):</label>
-              <input
-                type="number"
-                style={{ ...inputStyle, width: '80px' }}
-                value={igstRate}
-                onChange={(e) => setIgstRate(parseFloat(e.target.value) || 0)}
-                min="0"
-                step="0.1"
-              />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <label style={{ fontSize: '14px', fontWeight: 'bold' }}>Hallmark Rate (₹):</label>
-              <input
-                type="number"
-                style={{ ...inputStyle, width: '80px' }}
-                value={hallmarkingCharges}
-                onChange={(e) => setHallmarkingCharges(parseFloat(e.target.value) || 0)}
-                min="0"
-                step="0.01"
-              />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <label style={{ fontSize: '14px', fontWeight: 'bold' }}>Pieces:</label>
-              <input
-                type="number"
-                style={{ ...inputStyle, width: '80px' }}
-                value={hallmarkingPieces}
-                onChange={(e) => setHallmarkingPieces(parseInt(e.target.value) || 0)}
-                min="0"
-                step="1"
-              />
-            </div>
-            <div style={{ display: 'flex', alignSelf: "center", alignItems: 'right', gap: '8px' }}
-            >
+            <div className='controlStyle print-hide'>
               <button
-                style={{ ...buttonStyle, backgroundColor: '#ffc107', color: 'black', fontSize: '16px', padding: '12px 24px' }}
-                onClick={async () => {
-                  // Validation checks
+                style={{ ...buttonStyle, backgroundColor: '#28a745', color: 'white', fontSize: '16px', padding: '12px 24px' }}
+                onClick={handleAddRow}
+                className="create-bill__button create-bill__button--add print-hide"
+              >
+                Add Item
+              </button>
+            </div>
 
-                  const customerExists = customers.some(customer => customer.gstin === billHeader.customerGstin);
-                  if (!customerExists && billHeader.customerGstin) {
-                    const confirmCreate = window.confirm(
-                      'The GSTIN provided does not exist in the database. Do you want to create a new customer?'
-                    );
-                    if (!confirmCreate) return;
+            {/* Totals Section */}
+            <div style={{ display: 'flex', 'justify-content': 'flex-end', 'align-items': 'flex-start', gap: '20px' }}>
+              <div style={{ 'flex-grow': 1 }}>
+                <p>
+
+                </p>
+              </div>
+
+              <div className="bill-totals-container">
+                <table className="bill-totals-table">
+                  <tbody>
+                    <tr>
+
+                      <td className="bill-totals-label bold-cell">
+                        Total Taxable
+                      </td>
+                      <td className="bill-totals-value bold-cell right-align">
+
+                        ₹{parseFloat(calculations.totalTaxable).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="bill-totals-label">CGST {cgstRate}%</td>
+                      <td className="bill-totals-value right-align">
+                        ₹{parseFloat(calculations.cgstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="bill-totals-label">SGST {sgstRate}%</td>
+                      <td className="bill-totals-value right-align">
+                        ₹{parseFloat(calculations.sgstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="bill-totals-label">IGST {igstRate}%</td>
+                      <td className="bill-totals-value right-align">
+                        ₹{parseFloat(calculations.igstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                    </tr>
+                    {hallmarkingPieces > 0 ?
+
+                      <>
+                        <tr>
+
+                          <td id='hallmarking_total_label' className="bill-totals-label">
+                            Hallmarking Charges
+                          </td>
+                          <td id='hallmarking_total_value' className="bill-totals-value right-align">
+
+                            ₹{parseFloat(calculations.hallmarkingTotal).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="bill-totals-label indent">CGST {hallmarkingCgst}%</td>
+                          <td className="bill-totals-value right-align">
+                            ₹{parseFloat(calculations.hallmarkingCgstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="bill-totals-label indent">SGST {hallmarkingSgst}%</td>
+                          <td className="bill-totals-value right-align">
+                            ₹{parseFloat(calculations.hallmarkingSgstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="bill-totals-label indent">IGST 0.0%</td>
+                          <td className="bill-totals-value right-align">₹0.00</td>
+                        </tr>
+                        <tr>
+                          <td className="bill-totals-label">Round off</td>
+                          <td className="bill-totals-value right-align">
+                            {parseFloat(calculations.roundOff) >= 0 ? '+' : ''}₹{calculations.roundOff}
+                          </td>
+                        </tr>
+                      </> : ""
+                    }
+
+                    <tr>
+                      <td className="grand-total-label">Grand Total</td>
+                      <td className="grand-total-value right-align">
+                        ₹{parseFloat(calculations.grandTotal).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                    </tr>
+                  </tbody >
+                </table >
+              </div >
+            </div >
+            {/* Amount in Words */}
+            < div className='bottom-fixed' >
+              <div className='amount-in-words'>
+                <strong>Amount in word(s):</strong><br />
+                <span style={{ fontSize: '16px', fontWeight: 'bold', color: '#333' }}>
+                  {calculations.grandTotalWords}
+                </span>
+              </div>
+
+              {/* Thank you message */}
+              <div style={{ textAlign: 'center', marginTop: '40px', color: '#666' }}>
+                <p style={{ margin: 0, fontSize: '16px' }}>Thank you for choosing MDKJ Jewellers!</p>
+                <p style={{ margin: 20, fontSize: '11px' }}>This is a computer generated bill</p>
+              </div>
+            </div >
+
+            {/* Controls */}
+
+            < div className='print-hide controlStyle' >
+              <div style={{ alignItems: 'center', gap: '8px' }} >
+                <label style={{ fontSize: '14px', fontWeight: 'bold' }}>CGST (%):</label>
+                <input
+                  type="number"
+                  style={{ ...inputStyle, width: '80px' }}
+                  value={cgstRate}
+                  onChange={(e) => setCgstRate(parseFloat(e.target.value) || 0)}
+                  min="0"
+                  step="0.1"
+                />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <label style={{ fontSize: '14px', fontWeight: 'bold' }}>SGST (%):</label>
+                <input
+                  type="number"
+                  style={{ ...inputStyle, width: '80px' }}
+                  value={sgstRate}
+                  onChange={(e) => setSgstRate(parseFloat(e.target.value) || 0)}
+                  min="0"
+                  step="0.1"
+                />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <label style={{ fontSize: '14px', fontWeight: 'bold' }}>IGST (%):</label>
+                <input
+                  type="number"
+                  style={{ ...inputStyle, width: '80px' }}
+                  value={igstRate}
+                  onChange={(e) => setIgstRate(parseFloat(e.target.value) || 0)}
+                  min="0"
+                  step="0.1"
+                />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <label style={{ fontSize: '14px', fontWeight: 'bold' }}>Hallmark Rate (₹):</label>
+                <input
+                  type="number"
+                  style={{ ...inputStyle, width: '80px' }}
+                  value={hallmarkingCharges}
+                  onChange={(e) => setHallmarkingCharges(parseFloat(e.target.value) || 0)}
+                  min="0"
+                  step="0.01"
+                />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <label style={{ fontSize: '14px', fontWeight: 'bold' }}>Pieces:</label>
+                <input
+                  type="number"
+                  style={{ ...inputStyle, width: '80px' }}
+                  value={hallmarkingPieces}
+                  onChange={(e) => setHallmarkingPieces(parseInt(e.target.value) || 0)}
+                  min="0"
+                  step="1"
+                />
+              </div>
+              <div style={{ display: 'flex', alignSelf: "center", alignItems: 'right', gap: '8px' }}
+              >
+                <button
+                  style={{ ...buttonStyle, backgroundColor: '#ffc107', color: 'black', fontSize: '16px', padding: '12px 24px' }}
+                  onClick={async () => {
+                    // Validation checks
+
+                    const customerExists = customers.some(customer => customer.gstin === billHeader.customerGstin);
+                    if (!customerExists && billHeader.customerGstin) {
+                      const confirmCreate = window.confirm(
+                        'The GSTIN provided does not exist in the database. Do you want to create a new customer?'
+                      );
+                      if (!confirmCreate) return;
+
+                      try {
+                        await addRecord('customer_details', {
+                          name: billHeader.customerName,
+                          phone: billHeader.customerPhone,
+                          address: billHeader.customerAddress,
+                          email: billHeader.customerEmail,
+                          gstin: billHeader.customerGstin
+                        });
+                        alert('New customer created successfully.');
+                      } catch (err) {
+                        console.error('Error creating customer:', err);
+                        alert('Failed to create new customer.');
+                        return;
+                      }
+                    }
+
+                    // Prepare bill data
+                    const billData = items.map(item => ({
+                      entry_type: 'bill',
+                      gstin: billHeader.customerGstin || null,
+                      dated: billHeader.date,
+                      bank: false, // Assuming bank is false by default
+                      bill_no: billHeader.billNumber || 'N/A',
+                      purity: item.purity || 'N/A',
+                      wt: item.weight,
+                      rate: item.rate,
+                      cgst: ((item.amount * cgstRate) / 100).toFixed(2),
+                      sgst: ((item.amount * sgstRate) / 100).toFixed(2),
+                      igst: ((item.amount * igstRate) / 100).toFixed(2),
+                      weight: item.weight,
+                      cash_amount: item.amount.toFixed(2),
+                      is_debit: true
+                    }));
 
                     try {
-                      await addRecord('customer_details', {
-                        name: billHeader.customerName,
-                        phone: billHeader.customerPhone,
-                        address: billHeader.customerAddress,
-                        email: billHeader.customerEmail,
-                        gstin: billHeader.customerGstin
-                      });
-                      alert('New customer created successfully.');
+                      console.log(billData);
+                      await insertUnifiedEntry(billData[0]);
+                      alert('Bill submitted successfully.');
                     } catch (err) {
-                      console.error('Error creating customer:', err);
-                      alert('Failed to create new customer.');
-                      return;
+                      console.error('Error submitting bill:', err);
+                      alert('Failed to submit bill.');
                     }
-                  }
-
-                  // Prepare bill data
-                  const billData = items.map(item => ({
-                    entry_type: 'bill',
-                    gstin: billHeader.customerGstin || null,
-                    dated: billHeader.date,
-                    bank: false, // Assuming bank is false by default
-                    bill_no: billHeader.billNumber || 'N/A',
-                    purity: item.purity || 'N/A',
-                    wt: item.weight,
-                    rate: item.rate,
-                    cgst: ((item.amount * cgstRate) / 100).toFixed(2),
-                    sgst: ((item.amount * sgstRate) / 100).toFixed(2),
-                    igst: ((item.amount * igstRate) / 100).toFixed(2),
-                    weight: item.weight,
-                    cash_amount: item.amount.toFixed(2),
-                    is_debit: true
-                  }));
-
-                  try {
-                    console.log(billData);
-                    await insertUnifiedEntry(billData[0]);
-                    alert('Bill submitted successfully.');
-                  } catch (err) {
-                    console.error('Error submitting bill:', err);
-                    alert('Failed to submit bill.');
-                  }
-                }}
-              >
-                Submit Bill
-              </button>
-              <button
-                style={{ ...buttonStyle, backgroundColor: '#007bff', color: 'white', fontSize: '16px', padding: '12px 24px' }}
-                onClick={handlePrint}
-              >
-                Print Bill
-              </button>
-            </div>
+                  }}
+                >
+                  Submit Bill
+                </button>
+                <button
+                  style={{ ...buttonStyle, backgroundColor: '#007bff', color: 'white', fontSize: '16px', padding: '12px 24px' }}
+                  onClick={handlePrint}
+                >
+                  Print Bill
+                </button>
+              </div>
+            </div >
+          </div >
+          {/* Usage Instructions */}
+          < div className='print-hide' style={{
+            marginTop: '20px',
+            padding: '20px',
+            backgroundColor: '#e3f2fd',
+            borderRadius: '8px',
+            border: '1px solid #2196f3'
+          }}>
+            <h3 style={{ margin: '0 0 15px 0', color: '#1976d2' }}>How to use:</h3>
+            <ul style={{ margin: 0, paddingLeft: '20px', color: '#333', lineHeight: '1.6' }}>
+              <li>Search for existing customers or enter new customer details manually</li>
+              <li>Click on customer name in dropdown to auto-fill their information</li>
+              <li>Click on any item cell to edit it directly</li>
+              <li>Weight and Rate will auto-calculate Amount when changed</li>
+              <li>Use Tab to move between fields, Enter to save</li>
+              <li>Adjust tax rates and hallmarking charges as needed</li>
+              <li>Print the final bill when ready</li>
+            </ul>
           </div >
         </div >
-        {/* Usage Instructions */}
-        < div className='print-hide' style={{
-          marginTop: '20px',
-          padding: '20px',
-          backgroundColor: '#e3f2fd',
-          borderRadius: '8px',
-          border: '1px solid #2196f3'
-        }}>
-          <h3 style={{ margin: '0 0 15px 0', color: '#1976d2' }}>How to use:</h3>
-          <ul style={{ margin: 0, paddingLeft: '20px', color: '#333', lineHeight: '1.6' }}>
-            <li>Search for existing customers or enter new customer details manually</li>
-            <li>Click on customer name in dropdown to auto-fill their information</li>
-            <li>Click on any item cell to edit it directly</li>
-            <li>Weight and Rate will auto-calculate Amount when changed</li>
-            <li>Use Tab to move between fields, Enter to save</li>
-            <li>Adjust tax rates and hallmarking charges as needed</li>
-            <li>Print the final bill when ready</li>
-          </ul>
-        </div >
       </div >
-    </div >
-
+    </div>
   );
 };
 

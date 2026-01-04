@@ -27,12 +27,17 @@ const DataTable = React.memo(function DataTable({
                             onClick={() => handleSort(column.key)}
                             style={{ cursor: "pointer" }}
                         >
-                            {column.label} {params.sort_by === column.key ? (params.sort_order === "asc" ? "↑" : "↓") : ""}
+                            {column.label}{" "}
+                            {params.sort_by === column.key
+                                ? params.sort_order === "asc"
+                                    ? "↑"
+                                    : "↓"
+                                : ""}
                         </th>
                     ))}
 
-                    <th className="view-tables__header-cell">Edit</th>
-                    <th className="view-tables__header-cell">Cancel</th>
+                    <th className="view-tables__header-cell view-tables__no-print">Edit</th>
+                    <th className="view-tables__header-cell view-tables__no-print">Cancel</th>
                 </tr>
             </thead>
 

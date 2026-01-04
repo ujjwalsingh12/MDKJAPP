@@ -183,7 +183,6 @@ body.dark-mode {
 
 @media print {
 
-    /* Only affect ViewTables */
     .view-tables__title,
     .view-tables__controls,
     .view-tables__pagination,
@@ -191,6 +190,11 @@ body.dark-mode {
     .view-tables__alert,
     .view-tables__loading,
     .view-tables__filters-panel {
+        display: none !important;
+    }
+
+    /* Hide Edit / Cancel column */
+    .view-tables__actions {
         display: none !important;
     }
 
@@ -225,5 +229,9 @@ body.dark-mode {
         padding: 0;
         box-shadow: none;
         font-size: 10px;
+    }
+
+    .view-tables__table .view-tables__no-print {
+        display: none !important;
     }
 }
