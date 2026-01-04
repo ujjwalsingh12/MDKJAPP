@@ -71,14 +71,31 @@ export const buildApiParamsFromFilters = (tableLayout, appliedFilters) => {
         if (col.type === "number") {
             const min = normalize(f.min);
             const max = normalize(f.max);
-            if (min && max && min === max) apiParams[col.key] = min;
+
+            // Backward compatible exact match when min==max
+            if (min && max && min === max) {
+                apiParams[col.key] = min;
+            } else {
+                // Only send range params if you implement them in backend
+                if (min) apiParams[`${col.key}_min`] = min;
+                if (max) apiParams[`${col.key}_max`] = max;
+            }
             continue;
         }
 
         if (col.type === "date") {
             const min = normalize(f.min);
             const max = normalize(f.max);
-            if (min && max && min === max) apiParams[col.key] = min;
+
+            if (min && max && min === max) {
+                apiParams[col.key] = min;
+            } else {
+                // Optional: backend needs to support these too
+                if (min) apiParams[`${col.key}_min`] = min;
+                if (max) apiParams[`${col.key}_max`] = max;
+            }
+
+            // Keep ONLY start_date/end_date (these are “special” and should be handled by backend)
             if (col.key === chosenRangeKey) {
                 if (min) apiParams.start_date = min;
                 if (max) apiParams.end_date = max;
@@ -92,7 +109,6 @@ export const buildApiParamsFromFilters = (tableLayout, appliedFilters) => {
 
     return apiParams;
 };
-
 export const sanitizeApiParams = (p) => {
     const out = {};
     for (const [k, v] of Object.entries(p || {})) {

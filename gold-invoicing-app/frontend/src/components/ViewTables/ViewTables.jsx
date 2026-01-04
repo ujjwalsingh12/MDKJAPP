@@ -246,72 +246,78 @@ const ViewTables = ({ tableName, initialParams = {} }) => {
 
             {error && <div className="view-tables__alert view-tables__alert--error">{error}</div>}
 
-            <FiltersPanel
-                layout={tableLayout}
-                draft={draftFilters}
-                onChange={handleDraftFilterChange}
-                onApply={applyFilters}
-                onClear={clearFilters}
-            />
+            {/* Everything that should print lives inside this */}
+            <div className="view-tables__print-area">
+                {/* Print-only header (CSS will show only in print) */}
+                <div className="view-tables__print-header">MDKJ JEWELLERS</div>
 
-            <div style={{ position: "relative" }}>
-                {loading && (
-                    <div
-                        style={{
-                            position: "absolute",
-                            inset: 0,
-                            background: "rgba(255,255,255,0.55)",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            zIndex: 10,
-                            pointerEvents: "none",
-                        }}
-                    >
-                        <div className="view-tables__loading">Loading...</div>
-                    </div>
-                )}
-
-                <div className="view-tables__controls">
-                    <label className="view-tables__label">Page Size: </label>
-                    <select className="view-tables__select" value={params.page_size} onChange={handlePageSizeChange}>
-                        <option value={5}>5</option>
-                        <option value={10}>10</option>
-                        <option value={20}>20</option>
-                        <option value={50}>50</option>
-                    </select>
-                </div>
-
-                <DataTable
-                    data={data}
-                    handleCellChange={handleCellChange}
-                    handleEditClick={handleEditClick}
-                    handleSaveClick={handleSaveClick}
-                    handleCancelClick={handleCancelClick}
-                    tableLayout={tableLayout}
-                    handleSort={handleSort}
-                    params={params}
-                    handleRowHover={handleRowHover}
-                    selectedRowIndex={selectedRowIndex}
-                    customers={customers}
+                <FiltersPanel
+                    layout={tableLayout}
+                    draft={draftFilters}
+                    onChange={handleDraftFilterChange}
+                    onApply={applyFilters}
+                    onClear={clearFilters}
                 />
 
-                <div className="view-tables__pagination">
-                    <button
-                        className="view-tables__button view-tables__button--prev"
-                        onClick={() => handlePageChange(params.page - 1)}
-                        disabled={params.page === 1}
-                    >
-                        Previous
-                    </button>
-                    <span className="view-tables__pagination-info">Page {params.page}</span>
-                    <button
-                        className="view-tables__button view-tables__button--next"
-                        onClick={() => handlePageChange(params.page + 1)}
-                        disabled={data.length < params.page_size}
-                    >
-                        Next
-                    </button>
+                <div style={{ position: "relative" }}>
+                    {loading && (
+                        <div
+                            style={{
+                                position: "absolute",
+                                inset: 0,
+                                background: "rgba(255,255,255,0.55)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                zIndex: 10,
+                                pointerEvents: "none",
+                            }}
+                        >
+                            <div className="view-tables__loading">Loading...</div>
+                        </div>
+                    )}
+
+                    <div className="view-tables__controls">
+                        <label className="view-tables__label">Page Size: </label>
+                        <select className="view-tables__select" value={params.page_size} onChange={handlePageSizeChange}>
+                            <option value={5}>5</option>
+                            <option value={10}>10</option>
+                            <option value={20}>20</option>
+                            <option value={50}>50</option>
+                        </select>
+                    </div>
+
+                    <DataTable
+                        data={data}
+                        handleCellChange={handleCellChange}
+                        handleEditClick={handleEditClick}
+                        handleSaveClick={handleSaveClick}
+                        handleCancelClick={handleCancelClick}
+                        tableLayout={tableLayout}
+                        handleSort={handleSort}
+                        params={params}
+                        handleRowHover={handleRowHover}
+                        selectedRowIndex={selectedRowIndex}
+                        customers={customers}
+                    />
+
+                    <div className="view-tables__pagination">
+                        <button
+                            className="view-tables__button view-tables__button--prev"
+                            onClick={() => handlePageChange(params.page - 1)}
+                            disabled={params.page === 1}
+                        >
+                            Previous
+                        </button>
+                        <span className="view-tables__pagination-info">Page {params.page}</span>
+                        <button
+                            className="view-tables__button view-tables__button--next"
+                            onClick={() => handlePageChange(params.page + 1)}
+                            disabled={data.length < params.page_size}
+                        >
+                            Next
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

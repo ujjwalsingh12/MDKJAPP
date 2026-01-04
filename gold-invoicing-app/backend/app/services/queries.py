@@ -9,14 +9,21 @@ from decimal import Decimal
 from datetime import date, datetime
 import math  # Import math to use math.isnan
 
-def run_paginated_query(query, conn, params={}, page=1, page_size=20, sort_by=None, sort_order='asc'):
+def run_paginated_query(query, conn, params={}, page=1, page_size=20, sort_by=None, sort_order='asc', allowed_sort_cols=None):
     base_query = query.strip().rstrip(';')
+
+    # Validate sort_by against allowed columns (if provided)
+    if sort_by and allowed_sort_cols:
+        if sort_by not in allowed_sort_cols:
+            sort_by = None
+
     if sort_by:
-        base_query += f" ORDER BY {sort_by} {sort_order.upper()}"
+        order = 'ASC' if (sort_order or '').lower() == 'asc' else 'DESC'
+        base_query += f" ORDER BY {sort_by} {order}"
+
     offset = (page - 1) * page_size
     base_query += f" LIMIT {page_size} OFFSET {offset}"
-    
-    # Fetch data into a Pandas DataFrame
+
     df = pd.read_sql(text(base_query), conn, params=params)
     df = df.astype(object).where(pd.notnull(df), None)
 
@@ -24,7 +31,7 @@ def run_paginated_query(query, conn, params={}, page=1, page_size=20, sort_by=No
         for i in range(len(df)):
             if pd.isna(df.at[i, col]):
                 df.at[i, col] = None
-    # Convert DataFrame to JSON format
+
     return df.to_dict(orient="records")
 
 
@@ -32,6 +39,7 @@ def get_table_data(table_name, filters=[], params={}, page=1, page_size=20, sort
     conn = get_db_connection()
     query = f"SELECT * FROM {table_name}"
 
+    # date range special-case (existing behavior)
     if start_date and end_date:
         filters.append("dated BETWEEN :start_date AND :end_date")
         params["start_date"] = start_date
@@ -41,7 +49,11 @@ def get_table_data(table_name, filters=[], params={}, page=1, page_size=20, sort
         query += " WHERE " + " AND ".join(filters)
 
     try:
-        result = run_paginated_query(query, conn, params, page, page_size, sort_by, sort_order)
+        # Get allowed columns by fetching 0 rows
+        df0 = pd.read_sql(text(f"SELECT * FROM {table_name} LIMIT 0"), conn)
+        allowed_sort_cols = list(df0.columns)
+
+        result = run_paginated_query(query, conn, params, page, page_size, sort_by, sort_order, allowed_sort_cols=allowed_sort_cols)
         return result
     finally:
         conn.close()

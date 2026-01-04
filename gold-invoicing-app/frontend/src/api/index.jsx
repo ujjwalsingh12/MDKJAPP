@@ -55,11 +55,11 @@ export const fetchAllSanitized = async (table, params = {}) => {
 export const check = (table, data) => {
     console.log({
         ...data,
-        entry_type: table,  // ensure the entry_type is passed based on table name
-        entry_id: data['id']
+        entry_type: table,
+        entry_id: data["id"],
     });
-    updateRecord(table, data);
-}
+    return updateRecord(table, data); // IMPORTANT
+};
 
 export const updateRecord = async (table, data) =>
     axios.post(`${API_BASE}/journal/update`, {
