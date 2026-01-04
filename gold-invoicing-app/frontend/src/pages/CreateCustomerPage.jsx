@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { fetchAll, fetchByGSTIN } from "../api";
-import ViewTables from "../components/ViewTables";
 import CreateCustomer from "../components/CreateCustomer";
 import "../pages/EntryDashboard.css";
 
