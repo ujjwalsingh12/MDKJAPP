@@ -13,7 +13,6 @@ The application is structured into distinct layers:
 
 - **Backend Layer**:  
   - A **Python Flask API** acts as the intermediary, exposing endpoints for data management, performing business logic, and interacting with the PostgreSQL database.
-
 - **Frontend Layer**:  
   - A **React-based web application** provides the interactive user interface for data input, visualization, and user interaction.
 
