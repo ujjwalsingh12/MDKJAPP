@@ -26,7 +26,7 @@ export default function NavBar() {
     const navigate = useNavigate();
 
     const navLinks = [
-        { to: '/', label: 'Dashboard' }, // Cmd/Ctrl + Shift + 1
+        { to: '/', label: 'Entry Dashboard' }, // Cmd/Ctrl + Shift + 1
         { to: '/view/journal', label: 'View Journal' }, // 2
         { to: '/view/bill', label: 'View Bills' }, // 3
         { to: '/view/stock', label: 'View Stock' }, // 4
