@@ -1,0 +1,125 @@
+/* =========================
+   Excel-like form table
+========================= */
+.form-table {
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+}
+
+body.dark-mode .form-table {
+    background: #1e1e1e;
+    border-color: #3a3a3a;
+}
+
+.form-table__header {
+    background: #f8f9fa;
+    padding: 10px 14px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+body.dark-mode .form-table__header {
+    background: #232323;
+    border-bottom-color: #3a3a3a;
+}
+
+.form-table__header h5 {
+    margin: 0;
+    font-weight: 600;
+    color: #202124;
+}
+
+body.dark-mode .form-table__header h5 {
+    color: #e0e0e0;
+}
+
+.form-table__row {
+    display: grid;
+    grid-template-columns: 1.2fr 2.8fr;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    min-height: 44px;
+}
+
+body.dark-mode .form-table__row {
+    border-bottom-color: #2e2e2e;
+}
+
+.form-table__row:last-child {
+    border-bottom: none;
+}
+
+.form-table__label {
+    padding: 10px 14px;
+    font-weight: 600;
+    color: #555;
+    border-right: 1px solid #eee;
+    background: #fcfcfc;
+}
+
+body.dark-mode .form-table__label {
+    color: #bdbdbd;
+    border-right-color: #2e2e2e;
+    background: #1a1a1a;
+}
+
+.form-table__value {
+    padding: 8px 14px;
+}
+
+.form-table__input,
+.form-table__textarea {
+    width: 100%;
+}
+
+/* Make inputs feel like “cells” */
+.form-table__input,
+.form-table__textarea {
+    border-radius: 4px;
+    background: #fff;
+}
+
+body.dark-mode .form-table__input,
+body.dark-mode .form-table__textarea {
+    background: #2c2c2c;
+}
+
+/* textarea row can be taller */
+.form-table__row--textarea {
+    align-items: start;
+}
+
+.form-table__row--textarea .form-table__label {
+    padding-top: 12px;
+}
+
+.form-table__error {
+    padding: 10px 14px;
+    border-top: 1px solid #eee;
+    color: #d93025;
+    background: #fff5f5;
+    font-weight: 500;
+}
+
+body.dark-mode .form-table__error {
+    border-top-color: #2e2e2e;
+    background: #4a1212;
+    color: #fff;
+}
+
+/* Mobile: still table-ish, but stack cleanly */
+@media (max-width: 600px) {
+    .form-table__row {
+        grid-template-columns: 1fr;
+    }
+
+    .form-table__label {
+        border-right: none;
+        border-bottom: 1px solid #eee;
+    }
+
+    body.dark-mode .form-table__label {
+        border-bottom-color: #2e2e2e;
+    }
+}

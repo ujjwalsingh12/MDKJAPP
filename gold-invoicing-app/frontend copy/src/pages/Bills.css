@@ -1,0 +1,219 @@
+/* Bills page – uses Accounts theme variables */
+
+.bills__page {
+    background: var(--acc-bg);
+    color: var(--acc-text);
+    padding: 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.bills__header {
+    margin-bottom: 16px;
+}
+
+.bills__title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--acc-primary);
+}
+
+.bills__subtitle {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--acc-muted);
+}
+
+/* Card */
+.bills__card {
+    background: var(--acc-surface);
+    border: 1px solid var(--acc-border);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px var(--acc-shadow);
+    padding: 18px;
+    margin-top: 16px;
+}
+
+.bills__card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.bills__card-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* Metrics */
+.bills__metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.bills__metric {
+    background: var(--acc-chip-bg);
+    border: 1px solid var(--acc-border);
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.bills__metric-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--acc-muted);
+    letter-spacing: 0.2px;
+}
+
+.bills__metric-value {
+    margin-top: 8px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--acc-text);
+}
+
+.bills__metric--primary .bills__metric-value {
+    color: var(--acc-primary);
+}
+
+.bills__metric--success .bills__metric-value {
+    color: var(--acc-success);
+}
+
+.bills__metric--info .bills__metric-value {
+    color: var(--acc-info);
+}
+
+/* Fields */
+.bills__field {
+    margin-top: 10px;
+}
+
+.bills__field--relative {
+    position: relative;
+}
+
+.bills__label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--acc-muted);
+    margin-bottom: 8px;
+}
+
+.bills__input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--acc-border);
+    background: var(--acc-surface);
+    color: var(--acc-text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.bills__input:focus {
+    border-color: var(--acc-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc-primary) 25%, transparent);
+}
+
+.bills__input::placeholder {
+    color: var(--acc-muted);
+}
+
+/* Dropdown (if you add GSTIN / bill search later) */
+.bills__dropdown {
+    margin-top: 6px;
+    padding: 0;
+    list-style: none;
+
+    position: absolute;
+    left: 0;
+    right: 0;
+
+    background: var(--acc-surface);
+    border: 1px solid var(--acc-border);
+    border-radius: 10px;
+    box-shadow: 0 10px 22px var(--acc-shadow);
+
+    max-height: 260px;
+    overflow: auto;
+    z-index: 999;
+}
+
+.bills__dropdown-item {
+    padding: 10px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--acc-border);
+    transition: background-color 0.15s;
+}
+
+.bills__dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.bills__dropdown-item:hover {
+    background: color-mix(in srgb, var(--acc-primary) 10%, var(--acc-surface));
+}
+
+.bills__dropdown-name {
+    font-weight: 600;
+    color: var(--acc-text);
+}
+
+.bills__dropdown-sub {
+    font-size: 12px;
+    color: var(--acc-muted);
+}
+
+.bills__dropdown-empty {
+    padding: 10px 12px;
+    color: var(--acc-muted);
+}
+
+/* Selected block (future-proof if you add bill selection) */
+.bills__selected {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--acc-border);
+}
+
+.bills__selected-meta {
+    font-size: 12px;
+    color: var(--acc-muted);
+    margin-top: 4px;
+}
+
+/* Buttons */
+.bills__btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--acc-border);
+    background: var(--acc-chip-bg);
+    color: var(--acc-text);
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.bills__btn:hover {
+    background: color-mix(in srgb, var(--acc-primary) 10%, var(--acc-chip-bg));
+    border-color: var(--acc-primary);
+}
+
+/* Table wrapper */
+.bills__table-wrap {
+    margin-top: 12px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .bills__metrics {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,6 +1,6 @@
 # Backend Codebase Map
 - Project root: `/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/backend`
-- Generated: `2025-12-15T00:11:52.046798`
+- Generated: `2026-01-05T21:02:05.126464`
 
 ---
 ## Landmarks
@@ -122,7 +122,7 @@
   - `/delete` [POST] → `delete` (`entries_bp.route`)
 
 ### `app/routes/queries.py`
-- **Functions:** `add_batch_journal_entries`, `add_journal_entry`, `add_record`, `delete_journal_entry`, `delete_record`, `execute_free_query`, `get_all_records`, `get_by_gstin`, `get_table_schema_route`, `health`, `update_journal_entry`, `update_record`
+- **Functions:** `add_batch_journal_entries`, `add_journal_entry`, `add_record`, `delete_journal_entry`, `delete_record`, `execute_free_query`, `get_all_records`, `get_by_gstin`, `get_table_schema_route`, `health`, `is_safe_identifier`, `update_journal_entry`, `update_record`
 - **External/stdlib imports:**
   - `flask`
 - **Local imports:**

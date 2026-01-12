@@ -1,0 +1,1567 @@
+# PostgreSQL Database Documentation
+
+_Generated on 2026-01-12 21:18:00_
+
+
+## System Overview
+
+
+
+This database implements a **journal-driven accounting system**.
+
+Core principles:
+- Business events live in domain tables (bill, cash, stock, gold)
+- Every mutation is logged into `journal`
+- Functions enforce invariants
+- Triggers maintain derived summaries
+
+
+## Tables
+
+
+### `bill`
+
+```sql
+id integer NOT NULL,
+    bill_no character varying(20) NOT NULL,
+    gstin character varying(15) NOT NULL,
+    purity character varying(10) NOT NULL,
+    wt numeric(10,3) NOT NULL,
+    rate numeric(10,2) NOT NULL,
+    cgst_rate numeric(5,2) DEFAULT 0,
+    sgst_rate numeric(5,2) DEFAULT 0,
+    igst_rate numeric(5,2) DEFAULT 0,
+    dated date DEFAULT CURRENT_DATE,
+    bank boolean DEFAULT false,
+    cgst numeric DEFAULT 0,
+    sgst numeric DEFAULT 0,
+    igst numeric DEFAULT 0,
+    is_debit boolean
+```
+
+
+Purpose: Stores domain data used in accounting and reporting.
+
+
+### `bill_credit_summary`
+
+```sql
+id integer NOT NULL,
+    purity character varying(10) NOT NULL,
+    bank boolean NOT NULL,
+    total_weight numeric(10,3) DEFAULT 0,
+    average_rate numeric(10,2) DEFAULT 0,
+    last_updated date DEFAULT CURRENT_DATE
+```
+
+
+Purpose: Stores domain data used in accounting and reporting.
+
+
+### `cash`
+
+```sql
+id integer NOT NULL,
+    dated date NOT NULL,
+    gstin character varying(15) NOT NULL,
+    amount numeric(12,2) DEFAULT 0,
+    bank boolean DEFAULT false,
+    is_debit boolean
+```
+
+
+Purpose: Stores domain data used in accounting and reporting.
+
+
+### `customer_details`
+
+```sql
+gstin character varying(15) NOT NULL,
+    name character varying(100) NOT NULL,
+    address text,
+    phone character varying(15) DEFAULT NULL::character varying,
+    email character varying(100) DEFAULT NULL::character varying
+```
+
+
+Purpose: Stores domain data used in accounting and reporting.
+
+
+### `gold`
+
+```sql
+id integer NOT NULL,
+    dated date DEFAULT CURRENT_DATE NOT NULL,
+    gstin text NOT NULL,
+    purity text NOT NULL,
+    weight numeric DEFAULT 0,
+    is_bank boolean DEFAULT false,
+    is_debit boolean
+```
+
+
+Purpose: Stores domain data used in accounting and reporting.
+
+
+### `journal`
+
+```sql
+id timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    gstin character varying(15) NOT NULL,
+    entry_type character varying(20) NOT NULL,
+    amount numeric(12,2) DEFAULT 0,
+    remark_id integer,
+    dated date DEFAULT CURRENT_DATE,
+    bank boolean DEFAULT false,
+    entry_id integer,
+    is_debit boolean,
+    CONSTRAINT journal_entry_type_check CHECK (((entry_type)::text = ANY (ARRAY[('stock'::character varying)::text, ('gold'::character varying)::text, ('bill'::character varying)::text, ('remarks'::character varying)::text, ('cash'::character varying)::text])))
+```
+
+
+Purpose: Stores domain data used in accounting and reporting.
+
+
+### `journal_entry`
+
+```sql
+id timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    gstin text NOT NULL,
+    entry_type text NOT NULL,
+    amount numeric,
+    remark_id text,
+    dated date,
+    linked_row_id text,
+    is_bank boolean DEFAULT false,
+    is_debit boolean
+```
+
+
+Purpose: Stores domain data used in accounting and reporting.
+
+
+### `remarks`
+
+```sql
+remark_id integer NOT NULL,
+    gstin character varying(15) NOT NULL,
+    remark text NOT NULL
+```
+
+
+Purpose: Stores domain data used in accounting and reporting.
+
+
+### `stock`
+
+```sql
+id integer NOT NULL,
+    dated date DEFAULT CURRENT_DATE,
+    gstin character varying(15) NOT NULL,
+    purity character varying(10) DEFAULT '75ct'::character varying NOT NULL,
+    weight numeric(10,3) DEFAULT 0 NOT NULL,
+    bank boolean DEFAULT false,
+    is_debit boolean
+```
+
+
+Purpose: Stores domain data used in accounting and reporting.
+
+
+
+## Functions
+
+
+### `delete_cash_entry`
+
+**Arguments:** `p_id integer, p_gstin text, p_is_debit boolean`
+
+
+```sql
+DECLARE
+
+
+
+    deleted_amount NUMERIC;
+
+
+
+    is_bank_val BOOLEAN;
+
+
+
+BEGIN
+
+
+
+    SELECT amount, bank INTO deleted_amount, is_bank_val FROM cash WHERE id = p_id;
+
+
+
+
+
+
+
+    DELETE FROM cash WHERE id = p_id;
+
+
+
+
+
+
+
+    PERFORM log_journal_entry(
+
+
+
+        p_gstin := p_gstin,
+
+
+
+        p_entry_type := 'cash_delete',
+
+
+
+        p_is_debit := p_is_debit,
+
+
+
+        p_amount := deleted_amount,
+
+
+
+        p_linked_row_id := p_id::TEXT,
+
+
+
+        p_is_bank := is_bank_val
+
+
+
+    );
+
+
+
+END;
+```
+
+
+
+Role:
+- Applies business rules
+- Ensures journal consistency
+- Centralizes accounting logic
+
+### `log_journal_entry`
+
+**Arguments:** `p_gstin text, p_entry_type text, p_is_debit boolean, p_amount numeric DEFAULT NULL::numeric, p_remark_id text DEFAULT NULL::text, p_dated date DEFAULT CURRENT_DATE, p_linked_row_id text DEFAULT NULL::text, p_is_bank boolean DEFAULT false`
+
+
+```sql
+DECLARE
+
+
+
+    actual_amount NUMERIC;
+
+
+
+BEGIN
+
+
+
+    -- If amount is not provided, try fetching from related table
+
+
+
+    IF p_amount IS NULL THEN
+
+
+
+        CASE p_entry_type
+
+
+
+            WHEN 'cash' THEN
+
+
+
+                SELECT amount INTO actual_amount FROM cash WHERE id = p_linked_row_id::INT;
+
+
+
+            WHEN 'stock' THEN
+
+
+
+                SELECT weight INTO actual_amount FROM stock WHERE id = p_linked_row_id::INT;
+
+
+
+            WHEN 'gold' THEN
+
+
+
+                SELECT weight INTO actual_amount FROM gold WHERE id = p_linked_row_id::INT;
+
+
+
+            WHEN 'bill' THEN
+
+
+
+                SELECT weight * rate INTO actual_amount FROM bill WHERE id = p_linked_row_id::INT;
+
+
+
+            ELSE
+
+
+
+                RAISE EXCEPTION 'Unknown entry_type or amount missing';
+
+
+
+        END CASE;
+
+
+
+    ELSE
+
+
+
+        actual_amount := p_amount;
+
+
+
+    END IF;
+
+
+
+
+
+
+
+    -- Insert into journal_entry
+
+
+
+    INSERT INTO journal_entry (
+
+
+
+        gstin, entry_type, amount, remark_id, dated, linked_row_id, is_bank, is_debit
+
+
+
+    )
+
+
+
+    VALUES (
+
+
+
+        p_gstin, p_entry_type, actual_amount, p_remark_id, p_dated, p_linked_row_id, p_is_bank, p_is_debit
+
+
+
+    );
+
+
+
+END;
+```
+
+
+
+Role:
+- Applies business rules
+- Ensures journal consistency
+- Centralizes accounting logic
+
+### `unified_delete_journal_entry`
+
+**Arguments:** `p_entry_type character varying, p_entry_id integer, p_remark_text text DEFAULT NULL::text`
+
+
+```sql
+DECLARE
+
+    v_amount NUMERIC;
+
+    v_is_debit BOOLEAN;
+
+    v_gstin VARCHAR;
+
+    v_bank BOOLEAN;
+
+    v_dated DATE;
+
+BEGIN
+
+    -- Normalize entry type
+
+    p_entry_type := LOWER(TRIM(p_entry_type));
+
+
+
+    -- Validation
+
+    IF p_entry_type IS NULL OR p_entry_id IS NULL THEN
+
+        RAISE EXCEPTION 'entry_type and entry_id are required';
+
+    END IF;
+
+
+
+    -- Fetch related data for journal logging before deletion
+
+    CASE p_entry_type
+
+        WHEN 'bill' THEN
+
+            SELECT gstin, wt * rate, is_debit, bank, dated INTO v_gstin, v_amount, v_is_debit, v_bank, v_dated
+
+            FROM bill WHERE id = p_entry_id;
+
+
+
+            DELETE FROM bill WHERE id = p_entry_id;
+
+
+
+        WHEN 'cash' THEN
+
+            SELECT gstin, cash_amount, is_debit, bank, dated INTO v_gstin, v_amount, v_is_debit, v_bank, v_dated
+
+            FROM cash WHERE id = p_entry_id;
+
+
+
+            DELETE FROM cash WHERE id = p_entry_id;
+
+
+
+        WHEN 'stock' THEN
+
+            SELECT gstin, weight, is_debit, bank, dated INTO v_gstin, v_amount, v_is_debit, v_bank, v_dated
+
+            FROM stock WHERE id = p_entry_id;
+
+
+
+            DELETE FROM stock WHERE id = p_entry_id;
+
+
+
+        WHEN 'gold' THEN
+
+            SELECT gstin, weight, is_debit, is_bank, dated INTO v_gstin, v_amount, v_is_debit, v_bank, v_dated
+
+            FROM gold WHERE id = p_entry_id;
+
+
+
+            DELETE FROM gold WHERE id = p_entry_id;
+
+
+
+        ELSE
+
+            RAISE EXCEPTION 'Unsupported entry_type for deletion: %', p_entry_type;
+
+    END CASE;
+
+
+
+    -- Insert into journal for deletion logging
+
+    INSERT INTO journal (
+
+        gstin, entry_type, entry_id,
+
+        amount, dated, bank, remark_id, is_debit
+
+    ) VALUES (
+
+        v_gstin, p_entry_type, p_entry_id,
+
+        v_amount, v_dated, v_bank, NULL, v_is_debit
+
+    )
+
+    RETURNING id AS journal_ts, entry_type, entry_id, amount, remark_id, is_debit
+
+    INTO journal_ts, returned_entry_type, returned_entry_id,
+
+         returned_amount, returned_remark_id, returned_is_debit;
+
+
+
+    RETURN NEXT;
+
+END;
+```
+
+
+
+Role:
+- Applies business rules
+- Ensures journal consistency
+- Centralizes accounting logic
+
+### `unified_insert_journal_entry`
+
+**Arguments:** `p_entry_type character varying, p_gstin character varying, p_is_debit boolean, p_dated date DEFAULT CURRENT_DATE, p_bank boolean DEFAULT false, p_remark_text text DEFAULT NULL::text, p_bill_no text DEFAULT NULL::text, p_purity text DEFAULT NULL::text, p_wt numeric DEFAULT NULL::numeric, p_rate numeric DEFAULT NULL::numeric, p_cgst numeric DEFAULT NULL::numeric, p_sgst numeric DEFAULT NULL::numeric, p_igst numeric DEFAULT NULL::numeric, p_weight numeric DEFAULT NULL::numeric, p_cash_amount numeric DEFAULT NULL::numeric`
+
+
+```sql
+DECLARE
+
+    v_entry_id INT;
+
+    v_amount NUMERIC;
+
+    v_remark INT := NULL;
+
+    v_function_start_time TIMESTAMP;
+
+    v_step_counter INT := 0;
+
+    v_error_context TEXT;
+
+BEGIN
+
+    -- Initialize function timing and debugging
+
+    v_function_start_time := clock_timestamp();
+
+    v_step_counter := v_step_counter + 1;
+
+    
+
+    RAISE NOTICE '[STEP %] Function started at % with entry_type=%, gstin=%, is_debit=%', 
+
+        v_step_counter, v_function_start_time, p_entry_type, p_gstin, p_is_debit;
+
+    
+
+    -- Input validation
+
+    v_step_counter := v_step_counter + 1;
+
+    RAISE NOTICE '[STEP %] Starting input validation', v_step_counter;
+
+    
+
+    -- Validate required parameters
+
+    IF p_entry_type IS NULL OR TRIM(p_entry_type) = '' THEN
+
+        RAISE EXCEPTION 'entry_type cannot be null or empty';
+
+    END IF;
+
+    
+
+    IF p_gstin IS NULL OR TRIM(p_gstin) = '' THEN
+
+        RAISE EXCEPTION 'gstin cannot be null or empty';
+
+    END IF;
+
+    
+
+    IF p_is_debit IS NULL THEN
+
+        RAISE EXCEPTION 'is_debit cannot be null - must specify true for debit or false for credit';
+
+    END IF;
+
+    
+
+    -- Normalize entry_type to lowercase for consistent comparison
+
+    p_entry_type := LOWER(TRIM(p_entry_type));
+
+    
+
+    RAISE NOTICE '[STEP %] Input validation passed. Normalized entry_type: %, is_debit: %', 
+
+        v_step_counter, p_entry_type, p_is_debit;
+
+    
+
+    -- Validate entry_type specific requirements
+
+    v_step_counter := v_step_counter + 1;
+
+    -- Validate entry_type
+
+IF p_entry_type NOT IN ('bill', 'cash', 'stock', 'gold', 'remarks') THEN
+
+    RAISE EXCEPTION 'Invalid p_entry_type received: %', p_entry_type;
+
+END IF;
+
+
+
+RAISE NOTICE '[DEBUG] Normalized entry_type is: %', p_entry_type;
+
+
+
+-- Validate entry_type specific requirements
+
+v_step_counter := v_step_counter + 1;
+
+RAISE NOTICE '[STEP %] Validating entry_type specific requirements', v_step_counter;
+
+
+
+CASE p_entry_type
+
+    WHEN 'bill' THEN
+
+        IF p_bill_no IS NULL OR TRIM(p_bill_no) = '' THEN
+
+            RAISE EXCEPTION 'bill_no is required for bill entries';
+
+        END IF;
+
+        IF p_wt IS NULL OR p_wt <= 0 THEN
+
+            RAISE EXCEPTION 'weight (wt) must be positive for bill entries';
+
+        END IF;
+
+        IF p_rate IS NULL OR p_rate <= 0 THEN
+
+            RAISE EXCEPTION 'rate must be positive for bill entries';
+
+        END IF;
+
+
+
+    WHEN 'cash' THEN
+
+        IF p_cash_amount IS NULL OR p_cash_amount = 0 THEN
+
+            RAISE EXCEPTION 'cash_amount is required and must be non-zero for cash entries';
+
+        END IF;
+
+
+
+    WHEN 'stock' THEN
+
+        IF p_weight IS NULL OR p_weight <= 0 THEN
+
+            RAISE EXCEPTION 'weight must be positive for stock entries';
+
+        END IF;
+
+
+
+    WHEN 'gold' THEN
+
+        IF p_weight IS NULL OR p_weight <= 0 THEN
+
+            RAISE EXCEPTION 'weight must be positive for gold entries';
+
+        END IF;
+
+
+
+    WHEN 'remarks' THEN
+
+        IF p_remark_text IS NULL OR TRIM(p_remark_text) = '' THEN
+
+            RAISE EXCEPTION 'remark_text is required for remarks entries';
+
+        END IF;
+
+END CASE;
+
+
+
+RAISE NOTICE '[STEP %] Entry type validation passed for: %', v_step_counter, p_entry_type;
+
+    -- Handle remark insertion
+
+    IF p_remark_text IS NOT NULL AND TRIM(p_remark_text) != '' THEN
+
+        v_step_counter := v_step_counter + 1;
+
+        RAISE NOTICE '[STEP %] Inserting remark: %', v_step_counter, p_remark_text;
+
+        
+
+        BEGIN
+
+            INSERT INTO remarks (gstin, remark)
+
+            VALUES (p_gstin, TRIM(p_remark_text))
+
+            RETURNING remark_id INTO v_remark;
+
+            
+
+            RAISE NOTICE '[STEP %] Successfully inserted remark with ID: %', v_step_counter, v_remark;
+
+        EXCEPTION
+
+            WHEN OTHERS THEN
+
+                v_error_context := 'Error inserting remark';
+
+                RAISE EXCEPTION '% - SQLSTATE: %, Error: %', v_error_context, SQLSTATE, SQLERRM;
+
+        END;
+
+    ELSE
+
+        RAISE NOTICE '[STEP %] No remark to insert', v_step_counter;
+
+    END IF;
+
+    
+
+    -- Handle main entry insertion based on type
+
+    v_step_counter := v_step_counter + 1;
+
+    RAISE NOTICE '[STEP %] Starting main entry insertion for type: %', v_step_counter, p_entry_type;
+
+    
+
+    BEGIN
+
+        CASE p_entry_type
+
+    WHEN 'bill' THEN
+
+        RAISE NOTICE '[STEP %] Inserting bill: bill_no=%, purity=%, wt=%, rate=%, dated=%, bank=%, is_debit=%', 
+
+            v_step_counter, p_bill_no, p_purity, p_wt, p_rate, p_dated, p_bank, p_is_debit;
+
+
+
+        INSERT INTO bill (bill_no, gstin, purity, wt, rate, dated, bank, is_debit)
+
+        VALUES (TRIM(p_bill_no), p_gstin, p_purity, p_wt, p_rate, p_dated, p_bank, p_is_debit)
+
+        RETURNING id INTO v_entry_id;
+
+
+
+        v_amount := p_wt * p_rate;
+
+        RAISE NOTICE '[STEP %] Bill inserted successfully: id=%, calculated_amount=%, is_debit=%', 
+
+            v_step_counter, v_entry_id, v_amount, p_is_debit;
+
+
+
+    WHEN 'cash' THEN
+
+        RAISE NOTICE '[STEP %] Inserting cash: amount=%, dated=%, bank=%, is_debit=%', 
+
+            v_step_counter, p_cash_amount, p_dated, p_bank, p_is_debit;
+
+
+
+        INSERT INTO cash (gstin, amount, dated, bank, is_debit)
+
+        VALUES (p_gstin, p_cash_amount, p_dated, p_bank, p_is_debit)
+
+        RETURNING id INTO v_entry_id;
+
+
+
+        v_amount := p_cash_amount;
+
+        RAISE NOTICE '[STEP %] Cash inserted successfully: id=%, amount=%, is_debit=%', 
+
+            v_step_counter, v_entry_id, v_amount, p_is_debit;
+
+
+
+    WHEN 'stock' THEN
+
+        RAISE NOTICE '[STEP %] Inserting into STOCK table: purity=%, weight=%, dated=%, bank=%, is_debit=%', 
+
+            v_step_counter, p_purity, p_weight, p_dated, p_bank, p_is_debit;
+
+
+
+        INSERT INTO stock (gstin, purity, weight, dated, bank, is_debit)
+
+        VALUES (p_gstin, p_purity, p_weight, p_dated, p_bank, p_is_debit)
+
+        RETURNING id INTO v_entry_id;
+
+
+
+        v_amount := p_weight;
+
+        RAISE NOTICE '[STEP %] Stock inserted successfully: id=%, weight=%, is_debit=%', 
+
+            v_step_counter, v_entry_id, v_amount, p_is_debit;
+
+
+
+    WHEN 'gold' THEN
+
+        RAISE NOTICE '[STEP %] Inserting into GOLD table: purity=%, weight=%, dated=%, bank=%, is_debit=%', 
+
+            v_step_counter, p_purity, p_weight, p_dated, p_bank, p_is_debit;
+
+
+
+        INSERT INTO gold (gstin, purity, weight, dated, is_bank, is_debit)
+
+        VALUES (p_gstin, p_purity, p_weight, p_dated, p_bank, p_is_debit)
+
+        RETURNING id INTO v_entry_id;
+
+
+
+        v_amount := p_weight;
+
+        RAISE NOTICE '[STEP %] Gold inserted successfully: id=%, weight=%, is_debit=%', 
+
+            v_step_counter, v_entry_id, v_amount, p_is_debit;
+
+
+
+    WHEN 'remarks' THEN
+
+        RAISE NOTICE '[STEP %] Processing remarks entry', v_step_counter;
+
+        v_entry_id := v_remark;
+
+        v_amount := NULL;
+
+        RAISE NOTICE '[STEP %] Remarks entry processed: entry_id=%, amount=%', 
+
+            v_step_counter, v_entry_id, v_amount;
+
+END CASE;
+
+        
+
+    EXCEPTION
+
+        WHEN unique_violation THEN
+
+            v_error_context := FORMAT('Unique constraint violation for %s entry', p_entry_type);
+
+            RAISE EXCEPTION '% - Duplicate entry detected. SQLSTATE: %, Error: %', 
+
+                v_error_context, SQLSTATE, SQLERRM;
+
+        WHEN foreign_key_violation THEN
+
+            v_error_context := FORMAT('Foreign key violation for %s entry', p_entry_type);
+
+            RAISE EXCEPTION '% - Referenced record does not exist. SQLSTATE: %, Error: %', 
+
+                v_error_context, SQLSTATE, SQLERRM;
+
+        WHEN check_violation THEN
+
+            v_error_context := FORMAT('Check constraint violation for %s entry', p_entry_type);
+
+            RAISE EXCEPTION '% - Data violates table constraints. SQLSTATE: %, Error: %', 
+
+                v_error_context, SQLSTATE, SQLERRM;
+
+        WHEN OTHERS THEN
+
+            v_error_context := FORMAT('Unexpected error inserting %s entry', p_entry_type);
+
+            RAISE EXCEPTION '% - SQLSTATE: %, Error: %', v_error_context, SQLSTATE, SQLERRM;
+
+    END;
+
+    
+
+    -- Validate that we have a valid entry_id
+
+    IF v_entry_id IS NULL THEN
+
+        RAISE EXCEPTION 'Failed to generate entry_id for % entry', p_entry_type;
+
+    END IF;
+
+    
+
+    -- Insert into journal table
+
+    v_step_counter := v_step_counter + 1;
+
+    RAISE NOTICE '[STEP %] Inserting into journal: entry_type=%, entry_id=%, amount=%, remark_id=%, is_debit=%', 
+
+        v_step_counter, p_entry_type, v_entry_id, v_amount, v_remark, p_is_debit;
+
+    
+
+    BEGIN
+
+        RETURN QUERY
+
+        INSERT INTO journal (
+
+            id, gstin, entry_type, entry_id,
+
+            amount, dated, bank, remark_id, is_debit
+
+        )
+
+        VALUES (
+
+            NOW()+(random() * interval '1 millisecond'), p_gstin, p_entry_type, v_entry_id,
+
+            v_amount, p_dated, p_bank, v_remark, p_is_debit
+
+        )
+
+        RETURNING
+
+            id,
+
+            entry_type,
+
+            entry_id,
+
+            amount,
+
+            remark_id,
+
+            is_debit;
+
+        
+
+        v_step_counter := v_step_counter + 1;
+
+        RAISE NOTICE '[STEP %] Journal entry inserted successfully with is_debit=%', v_step_counter, p_is_debit;
+
+        
+
+    EXCEPTION
+
+        WHEN OTHERS THEN
+
+            v_error_context := 'Error inserting journal entry';
+
+            RAISE EXCEPTION '% - SQLSTATE: %, Error: %', v_error_context, SQLSTATE, SQLERRM;
+
+    END;
+
+    
+
+    -- Function completion
+
+    v_step_counter := v_step_counter + 1;
+
+    RAISE NOTICE '[STEP %] Function completed successfully in % ms', 
+
+        v_step_counter, 
+
+        EXTRACT(MILLISECONDS FROM (clock_timestamp() - v_function_start_time));
+
+    
+
+EXCEPTION
+
+    WHEN OTHERS THEN
+
+        -- Log the error with full context
+
+        RAISE NOTICE '[ERROR] Function failed at step % after % ms. Context: %', 
+
+            v_step_counter,
+
+            EXTRACT(MILLISECONDS FROM (clock_timestamp() - v_function_start_time)),
+
+            COALESCE(v_error_context, 'Unknown error location');
+
+        
+
+        -- Re-raise the exception with additional context
+
+        RAISE EXCEPTION 'unified_insert_journal_entry failed: %', SQLERRM;
+
+END;
+```
+
+
+
+Role:
+- Applies business rules
+- Ensures journal consistency
+- Centralizes accounting logic
+
+### `unified_update_journal_entry`
+
+**Arguments:** `p_entry_type character varying, p_entry_id integer, p_is_debit boolean DEFAULT NULL::boolean, p_dated date DEFAULT NULL::date, p_bank boolean DEFAULT NULL::boolean, p_remark_text text DEFAULT NULL::text, p_bill_no text DEFAULT NULL::text, p_purity text DEFAULT NULL::text, p_wt numeric DEFAULT NULL::numeric, p_rate numeric DEFAULT NULL::numeric, p_cgst numeric DEFAULT NULL::numeric, p_sgst numeric DEFAULT NULL::numeric, p_igst numeric DEFAULT NULL::numeric, p_weight numeric DEFAULT NULL::numeric, p_cash_amount numeric DEFAULT NULL::numeric, p_gstin character varying DEFAULT NULL::character varying`
+
+
+```sql
+DECLARE
+
+    v_amount       NUMERIC;
+
+    v_remark_id    INTEGER;
+
+    v_bill_wt      NUMERIC;
+
+    v_bill_rate    NUMERIC;
+
+    v_existing_gstin VARCHAR;
+
+    v_existing_is_debit BOOLEAN;
+
+    v_existing_dated DATE;
+
+    v_existing_bank BOOLEAN;
+
+BEGIN
+
+    -- Normalize entry_type
+
+    p_entry_type := LOWER(TRIM(p_entry_type));
+
+
+
+    -- Validate minimum required
+
+    IF p_entry_type IS NULL OR p_entry_id IS NULL THEN
+
+        RAISE EXCEPTION 'entry_type and entry_id are required';
+
+    END IF;
+
+
+
+    -- Optional remark insert
+
+    IF p_remark_text IS NOT NULL AND LENGTH(TRIM(p_remark_text)) > 0 THEN
+
+        INSERT INTO remarks(gstin, remark)
+
+        VALUES (COALESCE(p_gstin, ''), p_remark_text)
+
+        RETURNING remark_id INTO v_remark_id;
+
+    END IF;
+
+
+
+    -- Handle entry-specific update
+
+    CASE p_entry_type
+
+        WHEN 'bill' THEN
+
+            SELECT gstin, is_debit, dated, bank, wt, rate
+
+            INTO v_existing_gstin, v_existing_is_debit, v_existing_dated, v_existing_bank, v_bill_wt, v_bill_rate
+
+            FROM bill WHERE id = p_entry_id;
+
+
+
+            UPDATE bill
+
+            SET bill_no = COALESCE(p_bill_no, bill_no),
+
+                purity = COALESCE(p_purity, purity),
+
+                wt     = COALESCE(p_wt, wt),
+
+                rate   = COALESCE(p_rate, rate),
+
+                cgst   = COALESCE(p_cgst, cgst),
+
+                sgst   = COALESCE(p_sgst, sgst),
+
+                igst   = COALESCE(p_igst, igst),
+
+                dated  = COALESCE(p_dated, dated),
+
+                bank   = COALESCE(p_bank, bank)
+
+            WHERE id = p_entry_id;
+
+
+
+            v_amount := COALESCE(p_wt, v_bill_wt) * COALESCE(p_rate, v_bill_rate);
+
+
+
+        WHEN 'cash' THEN
+
+            SELECT gstin, is_debit, dated, bank
+
+            INTO v_existing_gstin, v_existing_is_debit, v_existing_dated, v_existing_bank
+
+            FROM cash WHERE id = p_entry_id;
+
+
+
+            UPDATE cash
+
+            SET cash_amount = COALESCE(p_cash_amount, cash_amount),
+
+                dated       = COALESCE(p_dated, dated),
+
+                bank        = COALESCE(p_bank, bank)
+
+            WHERE id = p_entry_id;
+
+
+
+            v_amount := COALESCE(p_cash_amount, 0);
+
+
+
+        WHEN 'stock' THEN
+
+            SELECT gstin, is_debit, dated, bank
+
+            INTO v_existing_gstin, v_existing_is_debit, v_existing_dated, v_existing_bank
+
+            FROM stock WHERE id = p_entry_id;
+
+
+
+            UPDATE stock
+
+            SET purity = COALESCE(p_purity, purity),
+
+                weight = COALESCE(p_weight, weight),
+
+                dated  = COALESCE(p_dated, dated),
+
+                bank   = COALESCE(p_bank, bank)
+
+            WHERE id = p_entry_id;
+
+
+
+            v_amount := COALESCE(p_weight, 0);
+
+
+
+        WHEN 'gold' THEN
+
+            SELECT gstin, is_debit, dated, is_bank
+
+            INTO v_existing_gstin, v_existing_is_debit, v_existing_dated, v_existing_bank
+
+            FROM gold WHERE id = p_entry_id;
+
+
+
+            UPDATE gold
+
+            SET purity  = COALESCE(p_purity, purity),
+
+                weight  = COALESCE(p_weight, weight),
+
+                dated   = COALESCE(p_dated, dated),
+
+                is_bank = COALESCE(p_bank, is_bank)
+
+            WHERE id = p_entry_id;
+
+
+
+            v_amount := COALESCE(p_weight, 0);
+
+
+
+        WHEN 'remarks' THEN
+
+            RAISE EXCEPTION 'remarks entries are immutable and cannot be updated';
+
+
+
+        ELSE
+
+            RAISE EXCEPTION 'Unsupported entry_type: %', p_entry_type;
+
+    END CASE;
+
+
+
+    -- Final fallback for values not passed in
+
+    p_is_debit := COALESCE(p_is_debit, v_existing_is_debit);
+
+    p_gstin    := COALESCE(p_gstin, v_existing_gstin);
+
+    p_dated    := COALESCE(p_dated, v_existing_dated);
+
+    p_bank     := COALESCE(p_bank, v_existing_bank);
+
+
+
+    -- Journal insert
+
+    INSERT INTO journal (
+
+        gstin, entry_type, entry_id,
+
+        amount, dated, bank, remark_id, is_debit
+
+    )
+
+    VALUES (
+
+        p_gstin, p_entry_type, p_entry_id,
+
+        v_amount, p_dated, p_bank, v_remark_id, p_is_debit
+
+    )
+
+    RETURNING id AS journal_ts, entry_type, entry_id, amount, remark_id, is_debit
+
+    INTO journal_ts, returned_entry_type, returned_entry_id,
+
+         returned_amount, returned_remark_id, returned_is_debit;
+
+
+
+    RETURN NEXT;
+
+END;
+```
+
+
+
+Role:
+- Applies business rules
+- Ensures journal consistency
+- Centralizes accounting logic
+
+### `update_bill_credit_summary`
+
+**Arguments:** ``
+
+
+```sql
+DECLARE
+    current_weight NUMERIC(10,3);
+    current_rate NUMERIC(10,2);
+    new_total_weight NUMERIC(10,3);
+    new_avg_rate NUMERIC(10,2);
+BEGIN
+    -- Skip if missing weight or rate
+    IF NEW.wt IS NULL OR NEW.rate IS NULL THEN
+        RETURN NEW;
+    END IF;
+
+    -- Check if summary entry exists for purity + bank
+    SELECT total_weight, average_rate
+    INTO current_weight, current_rate
+    FROM bill_credit_summary
+    WHERE purity = NEW.purity AND bank = NEW.bank;
+
+    -- CREDIT BILL
+    IF NEW.is_debit = FALSE THEN
+        IF FOUND THEN
+            -- Update summary
+            new_total_weight := current_weight + NEW.wt;
+            new_avg_rate := 
+                CASE 
+                    WHEN new_total_weight = 0 THEN NEW.rate
+                    ELSE ((current_weight * current_rate) + (NEW.wt * NEW.rate)) / new_total_weight
+                END;
+
+            UPDATE bill_credit_summary
+            SET
+                total_weight = new_total_weight,
+                average_rate = new_avg_rate,
+                last_updated = NEW.dated
+            WHERE purity = NEW.purity AND bank = NEW.bank;
+
+        ELSE
+            -- Insert new summary
+            INSERT INTO bill_credit_summary (
+                purity, bank, total_weight, average_rate, last_updated
+            ) VALUES (
+                NEW.purity, NEW.bank, NEW.wt, NEW.rate, NEW.dated
+            );
+        END IF;
+
+    -- DEBIT BILL
+    ELSE
+        IF FOUND THEN
+            new_total_weight := current_weight - NEW.wt;
+            IF new_total_weight < 0 THEN
+                new_total_weight := 0;
+            END IF;
+
+            UPDATE bill_credit_summary
+            SET
+                total_weight = new_total_weight,
+                last_updated = NEW.dated
+            WHERE purity = NEW.purity AND bank = NEW.bank;
+        END IF;
+    END IF;
+
+    RETURN NEW;
+END;
+```
+
+
+
+Role:
+- Applies business rules
+- Ensures journal consistency
+- Centralizes accounting logic
+
+### `update_cash_entry`
+
+**Arguments:** `p_id integer, p_amount numeric, p_is_bank boolean, p_gstin text, p_is_debit boolean`
+
+
+```sql
+BEGIN
+
+
+
+    UPDATE cash
+
+
+
+    SET amount = p_amount, bank = p_is_bank, is_debit = p_is_debit
+
+
+
+    WHERE id = p_id;
+
+
+
+
+
+
+
+    PERFORM log_journal_entry(
+
+
+
+        p_gstin := p_gstin,
+
+
+
+        p_entry_type := 'cash',
+
+
+
+        p_is_debit := p_is_debit,
+
+
+
+        p_amount := p_amount,
+
+
+
+        p_linked_row_id := p_id::TEXT,
+
+
+
+        p_is_bank := p_is_bank
+
+
+
+    );
+
+
+
+END;
+```
+
+
+
+Role:
+- Applies business rules
+- Ensures journal consistency
+- Centralizes accounting logic
+
+
+## Triggers
+
+
+
+### `trg_update_bill_credit_summary AFTER INSERT`
+- Table: `bill`
+- Timing: `FOR EACH ROW`
+- Function: `public.update_bill_credit_summary()`
+
+Purpose:
+Keeps derived data consistent automatically.
+
+
+## Sample Data
+
+
+### `bill`
+
+```text
+27	0	09CKHPS4880H1ZJ	18CT	201.410	6383.00	0.00	0.00	0.00	2025-04-01	t	0	0	0	f
+28	0	09CKHPS4880H1ZJ	18CT HUID	223.970	6383.00	0.00	0.00	0.00	2025-04-01	t	0	0	0	f
+29	0	09CKHPS4880H1ZJ	22CT	38.360	6600.00	0.00	0.00	0.00	2025-04-01	t	0	0	0	f
+30	1/25-26	CASH	18 CT	5.300	6940.00	0.00	0.00	0.00	2025-04-07	f	0	0	0	t
+31	BILL-103	27ABCDE1234F1Z5	24K	20.000	6900.00	0.00	0.00	0.00	2025-11-01	f	0	0	0	t
+32	BILL-103	27ABCDE1234F1Z5	18CT	20.000	6900.00	0.00	0.00	0.00	2025-11-01	f	0	0	0	t
+33	BILL-0002	09CKHPS4880H1ZJ	22CT HUID	5.250	6150.00	0.00	0.00	0.00	2026-01-05	t	0	0	0	f
+34	BILL-0002	09CKHPS4880H1ZJ	22CT HUID	5.250	6150.00	0.00	0.00	0.00	2026-01-05	t	0	0	0	t
+35	0	CASH	18CT	201.410	4000.00	0.00	0.00	0.00	2026-01-05	t	0	0	0	f
+36	0	CASH	18CT	201.410	5000.00	0.00	0.00	0.00	2026-01-05	t	0	0	0	t
+37	177397 /25-26	CASH	18CT	201.410	7200.00	0.00	0.00	0.00	2026-01-05	f	0	0	0	t
+```
+
+
+### `bill_credit_summary`
+
+```text
+12	18CT HUID	t	223.970	6383.00	2025-04-01
+13	22CT	t	38.360	6600.00	2025-04-01
+14	22CT HUID	t	0.000	6150.00	2026-01-05
+11	18CT	t	201.410	5191.50	2026-01-05
+17	18CT	f	0.000	0.00	2026-01-05
+15	99.5	t	0.000	0.00	2026-01-05
+16	99.99	t	0.000	0.00	2026-01-05
+18	18CT HUID	f	0.000	0.00	2026-01-05
+19	22CT	f	0.000	0.00	2026-01-05
+20	22CT HUID	f	0.000	0.00	2026-01-05
+21	99.5	f	0.000	0.00	2026-01-05
+22	99.99	f	0.000	0.00	2026-01-05
+```
+
+
+### `cash`
+
+```text
+\.
+
+
+--
+-- Data for Name: customer_details; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.customer_details (gstin, name, address, phone, email) FROM stdin;
+27ABCDE1234F1Z5	Test Party	\N	\N	\N
+09AAIFM8172BIZ7	SILVER PALACE	1322/1 Katra, Prayagraj, 211002, UTTAR PRADESH CODE - 09	9415214019	\N
+09AASFR9064P1ZY	RAJVANSH JEWELLERS	1/27, M.G. Marg, CivilLines, Prayagraj 211001, UTTAR PRADESH CODE - 09	+91-5322400567	\N
+09BGTPS0669H1ZM	SHRI BALAJI ABHUSHAN KENDRA	49, BHS,, Allahpur, Prayagraj 211006, UTTAR PRADESH CODE - 09	9935411501	\N
+09AHUPV7462L2Z2	NEW MAHALAKSHMI JEWELLERS	686/404, Muir Road, Rajapur, Prayagraj 211002, UTTAR PRADESH CODE - 09	+91-9335615296	\N
+09AGPPG6282K1ZR	SUMAN ORNAMENTS	107, Meerganj,, Chowk, Prayagraj 211003, UTTAR PRADESH CODE - 09	+91-8004830013	\N
+09AJZPV5839J2ZV	SHREE MAHALAKSHMI JEWELLERS	46/4, Muir Road, Rajapur, Prayagraj 211001, UTTAR PRADESH CODE - 09	+91-9335120070	\N
+09BEQPS2213J1Z4	SHRI BALAJI ALANKAR MANDIR	Chote Lal Market, Nyay Nagar Gate, Jhusi, Prayagraj 211019, UTTAR PRADESH CODE - 09	9935456001	\N
+09ADWPG6351K1ZW	SUNIL JEWELLERS	B13, Azad Market, Teliarganj, Prayagraj 211002, UTTAR PRADESH CODE - 09	9935356384	\N
+09AERPM9272P1Z9	KASHI ORNAMENTS	141B/33A/3, M.G.Marg,, Civil Lines, Prayagraj 211001, UTTAR PRADESH CODE - 09	9453228779	\N
+09AJKPM0531B1ZM	MAA LALITA JEWELLERS	275/257, MEERAPUR, MEERAPUR, Prayagraj 211003, UTTAR PRADESH CODE - 09	9838118071	\N
+09CKHPS4880H1ZJ	MDKJ JEWELLERS	442, Badshahi Mandi, Prayagraj, Chowk, Prayagraj 211003, UTTAR PRADESH CODE - 09	9415020419	\N
+09FYGPS8882F1ZJ	MANU JEWELLERS	51E/12, Alopibagh, Prayagraj 211006, UTTAR PRADESH CODE - 09	9390608725	\N
+GSTIN001	dummy_customer	\N	9876543210	amitjewels@example.com
+GSTIN002	dummy_customer	\N	9123456780	sharmatraders@example.com
+GSTIN003	dummy_customer	\N	9988776655	lakshmimetals@example.com
+GSTIN004	dummy_customer	\N	8877665544	kohinoorgold@example.com
+GSTIN005	dummy_customer	\N	9001122334	ridhisidhi@example.com
+GSTIN006	dummy_customer	\N	9887766554	sonachandi@example.com
+GSTIN007	dummy_customer	\N	9663344552	ganeshandsons@example.com
+GSTIN008	dummy_customer	\N	9111222333	rajgoldsmiths@example.com
+GSTIN009	dummy_customer	\N	9334455667	mahalaxmistores@example.com
+GSTIN010	dummy_customer	\N	9556677880	zaveribazaar@example.com
+XXXXXX	xxx	x		
+27AKIPT3327P1ZG	Gayatri Jewellers and Bullion	1st Floor, Building No. 294, A-22, Govind Wadi, Swadeshi Market, Kalbadevi Road, Mumbai - 400002		
+OLDBAL	Old Balance			
+CASH	CASH
+```
+
+
+### `gold`
+
+```text
+9	2025-12-01	09CKHPS4880H1ZJ	24K	100	f	t
+10	2025-12-02	09CKHPS4880H1ZJ	22K	25	t	f
+11	2025-12-05	27ABCDE1234F1Z5	24K	200	f	t
+12	2025-12-06	27ABCDE1234F1Z5	22K	40	t	f
+```
+
+
+### `journal`
+
+```text
+2026-01-05 14:42:45.981573	09CKHPS4880H1ZJ	bill	1285600.03	\N	2025-04-01	t	27	f
+2026-01-05 14:45:28.742895	09CKHPS4880H1ZJ	bill	1429600.51	\N	2025-04-01	t	28	f
+2026-01-05 14:47:30.513525	09CKHPS4880H1ZJ	bill	253176.00	\N	2025-04-01	t	29	f
+2026-01-05 14:54:42.876054	CASH	bill	36782.00	\N	2025-04-07	f	30	t
+2026-01-05 14:57:32.506112	CASH	stock	5.30	\N	2026-01-05	t	60	f
+2026-01-05 15:09:00.710112	27ABCDE1234F1Z5	bill	138000.00	166	2025-11-01	f	31	t
+2026-01-05 15:09:38.81926	27ABCDE1234F1Z5	bill	138000.00	167	2025-11-01	f	32	t
+2026-01-05 15:13:08.039093	09CKHPS4880H1ZJ	bill	32287.50	168	2026-01-05	t	33	f
+2026-01-05 15:13:43.83065	09CKHPS4880H1ZJ	bill	32287.50	169	2026-01-05	t	34	t
+2026-01-05 15:15:27.185074	CASH	bill	805640.00	\N	2026-01-05	t	35	f
+2026-01-05 15:16:02.341345	CASH	bill	1007050.00	\N	2026-01-05	t	36	t
+2026-01-05 15:16:50.999088	CASH	bill	1450152.00	\N	2026-01-05	f	37	t
+```
+
+
+### `journal_entry`
+
+```text
+\.
+
+
+--
+-- Data for Name: remarks; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.remarks (remark_id, gstin, remark) FROM stdin;
+166	27ABCDE1234F1Z5	Purchase from supplier
+167	27ABCDE1234F1Z5	Purchase from supplier
+168	09CKHPS4880H1ZJ	Bill entry created via unified function
+169	09CKHPS4880H1ZJ	Bill entry created via unified function
+```
+
+
+### `stock`
+
+```text
+60	2026-01-05	CASH	18CT	5.300	t	f
+```
+
+
+
+## Accounting Flow
+
+
+
+1. Insert / Update / Delete in domain table  
+2. Unified function executes  
+3. Journal entry is written  
+4. Trigger updates summaries  
+
+This guarantees **auditability and traceability**.
+
+
+## Observations & Risks
+
+
+
+- `journal.id` is timestamp → collision risk under high load
+- `journal` vs `journal_entry` overlap
+- Triggers only fire on INSERT
+- No rollback journal on UPDATE/DELETE
+
+Recommended:
+- UUID journal IDs
+- Immutable ledger design
+- Explicit reversal entries

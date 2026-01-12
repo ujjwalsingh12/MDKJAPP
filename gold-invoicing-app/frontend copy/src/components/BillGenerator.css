@@ -1,0 +1,815 @@
+/* ==============================
+   Font Setup
+============================== */
+h2 {
+    font-family: "Perpetua", "Georgia", "Times New Roman", serif;
+}
+
+/* ==============================
+   Theme Variables (extended)
+============================== */
+:root {
+    --bg-light: #ffffff;
+    --bg-dark: #232323;
+    --text-light: #333;
+    --text-dark: #e0e0e0;
+    --label-dark: #b0bec5;
+    --input-border-light: #ddd;
+    --input-border-dark: #424242;
+    --accent-light: #1a73e8;
+    --accent-dark: #90caf9;
+    --table-header-bg-light: #fdf6ec;
+    --table-highlight-light: #e8f0fe;
+    --table-highlight-dark: #232f3e;
+    --thankyou-text-dark: #b0bec5;
+    --is-editing-bg: rgb(255, 146, 146);
+
+    /* skeuo tokens */
+    --paper: #fbfbfc;
+    --paper-2: #f3f4f6;
+    --border: rgba(0, 0, 0, 0.12);
+    --hi: rgba(255, 255, 255, 0.9);
+    --lo: rgba(0, 0, 0, 0.18);
+    --deep: rgba(0, 0, 0, 0.30);
+    --r: 16px;
+    --r-sm: 12px;
+}
+
+body {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body.dark-mode {
+    --bg-light: var(--bg-dark);
+    --text-light: var(--text-dark);
+    --input-border-light: var(--input-border-dark);
+    --accent-light: var(--accent-dark);
+
+    --paper: #1a1d21;
+    --paper-2: #14171a;
+    --border: rgba(255, 255, 255, 0.12);
+    --hi: rgba(255, 255, 255, 0.06);
+    --lo: rgba(0, 0, 0, 0.58);
+    --deep: rgba(0, 0, 0, 0.72);
+}
+
+/* ==============================
+   SCREEN (Skeuomorphic UI)
+============================== */
+
+/* Layout Containers: paper card */
+.create-bill__header-section,
+.controlStyle {
+    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    padding: 28px;
+    border-radius: var(--r);
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+
+    box-shadow:
+        0 16px 30px var(--lo),
+        0 2px 0 var(--hi) inset,
+        0 -3px 10px rgba(0, 0, 0, 0.10) inset;
+
+    transition: background-color 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+
+body.dark-mode .create-bill__header-section,
+body.dark-mode .controlStyle {
+    box-shadow:
+        0 18px 34px var(--deep),
+        0 1px 0 var(--hi) inset,
+        0 -6px 16px rgba(0, 0, 0, 0.55) inset;
+}
+
+.controlStyle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 18px;
+}
+
+/* Title */
+.create-bill__header-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-light);
+    margin-bottom: 18px;
+    letter-spacing: 0.2px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+body.dark-mode .create-bill__header-title {
+    text-shadow: none;
+}
+
+/* Grid */
+.create-bill__form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+}
+
+.create-bill__form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.create-bill__form-group--relative {
+    position: relative;
+}
+
+.create-bill__label {
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--text-light);
+    margin-bottom: 6px;
+    letter-spacing: 0.15px;
+}
+
+/* Inputs: inset carved */
+.create-bill__input,
+.create-bill__textarea {
+    width: 100%;
+    padding: 10px 12px;
+
+    border: 1px solid color-mix(in srgb, var(--accent-light) 35%, var(--border));
+    border-radius: var(--r-sm);
+    font-size: 14px;
+
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(0, 0, 0, 0.02));
+    color: var(--text-light);
+
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.85) inset,
+        0 -4px 10px rgba(0, 0, 0, 0.12) inset,
+        0 1px 0 rgba(255, 255, 255, 0.55);
+
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.08s;
+}
+
+body.dark-mode .create-bill__input,
+body.dark-mode .create-bill__textarea {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.22));
+    color: var(--text-light);
+
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 -6px 14px rgba(0, 0, 0, 0.65) inset,
+        0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.create-bill__is-editing {
+    background: linear-gradient(180deg, rgba(255, 146, 146, 0.95), rgba(255, 146, 146, 0.60));
+    border-color: rgba(217, 48, 37, 0.45);
+}
+
+.create-bill__input:focus,
+.create-bill__textarea:focus {
+    border-color: var(--accent-light);
+    outline: none;
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.85) inset,
+        0 -4px 10px rgba(0, 0, 0, 0.12) inset,
+        0 0 0 3px color-mix(in srgb, var(--accent-light) 25%, transparent);
+}
+
+.create-bill__textarea {
+    resize: vertical;
+    min-height: 88px;
+}
+
+.create-bill__input--small {
+    width: 90px;
+    padding: 8px 10px;
+}
+
+/* Dropdown: floating card */
+.create-bill__dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+
+    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 1000;
+
+    box-shadow:
+        0 18px 30px var(--deep),
+        0 2px 0 var(--hi) inset;
+
+    padding: 6px;
+}
+
+.create-bill__dropdown-item {
+    padding: 10px 12px;
+    cursor: pointer;
+    border-radius: 12px;
+    color: var(--text-light);
+    transition: background-color 0.15s, color 0.15s, transform 0.08s;
+    border: 1px solid transparent;
+}
+
+.create-bill__dropdown-item:hover,
+.create-bill__dropdown-item--hover {
+    transform: translateY(-1px);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.85),
+            color-mix(in srgb, var(--accent-light) 14%, transparent));
+    color: var(--accent-light);
+    border-color: color-mix(in srgb, var(--accent-light) 18%, transparent);
+}
+
+/* Table: "paper grid" */
+.create-bill__table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 18px 0;
+
+    border-radius: var(--r);
+    overflow: hidden;
+    border: 1px solid var(--border);
+
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.70), rgba(0, 0, 0, 0.02));
+
+    box-shadow:
+        0 10px 22px var(--lo),
+        0 2px 0 var(--hi) inset;
+}
+
+.create-bill__table-head,
+.create-bill__table-cell--header {
+    background: linear-gradient(180deg, var(--table-header-bg-light), rgba(0, 0, 0, 0.03));
+    font-weight: 800;
+    color: var(--text-light);
+}
+
+.create-bill__table-row {
+    border-bottom: 1px solid var(--input-border-light);
+}
+
+.create-bill__table-row--highlight {
+    background: linear-gradient(180deg,
+            color-mix(in srgb, var(--table-highlight-light) 70%, white),
+            rgba(0, 0, 0, 0.01));
+}
+
+.create-bill__table-cell {
+    padding: 10px;
+    border-right: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    text-align: left;
+    color: var(--text-light);
+}
+
+.create-bill__table-cell--center {
+    text-align: center;
+}
+
+.create-bill__table-cell--right {
+    text-align: right;
+}
+
+.create-bill__table-cell--bold {
+    font-weight: 800;
+}
+
+/* Editable text */
+.create-bill__editable-text {
+    cursor: pointer;
+}
+
+.create-bill__editable-text--bold {
+    font-weight: 800;
+}
+
+/* Buttons: raised glossy */
+.create-bill__button {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: white;
+
+    box-shadow:
+        0 10px 16px var(--lo),
+        0 2px 0 rgba(255, 255, 255, 0.35) inset,
+        0 -3px 10px rgba(0, 0, 0, 0.20) inset;
+
+    transition: transform 0.08s, filter 0.12s, box-shadow 0.12s;
+}
+
+.create-bill__button:hover {
+    filter: brightness(1.04);
+}
+
+.create-bill__button:active {
+    transform: translateY(1px);
+    box-shadow:
+        0 4px 8px var(--lo),
+        0 1px 0 rgba(255, 255, 255, 0.25) inset,
+        0 -5px 12px rgba(0, 0, 0, 0.25) inset;
+}
+
+/* Keep your color semantics, but make them skeuo */
+.create-bill__button--save {
+    background: linear-gradient(180deg, #44d06a, #1f8b37);
+    border-color: rgba(24, 128, 56, 0.5);
+}
+
+body.dark-mode .create-bill__button--save {
+    background: linear-gradient(180deg, #3fbf62, #1f6f33);
+}
+
+.create-bill__button--edit {
+    background: linear-gradient(180deg, #3a92ff, #0f55c9);
+    border-color: rgba(26, 115, 232, 0.55);
+}
+
+body.dark-mode .create-bill__button--edit {
+    background: linear-gradient(180deg, #2d7be6, #0e4ca8);
+}
+
+.create-bill__button--delete {
+    background: linear-gradient(180deg, #ff6b60, #c62828);
+    border-color: rgba(217, 48, 37, 0.55);
+}
+
+body.dark-mode .create-bill__button--delete {
+    background: linear-gradient(180deg, #ef5350, #8e1111);
+}
+
+.create-bill__button--print {
+    background: linear-gradient(180deg, #8a949e, #5a6268);
+    border-color: rgba(108, 117, 125, 0.55);
+}
+
+.create-bill__button--print:hover {
+    filter: brightness(1.06);
+}
+
+body.dark-mode .create-bill__button--print {
+    background: linear-gradient(180deg, #5a5f66, #2f3236);
+}
+
+body.dark-mode .create-bill__button--print:hover {
+    filter: brightness(1.07);
+}
+
+/* Totals panel: inset slab */
+.create-bill__totals {
+    width: 400px;
+    margin-left: auto;
+    margin-top: 16px;
+
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(0, 0, 0, 0.02));
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.85) inset,
+        0 -6px 14px rgba(0, 0, 0, 0.12) inset;
+}
+
+.create-bill__totals table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.create-bill__totals td {
+    padding: 10px 10px;
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    color: var(--text-light);
+}
+
+/* Grand total: gold plate */
+.create-bill__totals .grand-total,
+.grand-total-label,
+.grand-total-value {
+    font-size: 18px;
+    font-weight: 900;
+
+    background:
+        linear-gradient(180deg, #f3df97, #d4af37);
+    color: #2a2200;
+
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.65) inset,
+        0 -4px 10px rgba(0, 0, 0, 0.18) inset;
+}
+
+body.dark-mode .create-bill__totals .grand-total,
+body.dark-mode .grand-total-label,
+body.dark-mode .grand-total-value {
+    color: #171400;
+}
+
+/* Amount in Words (screen): subtle card */
+.amount-in-words,
+.amount_in_words {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
+
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--table-header-bg-light), rgba(0, 0, 0, 0.02));
+    border-left: 6px solid #d4af37;
+
+    box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.8) inset,
+        0 -4px 10px rgba(0, 0, 0, 0.10) inset;
+
+    color: var(--text-light);
+}
+
+/* Thank you */
+.create-bill__thank-you {
+    text-align: center;
+    margin-top: 16px;
+    color: #666;
+    font-size: 15px;
+}
+
+body.dark-mode .create-bill__thank-you {
+    color: var(--thankyou-text-dark);
+}
+
+/* Responsive tweaks */
+@media (max-width: 600px) {
+    .create-bill__totals {
+        width: 100%;
+    }
+
+    .controlStyle {
+        flex-direction: column;
+    }
+}
+
+/* Bill preview (screen): keep readable, slightly paper-ish */
+.bill-preview {
+    padding: 40px;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(180deg, #ffffff, #f7f7f8);
+    font-size: 12px;
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 26px var(--lo);
+}
+
+body.dark-mode .bill-preview {
+    background: linear-gradient(180deg, #1b1e22, #14171a);
+}
+
+.bill-header {
+    text-align: center;
+    margin-bottom: 40px;
+    border-bottom: 2px solid #333;
+    padding-bottom: 20px;
+}
+
+/* Keep your existing typography rules as-is */
+.bill-title {
+    font-size: 12px;
+    margin: 0 0 10px 0;
+    color: #333;
+}
+
+.bill-subtitle {
+    font-size: 50px;
+    margin: 0 0 15px 0;
+    color: #333;
+    font-family: "Perpetua", Georgia, serif;
+}
+
+/* ...rest of your bill preview typography unchanged... */
+.bill-store-address {
+    color: #666;
+    line-height: 1.4;
+}
+
+.bill-store-address-line {
+    margin: 5px 0;
+}
+
+.bill-store-contact {
+    color: #666;
+    margin: 10px 0 0 0;
+}
+
+.bill-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.bill-customer {
+    text-align: left;
+}
+
+.bill-section-title {
+    margin: 0 0 10px 0;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.bill-customer-name {
+    margin: 5px 0;
+    font-size: 16px;
+}
+
+.bill-customer-detail {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.bill-metadata {
+    text-align: right;
+}
+
+.bill-metadata-line {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.hallmark-row {
+    gap: 12px;
+    font-size: 12px;
+    margin: 14px;
+    font-style: italics !important;
+    align-items: center;
+    padding: 14px 14px;
+}
+
+.hallmark-row .label {
+    font-weight: 500;
+    font-style: italics !important;
+    color: #555;
+}
+
+.hallmark-row .value {
+    font-weight: bold;
+    font-style: italics !important;
+    color: #222;
+}
+
+.hallmark-row .separator {
+    color: #aaa;
+}
+
+/* ==============================
+   PRINT STYLES
+   (keep flat + reliable)
+============================== */
+@media print {
+    .print-hide {
+        display: none;
+    }
+
+    @page {
+        size: A4;
+        margin: 0;
+    }
+
+    html,
+    body {
+        margin: 20px;
+        padding: 0;
+        width: 210mm;
+        height: 297mm;
+        font-family: 'Georgia', 'Times New Roman', serif;
+        font-size: 13px;
+        background-color: white;
+        color: #222;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        overflow: hidden;
+    }
+
+    .container {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        height: 297mm;
+        padding: 10mm;
+        box-sizing: border-box;
+        position: relative;
+    }
+
+    .bill-header {
+        text-align: center;
+        border-bottom: 2px solid #d4af37;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+    }
+
+    .bill-title {
+        font-size: 12px;
+        font-weight: bold;
+        color: #222;
+        letter-spacing: 1px;
+    }
+
+    .bill-subtitle {
+        font-size: 60px !important;
+        margin-top: 4px;
+        color: #555;
+        font-family: "Perpetua", "Georgia", "Times New Roman", serif;
+    }
+
+    .bill-store-address,
+    .bill-store-contact {
+        margin: 0 !important;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .bill-info {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        font-size: 13px;
+    }
+
+    .bill-section-title {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .bill-customer-name {
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .bill-metadata-line {
+        margin-bottom: 3px;
+    }
+
+    .create-bill__table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 12px;
+        flex-shrink: 1;
+        min-height: 100px;
+        overflow: hidden;
+    }
+
+    .create-bill__table th,
+    .create-bill__table td,
+    .create-bill__table-cell,
+    .create-bill__table-cell--header {
+        margin: 5px;
+        background-color: var(--table-header-bg-light);
+        border: 1px solid #ccc !important;
+        padding: 6px 8px;
+        vertical-align: center;
+        align-items: center;
+        text-align: center;
+    }
+
+    .create-bill__table th,
+    .create-bill__table-head,
+    .amount_in_words {
+        background-color: var(--table-header-bg-light) !important;
+        color: #333;
+        font-weight: bold;
+    }
+
+    .create-bill__table td input {
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: white;
+        font-size: 12px;
+        font-family: 'Georgia', serif;
+    }
+
+    .bill-totals-container {
+        border-top: 2px solid #d4af37 !important;
+        padding-top: 1px 20px;
+        flex-grow: 0;
+    }
+
+    #hallmarking_total_label,
+    #hallmarking_total_value {
+        border-top: 2px solid #d4af37 !important;
+        margin-top: 20px;
+    }
+
+    .bill-totals-table {
+        width: 100%;
+        font-size: 13px;
+    }
+
+    .bill-totals-label,
+    .bill-totals-value {
+        margin: 1px 20px;
+        padding: 5px 10px;
+        color: #444;
+        border: 0px !important;
+    }
+
+    .bill-totals-value {
+        text-align: right;
+    }
+
+    .indent {
+        padding-left: 20px;
+        font-style: italic;
+        color: #666;
+    }
+
+    .grand-total-label,
+    .grand-total-value {
+        background-color: #d4af37 !important;
+        color: white !important;
+        font-weight: bold;
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    .amount-in-words {
+        margin-top: 13px;
+        padding: 8px 16px;
+        border: 1px solid #e0dcd2;
+        background-color: var(--table-header-bg-light) !important;
+        border-left: 5px solid #d4af37;
+        border-radius: 4px;
+        font-size: 13px;
+        color: #4a4a4a;
+    }
+
+    .amount-in-words strong {
+        font-size: 13px;
+        color: #333;
+    }
+
+    .amount-in-words span {
+        font-size: 13px;
+        font-weight: bold;
+        color: #2f2f2f;
+        margin-top: auto;
+    }
+
+    .bottom-fixed {
+        position: absolute;
+        bottom: 15mm;
+        left: 10mm;
+        right: 10mm;
+        width: auto;
+    }
+
+    .footer-note {
+        text-align: center;
+        font-size: 13px;
+        margin-top: 20px;
+        color: #666;
+    }
+
+    .print-hide,
+    .create-bill__button,
+    .navbar {
+        display: none !important;
+    }
+}
+
+.entry-summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: #fff;
+}
+
+.entry-summary-table th,
+.entry-summary-table td {
+    border: 1px solid #dee2e6;
+    padding: 8px 10px;
+    white-space: nowrap;
+}
+
+.entry-summary-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    text-align: left;
+}
+
+.entry-summary-table td {
+    font-weight: 500;
+}
+
+.entry-summary-table tbody tr:hover {
+    background-color: #f1f3f5;
+}

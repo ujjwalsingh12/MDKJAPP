@@ -1039,10 +1039,10 @@ ALTER TABLE ONLY public.stock ALTER COLUMN id SET DEFAULT nextval('public.stock_
 --
 
 COPY public.bill (id, bill_no, gstin, purity, wt, rate, cgst_rate, sgst_rate, igst_rate, dated, bank, cgst, sgst, igst, is_debit) FROM stdin;
-1	1	09CKHPS4880H1ZJ	18CT	201.410	6383.00	0.00	0.00	0.00	2025-10-29	t	0	0	0	f
-2	2	09CKHPS4880H1ZJ	18CT HUID	223.970	6383.00	0.00	0.00	0.00	2025-10-29	t	0	0	0	f
-4	4	09CKHPS4880H1ZJ	22CT	38.360	6600.00	0.00	0.00	0.00	2025-10-29	t	0	0	0	f
-5	1	09AASFR9064P1ZY	18CT	10000.000	5000.00	0.00	0.00	0.00	2025-12-14	t	0	0	0	f
+27	0	09CKHPS4880H1ZJ	18CT	201.410	6383.00	0.00	0.00	0.00	2025-04-01	t	0	0	0	f
+28	0	09CKHPS4880H1ZJ	18CT HUID	223.970	6383.00	0.00	0.00	0.00	2025-04-01	t	0	0	0	f
+29	0	09CKHPS4880H1ZJ	22CT	38.360	6600.00	0.00	0.00	0.00	2025-04-01	t	0	0	0	f
+30	1/25-26	CASH	18 CT	5.300	6940.00	0.00	0.00	0.00	2025-04-07	f	0	0	0	t
 \.
 
 
@@ -1051,13 +1051,18 @@ COPY public.bill (id, bill_no, gstin, purity, wt, rate, cgst_rate, sgst_rate, ig
 --
 
 COPY public.bill_credit_summary (id, purity, bank, total_weight, average_rate, last_updated) FROM stdin;
-2	18CT	f	0.000	0.00	2025-06-27
-3	22K	t	0.000	0.00	2025-06-27
-4	22K	f	0.000	0.00	2025-06-27
-9	HUID	t	0.000	45.00	2025-04-01
-7	18CT HUID	t	223.970	6383.00	2025-10-29
-8	22CT	t	38.360	6600.00	2025-10-29
-6	18CT	t	10201.410	5027.31	2025-12-14
+12	18CT HUID	t	223.970	6383.00	2025-04-01
+13	22CT	t	38.360	6600.00	2025-04-01
+14	22CT HUID	t	0.000	0.00	2026-01-05
+15	99.5	t	0.000	0.00	2026-01-05
+16	99.99	t	0.000	0.00	2026-01-05
+17	18CT	f	0.000	0.00	2026-01-05
+18	18CT HUID	f	0.000	0.00	2026-01-05
+19	22CT	f	0.000	0.00	2026-01-05
+20	22CT HUID	f	0.000	0.00	2026-01-05
+21	99.5	f	0.000	0.00	2026-01-05
+22	99.99	f	0.000	0.00	2026-01-05
+11	18CT	t	201.410	6383.00	2025-04-01
 \.
 
 
@@ -1066,10 +1071,6 @@ COPY public.bill_credit_summary (id, purity, bank, total_weight, average_rate, l
 --
 
 COPY public.cash (id, dated, gstin, amount, bank, is_debit) FROM stdin;
-35	2025-11-08	27ABCDE1234F1Z5	1000000.00	t	f
-36	2026-01-03	27ABCDE1234F1Z5	12.00	t	f
-37	2026-01-03	27ABCDE1234F1Z5	12.00	t	f
-38	2026-01-04	27ABCDE1234F1Z5	11223334.00	t	f
 \.
 
 
@@ -1113,6 +1114,10 @@ CASH	CASH
 --
 
 COPY public.gold (id, dated, gstin, purity, weight, is_bank, is_debit) FROM stdin;
+9	2025-12-01	09CKHPS4880H1ZJ	24K	100	f	t
+10	2025-12-02	09CKHPS4880H1ZJ	22K	25	t	f
+11	2025-12-05	27ABCDE1234F1Z5	24K	200	f	t
+12	2025-12-06	27ABCDE1234F1Z5	22K	40	t	f
 \.
 
 
@@ -1121,18 +1126,11 @@ COPY public.gold (id, dated, gstin, purity, weight, is_bank, is_debit) FROM stdi
 --
 
 COPY public.journal (id, gstin, entry_type, amount, remark_id, dated, bank, entry_id, is_debit) FROM stdin;
-2025-10-29 13:44:07.602328	09CKHPS4880H1ZJ	bill	1285600.03	\N	2025-10-29	t	1	f
-2025-10-29 13:44:55.825909	09CKHPS4880H1ZJ	bill	1429600.51	\N	2025-10-29	t	2	f
-2025-10-29 15:23:06.330532	09CKHPS4880H1ZJ	bill	253176.00	\N	2025-10-29	t	4	f
-2025-11-08 12:40:25.742435	27ABCDE1234F1Z5	cash	1000000.00	\N	2025-11-08	t	35	f
-2025-12-14 11:20:17.723309	09AAIFM8172BIZ7	remarks	\N	119	2025-12-14	t	119	f
-2025-12-14 11:23:55.432249	09AAIFM8172BIZ7	remarks	\N	120	2025-12-14	t	120	f
-2025-12-14 11:41:54.335242	09AAIFM8172BIZ7	remarks	\N	121	2025-12-14	t	121	f
-2025-12-14 11:44:09.351829	09BGTPS0669H1ZM	remarks	\N	122	2025-12-13	t	122	f
-2025-12-14 11:57:38.64052	09AASFR9064P1ZY	bill	50000000.00	\N	2025-12-14	t	5	f
-2026-01-03 17:31:12.411197	27ABCDE1234F1Z5	cash	12.00	\N	2026-01-03	t	36	f
-2026-01-03 17:32:58.256836	27ABCDE1234F1Z5	cash	12.00	\N	2026-01-03	t	37	f
-2026-01-04 05:59:57.564331	27ABCDE1234F1Z5	cash	11223334.00	\N	2026-01-04	t	38	f
+2026-01-05 14:42:45.981573	09CKHPS4880H1ZJ	bill	1285600.03	\N	2025-04-01	t	27	f
+2026-01-05 14:45:28.742895	09CKHPS4880H1ZJ	bill	1429600.51	\N	2025-04-01	t	28	f
+2026-01-05 14:47:30.513525	09CKHPS4880H1ZJ	bill	253176.00	\N	2025-04-01	t	29	f
+2026-01-05 14:54:42.876054	CASH	bill	36782.00	\N	2025-04-07	f	30	t
+2026-01-05 14:57:32.506112	CASH	stock	5.30	\N	2026-01-05	t	60	f
 \.
 
 
@@ -1149,10 +1147,6 @@ COPY public.journal_entry (id, gstin, entry_type, amount, remark_id, dated, link
 --
 
 COPY public.remarks (remark_id, gstin, remark) FROM stdin;
-120	09AAIFM8172BIZ7	adsfsa
-121	09AAIFM8172BIZ7	safd
-122	09BGTPS0669H1ZM	asdf
-119	09AAIFM8172BIZ7	sfdsafs
 \.
 
 
@@ -1161,6 +1155,7 @@ COPY public.remarks (remark_id, gstin, remark) FROM stdin;
 --
 
 COPY public.stock (id, dated, gstin, purity, weight, bank, is_debit) FROM stdin;
+60	2026-01-05	CASH	18CT	5.300	t	f
 \.
 
 
@@ -1168,42 +1163,42 @@ COPY public.stock (id, dated, gstin, purity, weight, bank, is_debit) FROM stdin;
 -- Name: bill_credit_summary_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.bill_credit_summary_id_seq', 9, true);
+SELECT pg_catalog.setval('public.bill_credit_summary_id_seq', 28, true);
 
 
 --
 -- Name: bill_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.bill_id_seq', 5, true);
+SELECT pg_catalog.setval('public.bill_id_seq', 30, true);
 
 
 --
 -- Name: cash_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.cash_id_seq', 38, true);
+SELECT pg_catalog.setval('public.cash_id_seq', 49, true);
 
 
 --
 -- Name: gold_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.gold_id_seq', 8, true);
+SELECT pg_catalog.setval('public.gold_id_seq', 12, true);
 
 
 --
 -- Name: remarks_remark_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.remarks_remark_id_seq', 122, true);
+SELECT pg_catalog.setval('public.remarks_remark_id_seq', 165, true);
 
 
 --
 -- Name: stock_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.stock_id_seq', 53, true);
+SELECT pg_catalog.setval('public.stock_id_seq', 60, true);
 
 
 --
