@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { fetchAll, addRecord, insertUnifiedEntry } from '../api';
 import { json } from 'react-router-dom';
 import './CreateBill.css';
+import { thankYouMessage } from './styles';
 
 const CreateBill = () => {
   // --- Fixed store information ---
@@ -19,10 +20,12 @@ const CreateBill = () => {
   const [customerSearchTerm, setCustomerSearchTerm] = useState('');
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
   const storeInfo = {
-    storeName: 'M.D.K.J. JEWELLERS',
-    storeAddress: '442, Badshahi Mandi (Near Johnston Ganj), Prayagraj, Uttar Pradesh 211003',
-    phone: '0532-2402777, 9415305898, 9415020419',
-    email: 'mdkjjewellers2009@gmail.com'
+    storeName: 'Rajsi Art Jewels',
+    storeAddress: '381/5A/5D, Meerapur, Prayagraj, Uttar Pradesh 211003',
+    phone: '+91-9519568171',
+    email: 'rajsiartjewel@gmail.com',
+    gstin: '09GXHPS8208A1Z9',
+    thankYouMessage: 'Thank you for choosing Rajsi!'
   };
 
 
@@ -57,7 +60,7 @@ const CreateBill = () => {
 
   // --- State for bill header information ---
   const [billHeader, setBillHeader] = useState({
-    billNumber: Date.now().toString().slice(-6) + ' /' + (d => `${d.getMonth() < 3 ? d.getFullYear() - 1 : d.getFullYear()}`.slice(-2) + '-' + `${d.getMonth() < 3 ? d.getFullYear() : d.getFullYear() + 1}`.slice(-2))(new Date()),
+    billNumber: `RJ/${parseInt(new Date().getFullYear().toString().slice(-2)) - 1}-${new Date().getFullYear().toString().slice(-2)}/001`, // Default bill number format
     date: new Date().toISOString().split('T')[0],
     customerName: '',
     customerPhone: '',
@@ -218,7 +221,6 @@ const CreateBill = () => {
       id: Date.now(),
       description: '',
       hsnSac: '7113',
-      purity: '18 CT',
       weight: 0,
       rate: 7200.00,
       amount: 0,
@@ -242,7 +244,7 @@ const CreateBill = () => {
       handleEditClick(rowIndex);
     } else if (event.key === 'Tab') {
       event.preventDefault();
-      const fields = ['description', 'hsnSac', 'purity', 'weight', 'rate', 'amount'];
+      const fields = ['description', 'hsnSac', 'weight', 'rate', 'amount'];
       const currentFieldIndex = fields.indexOf(field);
 
       if (currentFieldIndex < fields.length - 1) {
@@ -428,7 +430,7 @@ const CreateBill = () => {
               ))}
             </div>
             <p className="bill-store-contact">
-              Phone: {storeInfo.phone} | Email: {storeInfo.email}
+              Phone: {storeInfo.phone} | Email: {storeInfo.email} | GSTIN: {storeInfo.gstin}
             </p>
           </div>
 
@@ -455,8 +457,7 @@ const CreateBill = () => {
                 <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">S.No</th>
                 <th className="create-bill__table-cell create-bill__table-cell--header">Description</th>
                 <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">HSN/SAC</th>
-                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">Purity</th>
-                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">Weight (in gms)</th>
+                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">Quantity</th>
                 <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--right">Rate (₹)</th>
                 <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--right">Amount (₹)</th>
                 <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center print-hide">Actions</th>
@@ -517,26 +518,6 @@ const CreateBill = () => {
                   <td className="create-bill__table-cell create-bill__table-cell--center">
                     {item.isEditing ? (
                       <input
-                        type="text"
-                        className="create-bill__input create-bill__input--small"
-                        value={item.purity}
-                        data-row={rowIndex}
-                        data-field="purity"
-                        onChange={(e) => handleItemChange(rowIndex, 'purity', e.target.value)}
-                        onKeyDown={(e) => handleKeyDown(e, rowIndex, 'purity')}
-                      />
-                    ) : (
-                      <span
-                        className="create-bill__editable-text"
-                        onClick={() => handleEditClick(rowIndex)}
-                      >
-                        {item.purity}
-                      </span>
-                    )}
-                  </td>
-                  <td className="create-bill__table-cell create-bill__table-cell--center">
-                    {item.isEditing ? (
-                      <input
                         type="number"
                         className="create-bill__input create-bill__input--small"
                         value={item.weight}
@@ -552,7 +533,7 @@ const CreateBill = () => {
                         className="create-bill__editable-text"
                         onClick={() => handleEditClick(rowIndex)}
                       >
-                        {item.weight.toFixed(3)}
+                        {item.weight}
                       </span>
                     )}
                   </td>
@@ -731,7 +712,7 @@ const CreateBill = () => {
 
               {/* Thank you message */}
               <div style={{ textAlign: 'center', marginTop: '40px', color: '#666' }}>
-                <p style={{ margin: 0, fontSize: '16px' }}>Thank you for choosing MDKJ Jewellers!</p>
+                <p style={{ margin: 0, fontSize: '16px' }}> {storeInfo.thankYouMessage}</p>
                 <p style={{ margin: 20, fontSize: '11px' }}>This is a computer generated bill</p>
               </div>
             </div >
@@ -835,7 +816,6 @@ const CreateBill = () => {
                       dated: billHeader.date,
                       bank: false, // Assuming bank is false by default
                       bill_no: billHeader.billNumber || 'N/A',
-                      purity: item.purity || 'N/A',
                       wt: item.weight,
                       rate: item.rate,
                       cgst: ((item.amount * cgstRate) / 100).toFixed(2),
