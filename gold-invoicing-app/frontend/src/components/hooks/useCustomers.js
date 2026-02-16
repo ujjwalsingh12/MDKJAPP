@@ -1,0 +1,45 @@
+import { useState, useEffect, useMemo } from 'react';
+import { fetchAll } from '../api';
+
+export const useCustomers = () => {
+  const [customers, setCustomers] = useState([]);
+  const [customerSearchTerm, setCustomerSearchTerm] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const loadCustomers = async () => {
+      setLoading(true);
+      try {
+        const response = await fetchAll('customer_details', {
+          page: 1,
+          page_size: 100
+        });
+        setCustomers(response.data || []);
+      } catch (err) {
+        console.error('Error loading customers:', err);
+        setError(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCustomers();
+  }, []);
+
+  const filteredCustomers = useMemo(() => {
+    if (!customerSearchTerm) return customers;
+    return customers.filter(customer =>
+      customer.name.toLowerCase().includes(customerSearchTerm.toLowerCase())
+    );
+  }, [customerSearchTerm, customers]);
+
+  return {
+    customers,
+    filteredCustomers,
+    customerSearchTerm,
+    setCustomerSearchTerm,
+    loading,
+    error
+  };
+};

@@ -1,0 +1,48 @@
+// Store configuration and constants
+export const storeInfo = {
+  storeName: 'Rajsi Art Jewels',
+  storeAddress: '381/5A/5D, Meerapur, Prayagraj, Uttar Pradesh 211003',
+  phone: '+91-9519568171',
+  email: 'rajsiartjewel@gmail.com',
+  gstin: '09GXHPS8208A1Z9',
+  thankYouMessage: 'Thank you for choosing Rajsi!'
+};
+
+export const DEFAULT_TAX_RATES = {
+  cgst: 1.5,
+  sgst: 1.5,
+  igst: 0
+};
+
+export const DEFAULT_HALLMARKING = {
+  charges: 45.00,
+  pieces: 0,
+  cgst: 9.0,
+  sgst: 9.0
+};
+
+export const DEFAULT_ITEM = {
+  id: null,
+  description: 'New Gold Ornaments',
+  hsnSac: '7113',
+  purity: '18 CT',
+  weight: 0,
+  rate: 7200.00,
+  amount: 0,
+  isEditing: true
+};
+
+export const generateBillNumber = () => {
+  const currentYear = new Date().getFullYear();
+  const lastTwoDigits = currentYear.toString().slice(-2);
+  const prevYear = (parseInt(lastTwoDigits) - 1).toString().padStart(2, '0');
+  return `RJ/${prevYear}-${lastTwoDigits}/001`;
+};
+
+export const getCurrentDate = () => {
+  return new Date().toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
+};
