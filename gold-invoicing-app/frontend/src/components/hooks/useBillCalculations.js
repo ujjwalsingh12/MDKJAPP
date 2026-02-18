@@ -13,15 +13,15 @@ export const useBillCalculations = (items, taxRates, hallmarking) => {
     const hallmarkingCgstAmount = (hallmarkingTotal * hallmarking.cgst) / 100;
     const hallmarkingSgstAmount = (hallmarkingTotal * hallmarking.sgst) / 100;
 
-    const subtotal = 
-      totalTaxable + 
-      cgstAmount + 
-      sgstAmount + 
-      igstAmount + 
-      hallmarkingTotal + 
-      hallmarkingCgstAmount + 
+    const subtotal =
+      totalTaxable +
+      cgstAmount +
+      sgstAmount +
+      igstAmount +
+      hallmarkingTotal +
+      hallmarkingCgstAmount +
       hallmarkingSgstAmount;
-    
+
     const roundOff = Math.round(subtotal) - subtotal;
     const grandTotal = Math.round(subtotal);
 

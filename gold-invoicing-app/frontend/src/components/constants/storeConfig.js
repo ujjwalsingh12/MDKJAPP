@@ -23,11 +23,11 @@ export const DEFAULT_HALLMARKING = {
 
 export const DEFAULT_ITEM = {
   id: null,
-  description: 'New Gold Ornaments',
-  hsnSac: '7113',
+  description: 'Imitation Jewellery / ',
+  hsnSac: '711790',
   purity: '18 CT',
-  weight: 0,
-  rate: 7200.00,
+  weight: 1,
+  rate: "",
   amount: 0,
   isEditing: true
 };

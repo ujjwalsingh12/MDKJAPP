@@ -1,4 +1,4 @@
-import { addRecord, insertUnifiedEntry } from '../api';
+import { addRecord, insertUnifiedEntry } from '../../api';
 
 export const useBillSubmit = (billHeader, items, taxRates, customers) => {
   const handleSubmitBill = async () => {
@@ -12,7 +12,7 @@ export const useBillSubmit = (billHeader, items, taxRates, customers) => {
       const confirmCreate = window.confirm(
         'The GSTIN provided does not exist in the database. Do you want to create a new customer?'
       );
-      
+
       if (!confirmCreate) return;
 
       try {

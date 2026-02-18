@@ -28,7 +28,11 @@ const BillInfo = ({ billHeader }) => {
           <strong>Bill No.:</strong> {billHeader.billNumber}
         </p>
         <p className="bill-metadata-line">
-          <strong>Date:</strong> {billHeader.date}
+          <strong>Date:</strong> {new Date(billHeader.date).toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+          }).replace(/ /g, ' ')}
         </p>
       </div>
     </div>
