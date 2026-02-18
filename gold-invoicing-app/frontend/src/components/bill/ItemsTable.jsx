@@ -1,7 +1,7 @@
 import React from 'react';
 import ItemRow from './ItemRow';
 import HallmarkingRow from './HallmarkingRow';
-import { DEFAULT_ITEM } from '../constants/storeConfig';
+import { DEFAULT_ITEM } from '../../constants/storeConfig';
 
 const ItemsTable = ({ items, setItems, selectedRowIndex, setSelectedRowIndex, hallmarking }) => {
   const handleItemChange = (rowIndex, field, value) => {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { fetchAll } from '../../api';
+import { fetchAll } from '../api';
 
 export const useCustomers = () => {
   const [customers, setCustomers] = useState([]);

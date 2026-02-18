@@ -19,9 +19,9 @@ const BillPreview = forwardRef(({
   return (
     <div ref={ref} className="bill-preview">
       <BillHeader storeInfo={storeInfo} />
-      
+
       <BillInfo billHeader={billHeader} />
-      
+
       <ItemsTable
         items={items}
         setItems={setItems}
@@ -29,13 +29,13 @@ const BillPreview = forwardRef(({
         setSelectedRowIndex={setSelectedRowIndex}
         hallmarking={hallmarking}
       />
-      
+
       <BillTotals
         calculations={calculations}
         taxRates={taxRates}
         hallmarking={hallmarking}
       />
-      
+
       <BillFooter
         calculations={calculations}
         storeInfo={storeInfo}

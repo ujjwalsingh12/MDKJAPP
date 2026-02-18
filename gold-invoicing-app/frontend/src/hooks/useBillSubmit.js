@@ -1,6 +1,6 @@
-import { addRecord, insertUnifiedEntry } from '../../api';
+import { addRecord, insertUnifiedEntry } from '../api';
 
-export const useBillSubmit = (billHeader, items, taxRates, customers) => {
+export const useBillSubmit = (billHeader, items, taxRates, customers, totals) => {
   const handleSubmitBill = async () => {
     // Validation - check if customer exists
     const customerExists = customers.some(
@@ -31,26 +31,26 @@ export const useBillSubmit = (billHeader, items, taxRates, customers) => {
       }
     }
 
-    // Prepare bill data
-    const billData = items.map(item => ({
+    // Prepare bill data using pre-computed totals
+    const billData = {
       entry_type: 'bill',
       gstin: billHeader.customerGstin || null,
       dated: billHeader.date,
       bank: false,
       bill_no: billHeader.billNumber || 'N/A',
-      wt: item.weight,
-      rate: item.rate,
-      cgst: ((item.amount * taxRates.cgst) / 100).toFixed(2),
-      sgst: ((item.amount * taxRates.sgst) / 100).toFixed(2),
-      igst: ((item.amount * taxRates.igst) / 100).toFixed(2),
-      weight: item.weight,
-      cash_amount: item.amount.toFixed(2),
+      wt: items[0]?.weight,
+      rate: items[0]?.rate,
+      cgst: totals.cgstAmount,
+      sgst: totals.sgstAmount,
+      igst: totals.igstAmount,
+      weight: items[0]?.weight,
+      cash_amount: totals.grandTotal,
       is_debit: true
-    }));
+    };
 
     try {
       console.log('Submitting bill data:', billData);
-      await insertUnifiedEntry(billData[0]);
+      await insertUnifiedEntry(billData);
       alert('Bill submitted successfully.');
     } catch (err) {
       console.error('Error submitting bill:', err);

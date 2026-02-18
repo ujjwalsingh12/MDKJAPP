@@ -1,13 +1,13 @@
 import React, { useRef } from 'react';
-import { useCustomers } from './hooks/useCustomers';
-import { useBillState } from './hooks/useBillState';
-import { useBillCalculations } from './hooks/useBillCalculations';
-import { useBillSubmit } from './hooks/useBillSubmit';
-import CustomerForm from './components/CustomerForm';
-import BillPreview from './components/BillPreview';
-import BillControls from './components/BillControls';
-import UsageInstructions from './components/UsageInstructions';
-import { storeInfo } from './constants/storeConfig';
+import { useCustomers } from '../hooks/useCustomers';
+import { useBillState } from '../hooks/useBillState';
+import { useBillCalculations } from '../hooks/useBillCalculations';
+import { useBillSubmit } from '../hooks/useBillSubmit';
+import CustomerForm from './bill/CustomerForm';
+import BillPreview from './bill/BillPreview';
+import BillControls from './bill/BillControls';
+import UsageInstructions from './bill/UsageInstructions';
+import { storeInfo } from '../constants/storeConfig';
 import './CreateBill.css';
 
 const CreateBill = () => {
@@ -33,7 +33,7 @@ const CreateBill = () => {
 
   const calculations = useBillCalculations(items, taxRates, hallmarking);
 
-  const { handleSubmitBill } = useBillSubmit(billHeader, items, taxRates, customers);
+  const { handleSubmitBill } = useBillSubmit(billHeader, items, taxRates, customers, calculations);
 
   // Handle customer selection
   const handleCustomerSelect = (customer) => {

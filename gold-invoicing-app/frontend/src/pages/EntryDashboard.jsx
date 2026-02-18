@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { insertUnifiedEntry } from '../api/index';
-import { useCustomers } from '../components/hooks/useCustomers';
+import { useCustomers } from '../hooks/useCustomers';
 import ViewTables from "../components/ViewTables/ViewTables"; // assumes you have a ViewTables component to display recent entries
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'; // Import Bootstrap JS for dropdowns and other components
 import './EntryDashboard.css'; // Custom styles for EntryDashboard

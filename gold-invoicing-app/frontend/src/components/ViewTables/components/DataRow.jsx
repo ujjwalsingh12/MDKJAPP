@@ -1,6 +1,6 @@
 import React from "react";
 import { formatFriendlyDate } from "../utils";
-import { getCustomerNameByGSTIN } from "../../common/utils.js";
+import { getCustomerNameByGSTIN } from "../utils";
 
 const DataRow = React.memo(function DataRow({
     row,

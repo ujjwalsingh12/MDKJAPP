@@ -317,6 +317,11 @@ export const buildApiParamsFromFilters = (tableLayout, appliedFilters) => {
     return apiParams;
 };
 
+export const getCustomerNameByGSTIN = (customers, gstin) => {
+    const customer = customers.find(c => c.gstin === gstin);
+    return customer?.name || null;
+};
+
 export const sanitizeApiParams = (p) => {
     const out = {};
     for (const [k, v] of Object.entries(p || {})) {

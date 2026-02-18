@@ -1,4 +1,4 @@
-import { toNum, isoDate, maxDate } from "./formatters";
+import { toNum, isoDate, maxDate } from "./calculations";
 
 export function computeJournalMetrics(entries) {
     let totalCredits = 0,

@@ -84,24 +84,24 @@ const BillControls = ({ taxRates, setTaxRates, hallmarking, setHallmarking, onSu
       {/* Action Buttons */}
       <div style={{ display: 'flex', alignSelf: 'center', alignItems: 'right', gap: '8px' }}>
         <button
-          style={{ 
-            ...buttonStyle, 
-            backgroundColor: '#ffc107', 
-            color: 'black', 
-            fontSize: '16px', 
-            padding: '12px 24px' 
+          style={{
+            ...buttonStyle,
+            backgroundColor: '#ffc107',
+            color: 'black',
+            fontSize: '16px',
+            padding: '12px 24px'
           }}
           onClick={onSubmit}
         >
           Submit Bill
         </button>
         <button
-          style={{ 
-            ...buttonStyle, 
-            backgroundColor: '#007bff', 
-            color: 'white', 
-            fontSize: '16px', 
-            padding: '12px 24px' 
+          style={{
+            ...buttonStyle,
+            backgroundColor: '#007bff',
+            color: 'white',
+            fontSize: '16px',
+            padding: '12px 24px'
           }}
           onClick={onPrint}
         >

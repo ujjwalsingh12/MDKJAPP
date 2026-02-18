@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatCurrency } from '../utils/calculations';
+import { formatCurrency } from '../../utils/calculations';
 
 const ItemRow = ({
   item,

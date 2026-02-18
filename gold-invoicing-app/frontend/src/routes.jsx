@@ -5,7 +5,6 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 
 import NavBar from './components/NavBar';
 
-import Dashboard from './pages/Dashboard';
 import Stock from './pages/Stock';
 import Bill from './pages/Bill';
 import Journal from './pages/Journal';
@@ -19,7 +18,7 @@ const AppRoutes = () => (
     <Router>
         <NavBar />
         <Routes>
-            <Route path="/" element={<Dashboard />} />
+            <Route path="/" element={<EntryDashboard />} />
             <Route path="/view/stock" element={<Stock />} />
             <Route path="/view/bill" element={<Bill />} />
             <Route path="/view/journal" element={<Journal />} />

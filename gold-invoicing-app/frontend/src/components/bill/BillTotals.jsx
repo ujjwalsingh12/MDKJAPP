@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatCurrency } from '../utils/calculations';
+import { formatCurrency } from '../../utils/calculations';
 
 const BillTotals = ({ calculations, taxRates, hallmarking }) => {
   return (
@@ -17,21 +17,21 @@ const BillTotals = ({ calculations, taxRates, hallmarking }) => {
                 ₹{formatCurrency(calculations.totalTaxable)}
               </td>
             </tr>
-            
+
             <tr>
               <td className="bill-totals-label">CGST {taxRates.cgst}%</td>
               <td className="bill-totals-value right-align">
                 ₹{formatCurrency(calculations.cgstAmount)}
               </td>
             </tr>
-            
+
             <tr>
               <td className="bill-totals-label">SGST {taxRates.sgst}%</td>
               <td className="bill-totals-value right-align">
                 ₹{formatCurrency(calculations.sgstAmount)}
               </td>
             </tr>
-            
+
             <tr>
               <td className="bill-totals-label">IGST {taxRates.igst}%</td>
               <td className="bill-totals-value right-align">
@@ -47,26 +47,26 @@ const BillTotals = ({ calculations, taxRates, hallmarking }) => {
                     ₹{formatCurrency(calculations.hallmarkingTotal)}
                   </td>
                 </tr>
-                
+
                 <tr>
                   <td className="bill-totals-label indent">CGST {hallmarking.cgst}%</td>
                   <td className="bill-totals-value right-align">
                     ₹{formatCurrency(calculations.hallmarkingCgstAmount)}
                   </td>
                 </tr>
-                
+
                 <tr>
                   <td className="bill-totals-label indent">SGST {hallmarking.sgst}%</td>
                   <td className="bill-totals-value right-align">
                     ₹{formatCurrency(calculations.hallmarkingSgstAmount)}
                   </td>
                 </tr>
-                
+
                 <tr>
                   <td className="bill-totals-label indent">IGST 0.0%</td>
                   <td className="bill-totals-value right-align">₹0.00</td>
                 </tr>
-                
+
                 <tr>
                   <td className="bill-totals-label">Round off</td>
                   <td className="bill-totals-value right-align">

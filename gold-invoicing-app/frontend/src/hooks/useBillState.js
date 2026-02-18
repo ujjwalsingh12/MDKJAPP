@@ -20,7 +20,7 @@ export const useBillState = () => {
   ]);
 
   const [taxRates, setTaxRates] = useState(DEFAULT_TAX_RATES);
-  
+
   const [hallmarking, setHallmarking] = useState(DEFAULT_HALLMARKING);
 
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
