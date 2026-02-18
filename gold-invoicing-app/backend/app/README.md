@@ -8,28 +8,26 @@ Contains all routes, services, and utilities for the Flask backend.
 
 ```
 app/
-├── __init__.py
-├── models.py
-├── _routes.py          (old/unused)
+├── __init__.py             ← app factory + blueprint registration
 ├── routes/
 │   ├── __init__.py
-│   ├── queries.py      ← main API routes (active)
-│   ├── entries.py      ← legacy routes (deprecated)
-│   └── customer.py     ← health check only
+│   ├── queries.py          ← main API routes (all active traffic)
+│   └── customer.py         ← health check only
 ├── services/
-│   ├── queries.py      ← core service logic (active)
-│   └── journal.py      ← old service (used only by deprecated entries_bp)
+│   ├── __init__.py
+│   └── queries.py          ← core service + DB logic
 └── utils/
-    └── converters.py   ← export utilities (CSV/Excel)
+    ├── __init__.py
+    └── converters.py       ← CSV/Excel export helpers
 ```
 
 ---
 
 ## `routes/`
 
-### `routes/queries.py` — Main API (Active)
+### `routes/queries.py` — Main API
 
-The primary API blueprint. All frontend traffic goes through here.
+The only active blueprint. All frontend traffic goes through here under the `/api/queries` prefix.
 
 **Endpoints:**
 
@@ -37,8 +35,8 @@ The primary API blueprint. All frontend traffic goes through here.
 |--------|------|---------|
 | GET | `/health` | Health check |
 | GET | `/<table>/all` | Fetch all rows from any table, paginated with filters |
-| GET | `/<table>/customer/<gstin>` | Fetch rows by GSTIN (legacy route, has bug — calls undefined `get_data_by_gstin`) |
-| POST | `/<table>/add` | Direct insert into any table (bypasses journal — use for `customer_details` etc.) |
+| GET | `/<table>/customer/<gstin>` | Fetch rows by GSTIN |
+| POST | `/<table>/add` | Direct insert into any table (used for `customer_details`) |
 | PUT | `/<table>/update/<id>` | Direct update by row ID |
 | DELETE | `/<table>/delete/<id>` | Direct delete by row ID |
 | POST | `/journal/entry` | **Insert a financial entry** (unified — bill/cash/stock/gold/remarks) |
@@ -57,23 +55,15 @@ The primary API blueprint. All frontend traffic goes through here.
 
 ---
 
-### `routes/entries.py` — Legacy (Deprecated)
-
-Old routes at `/entries/insert` and `/entries/delete`. Uses `db.session` (ORM) and calls `unified_insert_journal_entry` with the old signature that included `making_charge`, `wastage`, `discount`, `gold_weight`. These fields no longer exist in the active DB function.
-
-**Not used by any frontend component.** Kept for reference. Safe to remove eventually.
-
----
-
 ### `routes/customer.py` — Stub
 
-Only has `/customer/health` returning `{"status": "customer OK"}`. Customer CRUD goes through the generic `queries_bp` using the `customer_details` table name.
+Only has `/customer/health` returning `{"status": "customer OK"}`. Customer CRUD goes through `queries_bp` using the `customer_details` table name.
 
 ---
 
 ## `services/`
 
-### `services/queries.py` — Core Service Logic (Active)
+### `services/queries.py` — Core Service Logic
 
 All active business logic for DB operations.
 
@@ -83,7 +73,7 @@ All active business logic for DB operations.
 Fetches rows from any table with pagination, sorting, and dynamic WHERE clause. Uses pandas `read_sql` to convert results to dicts. Validates sort column against actual table columns before applying ORDER BY.
 
 #### `run_paginated_query(query, conn, params, page, page_size, sort_by, sort_order, allowed_sort_cols)`
-Generic pagination wrapper — adds `ORDER BY`, `LIMIT`, `OFFSET` to any SQL query and returns list of dicts. Handles NaN → None conversion (PostgreSQL NULL values can come back as NaN via pandas).
+Generic pagination wrapper — adds `ORDER BY`, `LIMIT`, `OFFSET` to any SQL query and returns list of dicts. Handles NaN → None conversion (PostgreSQL NULLs can come back as NaN via pandas).
 
 #### `insert_record(table_name, data)` / `update_record_by_id` / `delete_record_by_id`
 Generic CRUD using parameterized SQL. Used for direct table operations (e.g. inserting into `customer_details`).
@@ -100,27 +90,21 @@ SELECT * FROM public.unified_insert_journal_entry(
 Manages explicit `BEGIN` / `COMMIT` / `ROLLBACK`. Returns dict with `journal_ts`, `entry_type`, `entry_id`, `amount`, `remark_id`, `is_debit`.
 
 #### `unified_update_journal_entry(entry_type_or_data, ...)`
-Same pattern as insert but calls `public.unified_update_journal_entry(...)`. Requires `entry_id`. Date passed as string is coerced to `None` (update doesn't change date).
+Same pattern as insert but calls `public.unified_update_journal_entry(...)`. Requires `entry_id`. Date passed as string is coerced to `None` (updates don't change the date).
 
 #### `unified_delete_journal_entry(entry_type_or_data, ...)`
 Calls `public.unified_delete_journal_entry(p_entry_type, p_entry_id, p_remark_text)`. Optional `remark_text` for audit trail.
 
 #### `batch_insert_journal_entries(entry_list)`
-Loops through a list of entries. All share **one transaction** — if any entry fails, all roll back. Returns list of results or `failed_index` + error.
+Loops through a list of entries within **one shared transaction** — if any entry fails, all roll back. Returns list of results or `failed_index` + error.
 
 #### `get_table_schema(table_name)`
 Queries `information_schema.columns` to return column names, types, nullable, max length.
 
 #### `run_free_query(raw_query, page, page_size, sort_by, sort_order)`
-Executes any raw SQL (SELECT). Used by the password-protected `/free` endpoint. No write protection — depends on password gate in the route.
+Executes any raw SQL (SELECT only in practice). Used by the password-protected `/free` endpoint.
 
-> **Note:** This file contains many hundreds of lines of commented-out old implementations of `unified_insert_journal_entry`. These show the evolution from doing inserts directly in Python → to delegating to a PostgreSQL stored procedure. They are safe to ignore.
-
----
-
-### `services/journal.py` — Old Service (Deprecated)
-
-Used only by the deprecated `entries_bp`. Has `insert_entry()` and `delete_entry()` which call old DB functions with a different signature. Not relevant to current app flow.
+> **Note:** This file has many hundreds of lines of commented-out old implementations of `unified_insert_journal_entry`, showing the evolution from Python-level inserts to calling a PostgreSQL stored procedure. They can be safely ignored.
 
 ---
 
@@ -131,4 +115,4 @@ Utility functions for exporting DataFrames:
 - `df_to_csv(df)` → CSV string
 - `df_to_excel(df)` → Excel bytes
 
-Not connected to any route currently. Available for future export feature.
+Not connected to any route currently. Available for a future export feature.

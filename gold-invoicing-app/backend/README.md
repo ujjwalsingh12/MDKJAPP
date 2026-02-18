@@ -6,27 +6,36 @@ Python Flask application serving as the API layer between the React frontend and
 
 ---
 
-## File Index
+## How It Starts
 
-### Entry Point
+`FLASK_APP=wsgi.py` in `.env`. Flask runs `wsgi.py` → which calls `from app import create_app` → which executes `app/__init__.py`.
 
-#### `app.py`
-Flask **application factory**. Creates the Flask app, loads config from `Config`, initializes SQLAlchemy (`db.init_app`), and registers three blueprints:
-- `entries_bp` at `/entries`
-- `customer_bp` at `/customer`
-- `queries_bp` at root
-
-```python
-def create_app():
-    app = Flask(__name__)
-    app.config.from_object(Config)
-    db.init_app(app)
-    # register blueprints...
-    return app
+```
+wsgi.py → app/__init__.py → registers blueprints → Flask starts
 ```
 
+---
+
+## File Index
+
+### Entry Points
+
 #### `wsgi.py`
-Production WSGI entry point. Used by gunicorn in Docker: `gunicorn wsgi:app`.
+The only entry point. Imports `create_app` from the `app/` package and calls it.
+```python
+from app import create_app
+app = create_app()
+```
+
+#### `app/__init__.py`
+The actual application factory. Does everything:
+- Creates Flask app, loads `Config`
+- Enables **Flask-CORS** for all `/api/*` routes (so React on port 5173 can call Flask on 5003)
+- Calls `init_db(app)` to set up the database engine
+- Registers two active blueprints:
+  - `customer_bp` at `/api/customers`
+  - `queries_bp` at `/api/queries`
+- Defines a home route `/` returning a status message
 
 ---
 
@@ -46,12 +55,13 @@ Set these in `.env` before running.
 
 #### `db.py`
 Sets up the database connection layer. Defines:
-- `db` — Flask-SQLAlchemy instance (used for ORM in old routes)
+- `db` — Flask-SQLAlchemy instance
 - `engine` — raw SQLAlchemy engine (used by all active services)
 - `Session` — scoped session factory
+- `init_db(app)` — initializes engine and session bound to the app
 - `get_db_connection()` — returns a raw `engine.connect()` connection
 
-> **Note:** Most of the app uses `get_db_connection()` (raw engine) rather than `db.session` (ORM). This gives explicit transaction control via `conn.begin()` / `trans.commit()` / `trans.rollback()`.
+All service functions use `get_db_connection()` (raw engine) for explicit transaction control via `conn.begin()` / `trans.commit()` / `trans.rollback()`.
 
 ---
 
@@ -59,34 +69,16 @@ Sets up the database connection layer. Defines:
 
 See [app/README.md](app/README.md) for full details.
 
-#### `app/__init__.py`
-Package init. Enables **Flask-CORS** for all `/api/*` routes so the React dev server (port 5173) can talk to Flask (port 5003) without cross-origin errors. Also has a home endpoint returning a JSON status message.
-
-#### `app/models.py`
-Contains a stub `Invoice` SQLAlchemy model (not actively used). All actual data goes through raw SQL stored procedures. This file is a leftover placeholder.
-
----
-
-### Dev / Utility Scripts
-
-#### `tester.py`
-Ad-hoc testing/debug script. Not part of the production app.
-
-#### `create.py`
-Script for one-time DB setup tasks. Not part of the production app.
-
-#### `create_backend_docs.py`
-Script that auto-generates backend docs from source. Not part of the production app.
-
 ---
 
 ## Blueprints Summary
 
-| Blueprint | Prefix | Active? | Purpose |
-|-----------|--------|---------|---------|
-| `queries_bp` | `/` (no prefix) | Yes — main API | CRUD + journal entry operations |
-| `customer_bp` | `/customer` | Minimal — health check only | Was intended for customer ops; actual customer inserts go through `queries_bp` |
-| `entries_bp` | `/entries` | **Legacy/deprecated** | Old insert/delete routes; replaced by `queries_bp` journal routes |
+| Blueprint | Prefix | Purpose |
+|-----------|--------|---------|
+| `queries_bp` | `/api/queries` | Main API — all CRUD + journal entry operations |
+| `customer_bp` | `/api/customers` | Health check only (`/api/customers/health`) |
+
+Customer inserts/reads go through `queries_bp` using the `customer_details` table name dynamically.
 
 ---
 
@@ -99,4 +91,6 @@ DB_HOST=db
 DB_PORT=5432
 DB_NAME=gold_db
 SECRET_KEY=your-secret-key
+FLASK_APP=wsgi.py
+FLASK_ENV=development
 ```

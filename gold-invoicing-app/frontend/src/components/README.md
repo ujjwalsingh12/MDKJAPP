@@ -16,19 +16,14 @@ Also has:
 - Active route highlighting
 - Responsive collapse menu for mobile
 
-### `Sidebar.jsx`
-Side navigation component (likely legacy/unused — all navigation is through NavBar). Lists: Dashboard, Sales, Purchase, Stock, Bills, Receipt, CreateBill.
-
 ---
 
 ## Bill Creation System
 
-`CreateBill.jsx` is the main bill creation UI, split into many sub-components and custom hooks.
+`CreateBill.jsx` is the main bill creation UI, split into sub-components and custom hooks.
 
 ### `CreateBill.jsx`
-**Orchestrator component for bill creation.** Assembles the bill creation screen from:
-- 4 custom hooks for state + logic
-- 4 child components for UI
+**Orchestrator component for bill creation.** Assembles the bill creation screen from 4 custom hooks and 4 child components.
 
 **How it works:**
 1. `useCustomers` — fetches customer list, provides search/filter
@@ -92,72 +87,47 @@ Fetches all customers from `customer_details` table. Provides `customers`, `filt
 Manages all bill form state: bill header fields, items array, tax rates (cgst/sgst/igst %), hallmarking (on/off + amount), selected row index, customer dropdown visibility.
 
 #### `useBillCalculations.jsx`
-Pure computation hook. Given items, tax rates, and hallmarking, returns: item subtotals, tax amounts, hallmarking total, grand total. Recalculates on any dependency change.
+Pure computation hook. Given items, tax rates, and hallmarking, returns: item subtotals, tax amounts, hallmarking total, round-off, grand total, grand total in words. Recalculates on any dependency change.
 
 #### `useBillSubmit.jsx`
-Handles bill submission. Transforms bill state into the payload format expected by `/journal/entries` (batch endpoint). Submits and handles success/error.
-
----
-
-### `constants/storeConfig.js` (inside CreateBill)
-
-Stores static shop info (name, address, phone, GSTIN) used in the bill header. Edit this file to change shop details on printed bills.
+Handles bill submission. Auto-creates customer if GSTIN not found in `customer_details`. Transforms bill state into the payload for `/journal/entries` (batch endpoint). Submits and handles success/error.
 
 ---
 
 ## Data Table System
 
-Two versions exist — **ViewTables2 is the current version**. ViewTables (v1) is still used in `EntryDashboard` (not yet migrated).
+Two versions exist. **ViewTables (v1) is used by most pages. ViewTables2 is used only by Journal.jsx.** Eventual goal is to migrate everything to ViewTables2.
 
-### `ViewTables2/ViewTables2.jsx` — Current
+### `ViewTables/ViewTables.jsx` — Used by: Accounts, Bill, Stock, EntryDashboard, Summary
 Full-featured data table with:
 - Fetch from any table via `tableName` prop
-- Pagination
-- Sorting by column header click
-- Inline row editing (click a row to edit, save/cancel)
+- Pagination and sorting
+- Inline row editing (click to edit, save/cancel)
 - Delete with optional remark text
-- `SmartSearchBar` for live filtering
-- `FiltersPanel` for advanced filters
+- Smart search and filters panel
 - Print support
 
 **Sub-components:** `DataTable.jsx`, `DataRow.jsx`, `SmartSearchBar.jsx`, `FiltersPanel.jsx`
 
-**Hooks:**
-- `useTableData.jsx` — fetches and paginates data, handles refetch
-- `useRowEditing.jsx` — manages which row is in edit mode, tracks changes
-- `useCustomers.jsx` — loads customers for GSTIN lookup/display
-- `useTablePrint.jsx` — formats and triggers print
+**Hooks:** `useTableData.jsx`, `useRowEditing.jsx`, `useCustomers.jsx`, `useTablePrint.jsx`
 
-### `ViewTables/ViewTables.jsx` — Old Version (Still used in EntryDashboard)
-Similar structure to ViewTables2 but older implementation. Has the same sub-component layout. **Should be migrated to ViewTables2** eventually.
+### `ViewTables2/ViewTables2.jsx` — Used by: Journal.jsx only
+Newer implementation with the same feature set. Same sub-component and hook structure as v1.
+
+**Migration note:** All pages should eventually move to ViewTables2. EntryDashboard, Accounts, Bill, Stock, Summary are still on v1.
 
 ---
 
 ## Other Components
 
-### `DataTable.jsx`
-Generic data table component (top-level, not inside ViewTables). May be an earlier standalone version.
-
 ### `Summary.jsx`
-**Financial totals dashboard.** Shows aggregate metrics: total credits, debits, net balance, broken down by entry type and channel (bank/non-bank).
+Wraps `ViewTables` with the `bill_credit_summary` table. Displays the financial stock summary view at `/view/summary`.
 
 ### `CreateCustomer.jsx`
-Form for creating a new customer (name, phone, address, GSTIN). Calls `createCustomer()` from the API layer on submit.
+Form for creating a new customer (GSTIN required, name required, address/phone/email optional). Calls `createCustomer()` from the API layer on submit.
 
-### `Dashboardx.jsx`
-Experimental/alternate dashboard component. Not in active routes.
-
-### `Header.jsx`
-Generic page header component.
-
-### `styles.jsx`
-Shared inline style definitions.
-
-### `finance/FinCard.jsx`
-Card component for displaying a financial metric with label + value. Used in Summary and similar dashboards.
-
-### `finance/FinMetric.jsx`
-Single metric display: label + formatted value. Used inside FinCard.
+### `BillHeaderForm.jsx`
+Standalone bill header form component. Part of the older bill creation flow, may be superseded by the `CustomerForm` + `BillInfo` split inside `CreateBill`.
 
 ---
 

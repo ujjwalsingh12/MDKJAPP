@@ -12,9 +12,10 @@ This document maps every cross-layer dependency in the codebase. Use this before
 │   pages/  components/  api/index.jsx  utils/            │
 └───────────────────────┬─────────────────────────────────┘
                         │ HTTP (Axios) — port 5003
-                        │ JSON request/response
+                        │ /api/queries/* endpoints only
 ┌───────────────────────▼─────────────────────────────────┐
 │                    BACKEND (Flask)                       │
+│   wsgi.py → app/__init__.py                             │
 │   routes/queries.py → services/queries.py               │
 └───────────────────────┬─────────────────────────────────┘
                         │ SQLAlchemy — named params

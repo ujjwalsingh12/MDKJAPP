@@ -5,7 +5,7 @@ Each file is a full page rendered by a route in `routes.jsx`.
 ---
 
 ## `Dashboard.jsx`
-**Alias for `EntryDashboard`.** Just re-exports `EntryDashboard` as the default export. The `/` root route renders this. The old Dashboard code (with a card wrapper) is commented out.
+**Alias for `EntryDashboard`.** Just re-exports `EntryDashboard` as the default export. The `/` root route renders this.
 
 ---
 
@@ -33,7 +33,7 @@ This is the primary daily-use screen. The user:
 amount = wt × rate × (1 + (cgst + sgst + igst) / 100)
 ```
 
-**Note:** Uses old `ViewTables` (not `ViewTables2`) for the recent entries table.
+**Note:** Uses `ViewTables` (v1) for the recent entries table. Migration to ViewTables2 is pending.
 
 ---
 
@@ -71,8 +71,3 @@ View page for the `journal` table. Uses **ViewTables2** (the current version). S
 
 ## `CreateCustomerPage.jsx`
 Page wrapper around the `CreateCustomer` component. Renders the customer creation form at `/create-customer`.
-
----
-
-## `AddEntry.jsx`
-Older/alternate entry form. May be unused — `EntryDashboard` is the primary entry path now.
