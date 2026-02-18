@@ -28,10 +28,20 @@ export const useCustomers = () => {
   }, []);
 
   const filteredCustomers = useMemo(() => {
-    if (!customerSearchTerm) return customers;
-    return customers.filter(customer =>
-      customer.name.toLowerCase().includes(customerSearchTerm.toLowerCase())
-    );
+    const search = customerSearchTerm.trim().toLowerCase();
+    if (!search) return customers;
+
+    return customers.filter((customer) => {
+      const name = (customer.name || '').toLowerCase();
+      const phone = (customer.phone || '').toString();
+      const gstin = (customer.gstin || '').toLowerCase();
+
+      return (
+        name.includes(search) ||
+        phone.includes(search) ||
+        gstin.includes(search)
+      );
+    });
   }, [customerSearchTerm, customers]);
 
   return {

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { insertUnifiedEntry } from '../api/index';
-import { fetchAll } from '../api/index'; // assumes you have fetchAll API to get customers
+import { useCustomers } from '../components/hooks/useCustomers';
 import ViewTables from "../components/ViewTables/ViewTables"; // assumes you have a ViewTables component to display recent entries
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'; // Import Bootstrap JS for dropdowns and other components
 import './EntryDashboard.css'; // Custom styles for EntryDashboard
@@ -23,31 +23,9 @@ const EntryDashboard = () => {
         is_debit: false,
     });
 
-
-    const [customers, setCustomers] = useState([]);
-    const [customerSearchTerm, setCustomerSearchTerm] = useState('');
+    const { customers, filteredCustomers, customerSearchTerm, setCustomerSearchTerm } = useCustomers();
     const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
     const [selectedCustomer, setSelectedCustomer] = useState(null);
-
-    useEffect(() => {
-        const loadCustomers = async () => {
-            try {
-                const res = await fetchAll('customer_details', { page: 1, page_size: 100 });
-                setCustomers(res.data);
-            } catch (err) {
-                console.error('Failed to load customers:', err);
-            }
-        };
-        loadCustomers();
-    }, []);
-
-    const filteredCustomers = useMemo(() => {
-        if (!customerSearchTerm) return customers;
-        return customers.filter(c =>
-            c.name.toLowerCase().includes(customerSearchTerm.toLowerCase()) ||
-            c.phone?.includes(customerSearchTerm)
-        );
-    }, [customerSearchTerm, customers]);
 
     const handleCustomerSelect = (customer) => {
         setSelectedCustomer(customer);
