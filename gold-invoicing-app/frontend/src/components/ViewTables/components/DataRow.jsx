@@ -1,6 +1,36 @@
 import React from "react";
-import { formatFriendlyDate } from "../utils";
-import { getCustomerNameByGSTIN } from "../utils";
+import { formatFriendlyDate, getCustomerNameByGSTIN } from "../utils";
+
+const INR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
+const NUM = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+
+const CURRENCY_KEYS = new Set(["amount", "rate", "cgst", "sgst", "igst", "grand_total", "cgst_amount", "sgst_amount", "igst_amount", "hallmarking"]);
+const WEIGHT_KEYS   = new Set(["wt", "weight"]);
+
+const formatCell = (col, row, customers) => {
+    const v = row[col.key];
+
+    if (v === null || v === undefined) return "—";
+
+    if (col.type === "date") return formatFriendlyDate(v);
+
+    if (col.key === "gstin") {
+        const name = getCustomerNameByGSTIN(customers, v);
+        return name ? `${name} (${v})` : v;
+    }
+
+    if (typeof v === "boolean") return v ? "Yes" : "No";
+
+    if (col.type === "number") {
+        const n = parseFloat(v);
+        if (isNaN(n)) return v;
+        if (CURRENCY_KEYS.has(col.key)) return INR.format(n);
+        if (WEIGHT_KEYS.has(col.key))   return NUM.format(n);
+        return n.toLocaleString("en-IN");
+    }
+
+    return v;
+};
 
 const DataRow = React.memo(function DataRow({
     row,
@@ -16,47 +46,40 @@ const DataRow = React.memo(function DataRow({
 }) {
     return (
         <tr
-            className={`view-tables__row ${selectedRowIndex === rowIndex ? "view-tables__row--active" : ""}`}
+            className={`vt__tr ${selectedRowIndex === rowIndex ? "vt__tr--active" : ""}`}
             onMouseEnter={() => handleRowHover(rowIndex)}
         >
-            <td></td>
+            <td className="vt__td vt__td--id">{row.id ?? ""}</td>
 
-            {tableLayout.map((column) => (
-                <td key={column.key} className="view-tables__cell">
-                    {row.isEditing && column.editable ? (
+            {tableLayout.map((col) => (
+                <td key={col.key} className="vt__td">
+                    {row.isEditing && col.editable ? (
                         <input
-                            type={column.type === "number" ? "number" : column.type === "date" ? "date" : "text"}
-                            className="view-tables__input"
-                            value={row[column.key] || ""}
-                            onChange={(e) => handleCellChange(rowIndex, column.key, e.target.value)}
+                            type={col.type === "number" ? "number" : col.type === "date" ? "date" : "text"}
+                            className="vt__td-input"
+                            value={row[col.key] ?? ""}
+                            onChange={(e) => handleCellChange(rowIndex, col.key, e.target.value)}
                         />
-                    ) : column.type === "date" ? (
-                        formatFriendlyDate(row[column.key])
-                    ) : column.key === "gstin" ? (
-                        getCustomerNameByGSTIN(customers, row[column.key])
-                    ) : column.key === "amount" ? (
-                        new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(row[column.key] || 0)
                     ) : (
-                        row[column.key]
+                        formatCell(col, row, customers)
                     )}
                 </td>
             ))}
 
-            <td className="view-tables__cell">
-                <button
-                    className={`view-tables__button ${row.isEditing ? "view-tables__button--save" : "view-tables__button--edit"}`}
-                    onClick={() => (row.isEditing ? handleSaveClick(rowIndex) : handleEditClick(rowIndex))}
-                >
-                    {row.isEditing ? "Save" : "Edit"}
-                </button>
-            </td>
-
-            <td className="view-tables__cell">
-                {row.isEditing && (
-                    <button className="view-tables__button view-tables__button--cancel" onClick={() => handleCancelClick(rowIndex)}>
-                        Cancel
+            <td className="vt__td vt__no-print">
+                <div className="vt__row-actions">
+                    <button
+                        className={row.isEditing ? "vt__btn-save" : "vt__btn-edit"}
+                        onClick={() => row.isEditing ? handleSaveClick(rowIndex) : handleEditClick(rowIndex)}
+                    >
+                        {row.isEditing ? "Save" : "Edit"}
                     </button>
-                )}
+                    {row.isEditing && (
+                        <button className="vt__btn-cancel" onClick={() => handleCancelClick(rowIndex)}>
+                            Cancel
+                        </button>
+                    )}
+                </div>
             </td>
         </tr>
     );

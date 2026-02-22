@@ -1,13 +1,8 @@
 import React, { useMemo, useState, useCallback } from "react";
 import { check } from "../../api/index";
-import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "./ViewTables.css";
 
-import SmartSearchBar from "./components/SmartSearchBar";
 import DataTable from "./components/DataTable";
-import FiltersPanel from "./components/FiltersPanel";
-
 import { stableStringify } from "./utils";
 
 import { useCustomers } from "./hooks/useCustomers";
@@ -16,100 +11,37 @@ import { useTableData } from "./hooks/useTableData";
 import { useRowEditing } from "./hooks/useRowEditing";
 import { useTablePrint } from "./hooks/useTablePrint";
 
-const DEFAULT_PARAMS = {
-    page: 1,
-    page_size: 10,
-    sort_by: "id",
-    sort_order: "desc",
+const toYMD = (d) => {
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${d.getFullYear()}-${mm}-${dd}`;
 };
 
-/**
- * Type-aware empty filters that match the NEW FiltersPanel shapes:
- * - text:   { mode: "exact", value: "" }
- * - number: { min: "", max: "", inclusive: true }
- * - date:   { fromParts: {year:"",month:"",day:""}, toParts: {...}, from:"", to:"" }
- */
-const buildEmptyFilters = (tableLayout) => {
-    const empty = {};
-    (tableLayout || []).forEach((c) => {
-        if (c.type === "number") {
-            empty[c.key] = { min: "", max: "", inclusive: true };
-            return;
-        }
-        if (c.type === "date") {
-            empty[c.key] = {
-                fromParts: { year: "", month: "", day: "" },
-                toParts: { year: "", month: "", day: "" },
-                from: "",
-                to: "",
-            };
-            return;
-        }
-        empty[c.key] = { mode: "exact", value: "" };
-    });
-    return empty;
-};
+const PRESETS = [
+    { key: "today",     label: "Today" },
+    { key: "week",      label: "7 days" },
+    { key: "month",     label: "This month" },
+    { key: "prevmonth", label: "Last month" },
+    { key: "year",      label: "This year" },
+];
 
-/**
- * Normalize what FiltersPanel produces -> what your data layer likely expects.
- * Adjust this mapping if your backend expects different keys.
- *
- * Output here is conservative: uses {min,max} for number/date ranges,
- * and {op,value} for text.
- */
-const normalizeFiltersForApi = (layout, draft) => {
-    const out = {};
-
-    for (const col of layout || []) {
-        const f = draft?.[col.key] || {};
-
-        if (col.type === "date") {
-            // New FiltersPanel stores normalized strings on f.from/f.to
-            out[col.key] = {
-                min: f.from || "",
-                max: f.to || "",
-            };
-            continue;
-        }
-
-        if (col.type === "number") {
-            out[col.key] = {
-                min: f.min ?? "",
-                max: f.max ?? "",
-                // keep inclusive if your backend supports it; otherwise harmless extra
-                inclusive: f.inclusive ?? true,
-            };
-            continue;
-        }
-
-        // text
-        const mode = f.mode || "exact";
-        const value = f.value ?? "";
-
-        // If your backend ONLY supports exact, change everything to "=" here.
-        const opMap = {
-            exact: "=",
-            contains: "contains",
-            startsWith: "startsWith",
-            endsWith: "endsWith",
-        };
-
-        out[col.key] = { op: opMap[mode] || "=", value };
-    }
-
-    return out;
+const getPresetRange = (preset) => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (preset === "today")     return { from: toYMD(today), to: toYMD(today) };
+    if (preset === "week")      { const s = new Date(today); s.setDate(today.getDate() - 6); return { from: toYMD(s), to: toYMD(today) }; }
+    if (preset === "month")     return { from: toYMD(new Date(today.getFullYear(), today.getMonth(), 1)), to: toYMD(new Date(today.getFullYear(), today.getMonth() + 1, 0)) };
+    if (preset === "prevmonth") return { from: toYMD(new Date(today.getFullYear(), today.getMonth() - 1, 1)), to: toYMD(new Date(today.getFullYear(), today.getMonth(), 0)) };
+    if (preset === "year")      return { from: `${today.getFullYear()}-01-01`, to: `${today.getFullYear()}-12-31` };
+    return { from: "", to: "" };
 };
 
 const ViewTables = ({ tableName, initialParams = {} }) => {
-    const [smartQuery, setSmartQuery] = useState("");
+    const [searchQuery, setSearchQuery] = useState("");
+    const [dateFrom, setDateFrom] = useState("");
+    const [dateTo, setDateTo] = useState("");
 
-    // ✅ NEW: toggles for showing/hiding bars
-    const [showSearchBar, setShowSearchBar] = useState(false);
-    const [showFiltersBar, setShowFiltersBar] = useState(false);
-
-    // Stabilize initialParams so it doesn't trigger schema resets on every render
     const initialParamsKey = useMemo(() => stableStringify(initialParams), [initialParams]);
-
     const { customers } = useCustomers();
 
     const {
@@ -136,7 +68,6 @@ const ViewTables = ({ tableName, initialParams = {} }) => {
         error: dataError,
         setDataError,
         fetchData,
-        applySmartPatchAndFetch,
     } = useTableData({
         tableName,
         initialParams,
@@ -148,194 +79,197 @@ const ViewTables = ({ tableName, initialParams = {} }) => {
     });
 
     const { handleCellChange, handleEditClick, handleCancelClick, handleSaveClick } = useRowEditing({
-        tableName,
-        data,
-        setData,
-        sdata,
-        setSdata,
-        fetchData,
-        setError: setDataError,
-        checkFn: check,
+        tableName, data, setData, sdata, setSdata, fetchData,
+        setError: setDataError, checkFn: check,
     });
 
     const { handlePrint } = useTablePrint({ tableName });
 
     const error = schemaError || dataError;
 
-    // ------------------- UI handlers -------------------
-    const handleSort = useCallback(
-        (column) => {
-            setParams((prev) => ({
-                ...prev,
-                sort_by: column,
-                sort_order: prev.sort_by === column && prev.sort_order === "asc" ? "desc" : "asc",
-                page: 1,
-            }));
-        },
-        [setParams]
-    );
+    // ── Sort ──────────────────────────────────────────────────────────────────
+    const handleSort = useCallback((column) => {
+        setParams((prev) => ({
+            ...prev,
+            sort_by: column,
+            sort_order: prev.sort_by === column && prev.sort_order === "asc" ? "desc" : "asc",
+            page: 1,
+        }));
+    }, [setParams]);
 
+    // ── Pagination ────────────────────────────────────────────────────────────
     const handlePageChange = useCallback(
         (newPage) => setParams((prev) => ({ ...prev, page: Math.max(1, newPage) })),
         [setParams]
     );
 
-    const handlePageSizeChange = useCallback(
-        (e) => {
-            const newPageSize = parseInt(e.target.value, 10) || 10;
-            setParams((prev) => ({ ...prev, page_size: newPageSize, page: 1 }));
-        },
-        [setParams]
+    const handlePageSizeChange = useCallback((e) => {
+        setParams((prev) => ({ ...prev, page_size: parseInt(e.target.value, 10) || 10, page: 1 }));
+    }, [setParams]);
+
+    const handleRowHover = useCallback((i) => setSelectedRowIndex(i), [setSelectedRowIndex]);
+
+    // ── Date filter ───────────────────────────────────────────────────────────
+    const setDateParams = useCallback((from, to) => {
+        setParams((prev) => {
+            const next = { ...prev, page: 1 };
+            if (from) next.start_date = from; else delete next.start_date;
+            if (to)   next.end_date   = to;   else delete next.end_date;
+            return next;
+        });
+    }, [setParams]);
+
+    const handleDateFrom = (val) => { setDateFrom(val); setDateParams(val, dateTo); };
+    const handleDateTo   = (val) => { setDateTo(val);   setDateParams(dateFrom, val); };
+
+    const applyPreset = useCallback((preset) => {
+        const { from, to } = getPresetRange(preset);
+        setDateFrom(from);
+        setDateTo(to);
+        setDateParams(from, to);
+    }, [setDateParams]);
+
+    const clearDates = useCallback(() => {
+        setDateFrom("");
+        setDateTo("");
+        setDateParams("", "");
+    }, [setDateParams]);
+
+    // ── Client-side search (filters displayData only) ─────────────────────────
+    const displayData = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return data;
+        return data.filter((row) =>
+            tableLayout.some((col) => {
+                const v = row[col.key];
+                return v != null && String(v).toLowerCase().includes(q);
+            })
+        );
+    }, [data, searchQuery, tableLayout]);
+
+    const hasDated = useMemo(
+        () => tableLayout.some((c) => c.key === "dated" || c.key === "date"),
+        [tableLayout]
     );
 
-    const handleRowHover = useCallback((rowIndex) => setSelectedRowIndex(rowIndex), [setSelectedRowIndex]);
-
-    const handleDraftFilterChange = useCallback(
-        (colKey, nextVal) => {
-            setDraftFilters((prev) => ({ ...prev, [colKey]: nextVal }));
-        },
-        [setDraftFilters]
-    );
-
-    const applyFilters = useCallback(() => {
-        // ✅ key fix: normalize NEW filter shapes into what your data layer expects
-        const normalized = normalizeFiltersForApi(tableLayout, draftFilters);
-        setAppliedFilters(normalized);
-        setParams((prev) => ({ ...prev, page: 1 }));
-    }, [tableLayout, draftFilters, setAppliedFilters, setParams]);
-
-    const clearFilters = useCallback(() => {
-        // ✅ key fix: clear in NEW filter shape so UI + logic stay aligned
-        const emptyDraft = buildEmptyFilters(tableLayout);
-        setDraftFilters(emptyDraft);
-
-        // appliedFilters should be in normalized/API shape
-        const emptyApplied = normalizeFiltersForApi(tableLayout, emptyDraft);
-        setAppliedFilters(emptyApplied);
-
-        setParams((prev) => ({ ...prev, page: 1 }));
-    }, [tableLayout, setDraftFilters, setAppliedFilters, setParams]);
+    const isFiltered = dateFrom || dateTo;
 
     return (
-        <div className="vt-scope">
-            <div className="view-tables">
-                <h3 className="view-tables__title">Viewing Table: {tableName}</h3>
+        <div className="vt-scope vt">
 
-                {error && <div className="view-tables__alert view-tables__alert--error">{error}</div>}
+            {/* ── Toolbar ── */}
+            <div className="vt__toolbar">
 
-                <div className="view-tables__print-area">
-                    <div className="view-tables__print-header">MDKJ JEWELLERS</div>
+                {hasDated && (
+                    <div className="vt__date-group">
+                        <span className="vt__label">Date</span>
+                        <input
+                            type="date"
+                            className="vt__date-input"
+                            value={dateFrom}
+                            onChange={(e) => handleDateFrom(e.target.value)}
+                        />
+                        <span className="vt__date-sep">–</span>
+                        <input
+                            type="date"
+                            className="vt__date-input"
+                            value={dateTo}
+                            onChange={(e) => handleDateTo(e.target.value)}
+                        />
+                        <div className="vt__presets">
+                            {PRESETS.map((p) => (
+                                <button
+                                    key={p.key}
+                                    type="button"
+                                    className="vt__preset"
+                                    onClick={() => applyPreset(p.key)}
+                                >
+                                    {p.label}
+                                </button>
+                            ))}
+                            {isFiltered && (
+                                <button type="button" className="vt__preset vt__preset--clear" onClick={clearDates}>
+                                    ✕ Clear
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                )}
 
-                    {/* ✅ NEW: toggles + existing controls */}
-                    <div className="view-tables__controls">
-                        <button
-                            type="button"
-                            className="view-tables__button"
-                            onClick={() => setShowSearchBar((v) => !v)}
-                        >
-                            {showSearchBar ? "Hide Search" : "Show Search"}
-                        </button>
-
-                        <button
-                            type="button"
-                            className="view-tables__button"
-                            onClick={() => setShowFiltersBar((v) => !v)}
-                            style={{ marginLeft: 8 }}
-                        >
-                            {showFiltersBar ? "Hide Filters" : "Show Filters"}
-                        </button>
-
-                        <label className="view-tables__label" style={{ marginLeft: 12 }}>
-                            Page Size:
-                        </label>
-                        <select className="view-tables__select" value={params.page_size} onChange={handlePageSizeChange}>
-                            <option value={5}>5</option>
-                            <option value={10}>10</option>
-                            <option value={20}>20</option>
-                            <option value={50}>50</option>
-                        </select>
-
-                        <button type="button" className="view-tables__button" onClick={handlePrint} style={{ marginLeft: 12 }}>
-                            Print Table
-                        </button>
+                <div className="vt__bottom-row">
+                    <div className="vt__search-wrap">
+                        <span className="vt__search-icon">⌕</span>
+                        <input
+                            type="text"
+                            className="vt__search"
+                            placeholder={`Search in ${data.length} rows…`}
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                        {searchQuery && (
+                            <button className="vt__search-clear" onClick={() => setSearchQuery("")}>✕</button>
+                        )}
                     </div>
 
-                    {/* ✅ Conditionally render search */}
-                    {showSearchBar && (
-                        <SmartSearchBar
-                            tableLayout={tableLayout}
-                            customers={customers}
-                            data={data}
-                            value={smartQuery}
-                            onChangeValue={setSmartQuery}
-                            onApplyAndFetch={applySmartPatchAndFetch}
-                        />
-                    )}
-
-                    {/* ✅ Conditionally render filters */}
-                    {showFiltersBar && (
-                        <FiltersPanel
-                            layout={tableLayout}
-                            draft={draftFilters}
-                            onChange={handleDraftFilterChange}
-                            onApply={applyFilters}
-                            onClear={clearFilters}
-                        />
-                    )}
-
-                    <div style={{ position: "relative" }}>
-                        {loading && (
-                            <div
-                                style={{
-                                    position: "absolute",
-                                    inset: 0,
-                                    background: "rgba(255,255,255,0.55)",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    zIndex: 10,
-                                    pointerEvents: "none",
-                                }}
-                            >
-                                <div className="view-tables__loading">Loading...</div>
-                            </div>
-                        )}
-
-                        <div className="print-table-only">
-                            <DataTable
-                                data={data}
-                                handleCellChange={handleCellChange}
-                                handleEditClick={handleEditClick}
-                                handleSaveClick={handleSaveClick}
-                                handleCancelClick={handleCancelClick}
-                                tableLayout={tableLayout}
-                                handleSort={handleSort}
-                                params={params}
-                                handleRowHover={handleRowHover}
-                                selectedRowIndex={selectedRowIndex}
-                                customers={customers}
-                            />
-                        </div>
-
-                        <div className="view-tables__pagination">
-                            <button
-                                className="view-tables__button view-tables__button--prev"
-                                onClick={() => handlePageChange(params.page - 1)}
-                                disabled={params.page === 1}
-                            >
-                                Previous
-                            </button>
-                            <span className="view-tables__pagination-info">Page {params.page}</span>
-                            <button
-                                className="view-tables__button view-tables__button--next"
-                                onClick={() => handlePageChange(params.page + 1)}
-                                disabled={data.length < params.page_size}
-                            >
-                                Next
-                            </button>
-                        </div>
+                    <div className="vt__controls">
+                        <label className="vt__label">Rows</label>
+                        <select className="vt__select" value={params.page_size} onChange={handlePageSizeChange}>
+                            {[5, 10, 20, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
+                        </select>
+                        <button type="button" className="vt__btn" onClick={handlePrint} title="Print table">
+                            Print
+                        </button>
                     </div>
                 </div>
+            </div>
+
+            {error && <div className="vt__error">{error}</div>}
+
+            {/* ── Table ── */}
+            <div className="vt__table-wrap" style={{ position: "relative" }}>
+                {loading && (
+                    <div className="vt__loading-overlay">
+                        <div className="vt__spinner" />
+                    </div>
+                )}
+
+                <div className="print-table-only">
+                    <DataTable
+                        data={displayData}
+                        handleCellChange={handleCellChange}
+                        handleEditClick={handleEditClick}
+                        handleSaveClick={handleSaveClick}
+                        handleCancelClick={handleCancelClick}
+                        tableLayout={tableLayout}
+                        handleSort={handleSort}
+                        params={params}
+                        handleRowHover={handleRowHover}
+                        selectedRowIndex={selectedRowIndex}
+                        customers={customers}
+                    />
+                </div>
+            </div>
+
+            {/* ── Pagination ── */}
+            <div className="vt__pagination">
+                <button
+                    className="vt__btn"
+                    onClick={() => handlePageChange(params.page - 1)}
+                    disabled={params.page === 1}
+                >
+                    ← Prev
+                </button>
+                <span className="vt__page-info">Page {params.page}</span>
+                {displayData.length < data.length && (
+                    <span className="vt__badge">{displayData.length} / {data.length}</span>
+                )}
+                <button
+                    className="vt__btn"
+                    onClick={() => handlePageChange(params.page + 1)}
+                    disabled={data.length < params.page_size}
+                >
+                    Next →
+                </button>
             </div>
         </div>
     );

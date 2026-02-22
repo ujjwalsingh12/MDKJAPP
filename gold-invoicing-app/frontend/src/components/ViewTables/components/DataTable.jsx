@@ -14,34 +14,33 @@ const DataTable = React.memo(function DataTable({
     params,
     customers,
 }) {
-    return (
-        <table className="view-tables__table">
-            <thead className="view-tables">
-                <tr className="view-tables__header-row">
-                    <th className="view-tables__header-cell">ID</th>
+    if (!data.length) {
+        return <div className="vt__empty">No records found.</div>;
+    }
 
-                    {tableLayout.map((column) => (
+    return (
+        <table className="vt__table">
+            <thead>
+                <tr>
+                    <th className="vt__th">ID</th>
+                    {tableLayout.map((col) => (
                         <th
-                            key={column.key}
-                            className="view-tables__header-cell view-tables__header-cell--sortable"
-                            onClick={() => handleSort(column.key)}
-                            style={{ cursor: "pointer" }}
+                            key={col.key}
+                            className="vt__th vt__th--sort"
+                            onClick={() => handleSort(col.key)}
                         >
-                            {column.label}{" "}
-                            {params.sort_by === column.key
-                                ? params.sort_order === "asc"
-                                    ? "↑"
-                                    : "↓"
-                                : ""}
+                            {col.label}
+                            {params.sort_by === col.key && (
+                                <span style={{ marginLeft: 4, opacity: 0.6 }}>
+                                    {params.sort_order === "asc" ? "↑" : "↓"}
+                                </span>
+                            )}
                         </th>
                     ))}
-
-                    <th className="view-tables__header-cell view-tables__no-print">Edit</th>
-                    <th className="view-tables__header-cell view-tables__no-print">Cancel</th>
+                    <th className="vt__th vt__th--action vt__no-print">Actions</th>
                 </tr>
             </thead>
-
-            <tbody className="view-tables__body">
+            <tbody>
                 {data.map((row, rowIndex) => (
                     <DataRow
                         key={rowIndex}
