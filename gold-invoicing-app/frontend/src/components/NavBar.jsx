@@ -34,6 +34,7 @@ export default function NavBar() {
         { to: '/accounts', label: 'Accounts' }, // 6
         { to: '/create-customer', label: 'New Customer' }, // 7
         { to: '/view/Summary', label: 'Summary' }, // 8
+        { to: '/custom-view', label: 'Custom View' }, // 9
     ];
 
     useEffect(() => {

@@ -13,6 +13,7 @@ import EntryDashboard from './pages/EntryDashboard';
 import Accounts from './pages/Accounts';
 import Summary from './components/Summary';
 import CreateCustomerPage from './pages/CreateCustomerPage';
+import CustomView from './pages/CustomView';
 
 const AppRoutes = () => (
     <Router>
@@ -27,6 +28,7 @@ const AppRoutes = () => (
             <Route path="/accounts" element={<Accounts />} />
             <Route path="/create-customer" element={<CreateCustomerPage />} />
             <Route path="/view/summary" element={<Summary />} />
+            <Route path="/custom-view" element={<CustomView />} />
         </Routes>
     </Router>
 );
