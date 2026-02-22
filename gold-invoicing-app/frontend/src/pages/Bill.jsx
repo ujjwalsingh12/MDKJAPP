@@ -1,95 +1,364 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { fetchAll } from "../api";
-import ViewTables from "../components/ViewTables/ViewTables";
-import "./Bills.css"; // optional (you can reuse Accounts.css too)
-import "../pages/EntryDashboard.css"; // if you want same spacing / css-reset styles
+import { storeInfo } from "../constants/storeConfig";
+import { formatCurrency, convertToWords } from "../utils/calculations";
+import BillHeader from "../components/bill/BillHeader";
+import "./Bills.css";
+import "../components/CreateBill.css";
+
+const formatDate = (d) => {
+    if (!d) return "";
+    return new Date(d).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+    });
+};
 
 export default function Bills() {
-    const [bills, setBills] = useState([]);
-    const [overallMetrics, setOverallMetrics] = useState({
-        totalBills: 0,
-        totalBillAmount: 0,
-        uniqueCustomers: 0,
-    });
+    const [billDetails, setBillDetails] = useState([]);
+    const [customers, setCustomers] = useState({});
+    const [expandedBillNo, setExpandedBillNo] = useState(null);
+    const [printBill, setPrintBill] = useState(null);
 
-    // Load overall bills + metrics
     useEffect(() => {
-        const loadBills = async () => {
+        const load = async () => {
             try {
-                const res = await fetchAll("bill", { page: 1, page_size: 5000 });
-                const rows = res.data || [];
-                setBills(rows);
+                const [detailsRes, custRes] = await Promise.all([
+                    fetchAll("bill_details", { page: 1, page_size: 10000 }),
+                    fetchAll("customer_details", { page: 1, page_size: 10000 }),
+                ]);
+                const rows = detailsRes.data || [];
+                setBillDetails(rows);
 
-                // if your bill amount is wt * rate (no direct amount column in table)
-                const totalBillAmount = rows.reduce((sum, b) => {
-                    const wt = parseFloat(b.wt || 0);
-                    const rate = parseFloat(b.rate || 0);
-                    return sum + wt * rate;
-                }, 0);
-
-                const uniqueCustomers = new Set(rows.map((b) => (b.gstin || "").trim()).filter(Boolean)).size;
-
-                setOverallMetrics({
-                    totalBills: rows.length,
-                    totalBillAmount,
-                    uniqueCustomers,
+                const custMap = {};
+                (custRes.data || []).forEach((c) => {
+                    if (c.id != null) custMap[c.id] = c;
                 });
+                setCustomers(custMap);
             } catch (err) {
-                console.error("Failed to load bills:", err);
+                console.error("Failed to load bill details:", err);
             }
         };
-
-        loadBills();
+        load();
     }, []);
+
+    // Group bill_details rows by bill_no, sort newest first
+    const groupedBills = useMemo(() => {
+        const groups = {};
+        billDetails.forEach((row) => {
+            if (!groups[row.bill_no]) groups[row.bill_no] = [];
+            groups[row.bill_no].push(row);
+        });
+
+        return Object.entries(groups)
+            .map(([bill_no, rows]) => {
+                const first = rows[0];
+                const cust = first.cust_id != null ? customers[first.cust_id] : null;
+                return {
+                    bill_no,
+                    dated: first.dated,
+                    cust_id: first.cust_id,
+                    customerName: cust?.name || "Walk-in Customer",
+                    customerPhone: cust?.phone || "",
+                    customerGstin: cust?.gstin || "",
+                    customerAddress: cust?.address || "",
+                    customerEmail: cust?.email || "",
+                    grand_total: parseFloat(first.grand_total) || 0,
+                    cgst_amount: parseFloat(first.cgst_amount) || 0,
+                    sgst_amount: parseFloat(first.sgst_amount) || 0,
+                    igst_amount: parseFloat(first.igst_amount) || 0,
+                    hallmarking: parseFloat(first.hallmarking) || 0,
+                    items: rows,
+                };
+            })
+            .sort((a, b) => new Date(b.dated) - new Date(a.dated));
+    }, [billDetails, customers]);
+
+    const metrics = useMemo(() => ({
+        totalBills: groupedBills.length,
+        totalAmount: groupedBills.reduce((s, b) => s + b.grand_total, 0),
+        uniqueCustomers: new Set(groupedBills.map((b) => b.cust_id).filter(Boolean)).size,
+    }), [groupedBills]);
+
+    const handlePrint = (bill) => {
+        setPrintBill(bill);
+        setTimeout(() => window.print(), 100);
+    };
+
+    const taxableTotal = (bill) =>
+        bill.items.reduce((s, i) => s + (parseFloat(i.amount) || 0), 0);
 
     return (
         <div className="bills__page">
-            <div className="bills__header">
-                <h1 className="bills__title">Bills</h1>
-            </div>
 
-            {/* Section 1: Overall Metrics */}
-            <section className="bills__card">
-                <div className="bills__card-head">
-                    <h3 className="bills__card-title">Overall Metrics</h3>
-                </div>
+            {/* ── PRINT-ONLY AREA ── */}
+            {printBill && (
+                <div className="bills__print bill-preview">
+                    <BillHeader storeInfo={storeInfo} />
 
-                <div className="bills__metrics">
-                    <div className="bills__metric bills__metric--primary">
-                        <div className="bills__metric-label">Total Bills</div>
-                        <div className="bills__metric-value">{overallMetrics.totalBills}</div>
+                    <div className="bill-info">
+                        <div className="bill-customer">
+                            <h3 className="bill-section-title">Bill To:</h3>
+                            <p className="bill-customer-name">
+                                <strong>{printBill.customerName}</strong>
+                            </p>
+                            {printBill.customerPhone && (
+                                <p className="bill-customer-detail">Phone: {printBill.customerPhone}</p>
+                            )}
+                            {printBill.customerGstin && (
+                                <p className="bill-customer-detail">GSTIN: {printBill.customerGstin}</p>
+                            )}
+                            {printBill.customerAddress && (
+                                <p className="bill-customer-detail">{printBill.customerAddress}</p>
+                            )}
+                            {printBill.customerEmail && (
+                                <p className="bill-customer-detail">Email: {printBill.customerEmail}</p>
+                            )}
+                        </div>
+                        <div className="bill-metadata">
+                            <p className="bill-metadata-line">
+                                <strong>Bill No.:</strong> {printBill.bill_no}
+                            </p>
+                            <p className="bill-metadata-line">
+                                <strong>Date:</strong> {formatDate(printBill.dated)}
+                            </p>
+                        </div>
                     </div>
 
-                    <div className="bills__metric bills__metric--success">
-                        <div className="bills__metric-label">Unique Customers (GSTIN)</div>
-                        <div className="bills__metric-value">{overallMetrics.uniqueCustomers}</div>
+                    <table className="create-bill__table">
+                        <thead className="create-bill__table-head">
+                            <tr className="create-bill__table-row create-bill__table-row--header">
+                                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">S.No</th>
+                                <th className="create-bill__table-cell create-bill__table-cell--header">Description</th>
+                                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">HSN/SAC</th>
+                                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">Wt (g)</th>
+                                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--right">Rate (₹)</th>
+                                <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--right">Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody className="create-bill__table-body">
+                            {printBill.items.map((item, i) => (
+                                <tr key={item.id} className="create-bill__table-row">
+                                    <td className="create-bill__table-cell create-bill__table-cell--center">{i + 1}</td>
+                                    <td className="create-bill__table-cell">
+                                        {item.description}
+                                        {item.purity && (
+                                            <span style={{ display: "block", fontSize: "11px", color: "#666" }}>
+                                                Purity: {item.purity}
+                                            </span>
+                                        )}
+                                    </td>
+                                    <td className="create-bill__table-cell create-bill__table-cell--center">{item.hsn_sac}</td>
+                                    <td className="create-bill__table-cell create-bill__table-cell--center">
+                                        {parseFloat(item.weight || 0).toFixed(3)}
+                                    </td>
+                                    <td className="create-bill__table-cell create-bill__table-cell--right">
+                                        ₹{formatCurrency(item.rate)}
+                                    </td>
+                                    <td className="create-bill__table-cell create-bill__table-cell--right">
+                                        ₹{formatCurrency(item.amount)}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+
+                    <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "16px" }}>
+                        <div className="bill-totals-container">
+                            <table className="bill-totals-table">
+                                <tbody>
+                                    <tr>
+                                        <td className="bill-totals-label bold-cell">Total Taxable</td>
+                                        <td className="bill-totals-value right-align">₹{formatCurrency(taxableTotal(printBill))}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="bill-totals-label">CGST 1.5%</td>
+                                        <td className="bill-totals-value right-align">₹{formatCurrency(printBill.cgst_amount)}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="bill-totals-label">SGST 1.5%</td>
+                                        <td className="bill-totals-value right-align">₹{formatCurrency(printBill.sgst_amount)}</td>
+                                    </tr>
+                                    {printBill.igst_amount > 0 && (
+                                        <tr>
+                                            <td className="bill-totals-label">IGST</td>
+                                            <td className="bill-totals-value right-align">₹{formatCurrency(printBill.igst_amount)}</td>
+                                        </tr>
+                                    )}
+                                    {printBill.hallmarking > 0 && (
+                                        <tr>
+                                            <td className="bill-totals-label">Hallmarking</td>
+                                            <td className="bill-totals-value right-align">₹{formatCurrency(printBill.hallmarking)}</td>
+                                        </tr>
+                                    )}
+                                    <tr>
+                                        <td className="grand-total-label">Grand Total</td>
+                                        <td className="grand-total-value right-align">₹{formatCurrency(printBill.grand_total)}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
-                    <div className="bills__metric bills__metric--info">
-                        <div className="bills__metric-label">Total Bill Value (wt × rate)</div>
-                        <div className="bills__metric-value">
-                            ₹{overallMetrics.totalBillAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                    <div className="bottom-fixed">
+                        <div className="amount-in-words">
+                            <strong>Amount in word(s):</strong>
+                            <br />
+                            <span style={{ fontSize: "16px", fontWeight: "bold", color: "#333" }}>
+                                {convertToWords(Math.round(printBill.grand_total))}
+                            </span>
+                        </div>
+                        <div style={{ textAlign: "center", marginTop: "40px", color: "#666" }}>
+                            <p style={{ margin: 0, fontSize: "16px" }}>{storeInfo.thankYouMessage}</p>
+                            <p style={{ margin: 20, fontSize: "11px" }}>This is a computer generated bill</p>
                         </div>
                     </div>
                 </div>
-            </section>
+            )}
 
-            {/* Section 2: Bills Table */}
-            <section className="bills__card">
-                <div className="bills__card-head">
-                    <h3 className="bills__card-title">Bills Table</h3>
+            {/* ── SCREEN CONTENT ── */}
+            <div className="bills__page-screen">
+                <div className="bills__header">
+                    <h1 className="bills__title">Bills</h1>
                 </div>
 
-                <div className="bills__table-wrap">
-                    {/* Option A (recommended): let ViewTables fetch + paginate like your system already does */}
-                    <ViewTables tableName="bill" initialParams={{ page: 1, page_size: 1000 }} />
+                <section className="bills__card">
+                    <div className="bills__card-head">
+                        <h3 className="bills__card-title">Overview</h3>
+                    </div>
+                    <div className="bills__metrics">
+                        <div className="bills__metric bills__metric--primary">
+                            <div className="bills__metric-label">Total Bills</div>
+                            <div className="bills__metric-value">{metrics.totalBills}</div>
+                        </div>
+                        <div className="bills__metric bills__metric--success">
+                            <div className="bills__metric-label">Unique Customers</div>
+                            <div className="bills__metric-value">{metrics.uniqueCustomers}</div>
+                        </div>
+                        <div className="bills__metric bills__metric--info">
+                            <div className="bills__metric-label">Total Bill Value</div>
+                            <div className="bills__metric-value">
+                                ₹{metrics.totalAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
-                    {/* Option B (only if you want filtering to affect the table data):
-                       That needs ViewTables/DataTable to accept external rows.
-                       Right now ViewTables fetches internally, so the search above is only for your metrics list.
-                    */}
-                </div>
-            </section>
+                <section className="bills__card">
+                    <div className="bills__card-head">
+                        <h3 className="bills__card-title">Bill History</h3>
+                    </div>
+
+                    {groupedBills.length === 0 ? (
+                        <p style={{ color: "var(--acc-muted)", textAlign: "center", padding: "24px 0" }}>
+                            No bills found.
+                        </p>
+                    ) : (
+                        <div className="bills__history-list">
+                            {groupedBills.map((bill) => (
+                                <div key={bill.bill_no} className="bills__history-item">
+                                    <div
+                                        className="bills__history-header"
+                                        onClick={() =>
+                                            setExpandedBillNo((prev) =>
+                                                prev === bill.bill_no ? null : bill.bill_no
+                                            )
+                                        }
+                                    >
+                                        <div className="bills__history-info">
+                                            <span className="bills__history-billno">{bill.bill_no}</span>
+                                            <span className="bills__history-customer">{bill.customerName}</span>
+                                            <span className="bills__history-date">{formatDate(bill.dated)}</span>
+                                            <span className="bills__history-count">
+                                                {bill.items.length} item{bill.items.length !== 1 ? "s" : ""}
+                                            </span>
+                                        </div>
+                                        <div className="bills__history-actions">
+                                            <span className="bills__history-total">
+                                                ₹{formatCurrency(bill.grand_total)}
+                                            </span>
+                                            <button
+                                                className="bills__btn bills__btn--print"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handlePrint(bill);
+                                                }}
+                                            >
+                                                Print
+                                            </button>
+                                            <span className="bills__history-chevron">
+                                                {expandedBillNo === bill.bill_no ? "▲" : "▼"}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {expandedBillNo === bill.bill_no && (
+                                        <div className="bills__history-expand">
+                                            <table className="bills__items-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Description</th>
+                                                        <th>Purity</th>
+                                                        <th>HSN/SAC</th>
+                                                        <th className="r">Wt (g)</th>
+                                                        <th className="r">Rate (₹)</th>
+                                                        <th className="r">Amount (₹)</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {bill.items.map((item, i) => (
+                                                        <tr key={item.id}>
+                                                            <td>{i + 1}</td>
+                                                            <td>{item.description}</td>
+                                                            <td>{item.purity}</td>
+                                                            <td>{item.hsn_sac}</td>
+                                                            <td className="r">{parseFloat(item.weight || 0).toFixed(3)}</td>
+                                                            <td className="r">₹{formatCurrency(item.rate)}</td>
+                                                            <td className="r">₹{formatCurrency(item.amount)}</td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr className="bills__tfoot-sub">
+                                                        <td colSpan={6} className="r">Taxable Total</td>
+                                                        <td className="r">₹{formatCurrency(taxableTotal(bill))}</td>
+                                                    </tr>
+                                                    <tr className="bills__tfoot-sub">
+                                                        <td colSpan={6} className="r">CGST</td>
+                                                        <td className="r">₹{formatCurrency(bill.cgst_amount)}</td>
+                                                    </tr>
+                                                    <tr className="bills__tfoot-sub">
+                                                        <td colSpan={6} className="r">SGST</td>
+                                                        <td className="r">₹{formatCurrency(bill.sgst_amount)}</td>
+                                                    </tr>
+                                                    {bill.igst_amount > 0 && (
+                                                        <tr className="bills__tfoot-sub">
+                                                            <td colSpan={6} className="r">IGST</td>
+                                                            <td className="r">₹{formatCurrency(bill.igst_amount)}</td>
+                                                        </tr>
+                                                    )}
+                                                    {bill.hallmarking > 0 && (
+                                                        <tr className="bills__tfoot-sub">
+                                                            <td colSpan={6} className="r">Hallmarking</td>
+                                                            <td className="r">₹{formatCurrency(bill.hallmarking)}</td>
+                                                        </tr>
+                                                    )}
+                                                    <tr className="bills__tfoot-grand">
+                                                        <td colSpan={6} className="r">Grand Total</td>
+                                                        <td className="r">₹{formatCurrency(bill.grand_total)}</td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            </div>
         </div>
     );
 }
