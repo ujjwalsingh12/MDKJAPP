@@ -28,14 +28,16 @@ const CreateBill = () => {
     selectedRowIndex,
     setSelectedRowIndex,
     showCustomerDropdown,
-    setShowCustomerDropdown
+    setShowCustomerDropdown,
+    isNewCustomer,
+    setIsNewCustomer
   } = useBillState();
 
   const calculations = useBillCalculations(items, taxRates, hallmarking);
 
-  const { handleSubmitBill } = useBillSubmit(billHeader, items, taxRates, customers, calculations);
+  const { handleSubmitBill } = useBillSubmit(billHeader, items, taxRates, customers, calculations, isNewCustomer);
 
-  // Handle customer selection
+  // Handle customer selection from dropdown — resets new-customer mode
   const handleCustomerSelect = (customer) => {
     setBillHeader(prev => ({
       ...prev,
@@ -47,6 +49,7 @@ const CreateBill = () => {
     }));
     setCustomerSearchTerm(customer.name);
     setShowCustomerDropdown(false);
+    setIsNewCustomer(false);
   };
 
   // Handle customer search
@@ -54,6 +57,7 @@ const CreateBill = () => {
     setCustomerSearchTerm(value);
     setBillHeader(prev => ({ ...prev, customerName: value }));
     setShowCustomerDropdown(value.length > 0);
+    if (value.length === 0) setIsNewCustomer(false);
   };
 
   // Handle print
@@ -86,6 +90,11 @@ const CreateBill = () => {
           onCustomerSearch={handleCustomerSearch}
           onCustomerSelect={handleCustomerSelect}
           setShowCustomerDropdown={setShowCustomerDropdown}
+          isNewCustomer={isNewCustomer}
+          onCreateNewCustomer={() => {
+            setIsNewCustomer(true);
+            setShowCustomerDropdown(false);
+          }}
         />
 
         {/* Bill Preview */}

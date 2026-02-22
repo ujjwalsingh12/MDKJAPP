@@ -1654,3 +1654,172 @@ if __name__ == "__main__":
 #     finally:
 #         conn.close()
 
+
+def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
+    """
+    Inserts a complete multi-item bill in one transaction:
+    1. Resolves customer integer cust_id from customer_details (by gstin, if provided)
+    2. Inserts one row per item into bill_details
+    3. Inserts ONE consolidated row into the old bill table (for journal/ViewTables compat)
+    4. Inserts ONE row into journal with amount = grand_total
+    Returns { status, bill_id, journal_ts }
+    """
+    import logging
+    from datetime import datetime, date as date_type
+
+    logging.basicConfig(level=logging.INFO)
+
+    conn = get_db_connection()
+    if not conn:
+        return {"status": "error", "message": "Failed to get database connection"}
+
+    trans = conn.begin()
+    try:
+        gstin = bill_header.get("customerGstin") or None
+        bill_no = bill_header.get("billNumber") or "N/A"
+        is_debit = bool(bill_header.get("isDebit", True))
+        bank = bool(bill_header.get("bank", False))
+
+        # Parse date — accept YYYY-MM-DD or today as fallback
+        dated_raw = bill_header.get("date")
+        if isinstance(dated_raw, str) and dated_raw:
+            try:
+                dated = datetime.strptime(dated_raw, "%Y-%m-%d").date()
+            except ValueError:
+                dated = date_type.today()
+        else:
+            dated = date_type.today()
+
+        grand_total = float(totals.get("grandTotal", 0) or 0)
+        cgst_amount = float(totals.get("cgstAmount", 0) or 0)
+        sgst_amount = float(totals.get("sgstAmount", 0) or 0)
+        igst_amount = float(totals.get("igstAmount", 0) or 0)
+        hallmarking_total = float(totals.get("hallmarkingTotal", 0) or 0)
+
+        # Step 1: Resolve cust_id from customer_details (by gstin)
+        cust_id = None
+        if gstin:
+            row = conn.execute(
+                text("SELECT id FROM customer_details WHERE gstin = :gstin LIMIT 1"),
+                {"gstin": gstin}
+            ).fetchone()
+            if row:
+                cust_id = row[0]
+
+        # Step 2: Insert each item into bill_details
+        for item in items:
+            weight = float(item.get("weight", 0) or 0)
+            rate = float(item.get("rate", 0) or 0)
+            amount = float(item.get("amount", 0) or 0)
+            conn.execute(
+                text("""
+                    INSERT INTO bill_details
+                        (bill_no, cust_id, dated, description, hsn_sac, purity,
+                         weight, rate, amount,
+                         cgst_rate, sgst_rate, igst_rate,
+                         cgst_amount, sgst_amount, igst_amount,
+                         grand_total, hallmarking, is_debit, bank)
+                    VALUES
+                        (:bill_no, :cust_id, :dated, :description, :hsn_sac, :purity,
+                         :weight, :rate, :amount,
+                         :cgst_rate, :sgst_rate, :igst_rate,
+                         :cgst_amount, :sgst_amount, :igst_amount,
+                         :grand_total, :hallmarking, :is_debit, :bank)
+                """),
+                {
+                    "bill_no": bill_no,
+                    "cust_id": cust_id,
+                    "dated": dated,
+                    "description": item.get("description"),
+                    "hsn_sac": item.get("hsnSac"),
+                    "purity": item.get("purity"),
+                    "weight": weight,
+                    "rate": rate,
+                    "amount": amount,
+                    "cgst_rate": float(item.get("cgst_rate", 0) or 0),
+                    "sgst_rate": float(item.get("sgst_rate", 0) or 0),
+                    "igst_rate": float(item.get("igst_rate", 0) or 0),
+                    "cgst_amount": cgst_amount,
+                    "sgst_amount": sgst_amount,
+                    "igst_amount": igst_amount,
+                    "grand_total": grand_total,
+                    "hallmarking": hallmarking_total,
+                    "is_debit": is_debit,
+                    "bank": bank,
+                }
+            )
+
+        # Step 3: Consolidated insert into old bill table
+        # Set wt = sum of weights (min 1.0), rate = grand_total / wt so wt*rate = grand_total
+        total_wt = sum(float(i.get("weight", 0) or 0) for i in items)
+        if total_wt <= 0:
+            total_wt = 1.0
+        consolidated_rate = round(grand_total / total_wt, 2)
+        first_purity = next((i.get("purity") for i in items if i.get("purity")), "MIXED")
+
+        bill_row = conn.execute(
+            text("""
+                INSERT INTO bill
+                    (bill_no, gstin, purity, wt, rate, cgst, sgst, igst, dated, bank, is_debit)
+                VALUES
+                    (:bill_no, :gstin, :purity, :wt, :rate, :cgst, :sgst, :igst, :dated, :bank, :is_debit)
+                RETURNING id
+            """),
+            {
+                "bill_no": bill_no,
+                "gstin": gstin,
+                "purity": first_purity,
+                "wt": total_wt,
+                "rate": consolidated_rate,
+                "cgst": cgst_amount,
+                "sgst": sgst_amount,
+                "igst": igst_amount,
+                "dated": dated,
+                "bank": bank,
+                "is_debit": is_debit,
+            }
+        )
+        bill_id = bill_row.fetchone()[0]
+
+        # Step 4: Insert into journal
+        journal_row = conn.execute(
+            text("""
+                INSERT INTO journal
+                    (gstin, entry_type, entry_id, amount, dated, bank, is_debit)
+                VALUES
+                    (:gstin, 'bill', :entry_id, :amount, :dated, :bank, :is_debit)
+                RETURNING id
+            """),
+            {
+                "gstin": gstin,
+                "entry_id": bill_id,
+                "amount": grand_total,
+                "dated": dated,
+                "bank": bank,
+                "is_debit": is_debit,
+            }
+        )
+        journal_ts = journal_row.fetchone()[0]
+
+        trans.commit()
+        logging.info(f"insert_full_bill committed: bill_id={bill_id}, journal_ts={journal_ts}")
+        return {
+            "status": "success",
+            "bill_id": bill_id,
+            "journal_ts": str(journal_ts),
+            "grand_total": grand_total,
+        }
+
+    except Exception as e:
+        try:
+            trans.rollback()
+        except Exception:
+            pass
+        logging.error(f"insert_full_bill failed: {e}", exc_info=True)
+        return {"status": "error", "message": str(e)}
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+

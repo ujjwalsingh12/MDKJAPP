@@ -11,7 +11,8 @@ from app.services.queries import (
     unified_update_journal_entry,
     unified_delete_journal_entry,
     run_free_query,
-    get_table_schema
+    get_table_schema,
+    insert_full_bill
 )
 
 queries_bp = Blueprint("queries_bp", __name__)
@@ -224,6 +225,30 @@ def execute_free_query():
 
         results = run_free_query(raw_query, page, page_size, sort_by, sort_order)
         return jsonify({"status": "success", "data": results})
+
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@queries_bp.route("/bill/submit", methods=["POST"])
+def submit_full_bill():
+    """
+    Submits a complete multi-item bill.
+    Inserts all items into bill_details, one consolidated row into bill,
+    and one journal entry — all in a single transaction.
+    """
+    try:
+        data = request.json
+        bill_header = data.get("bill_header", {})
+        items = data.get("items", [])
+        totals = data.get("totals", {})
+
+        if not items:
+            return jsonify({"status": "error", "message": "No items provided"}), 400
+
+        result = insert_full_bill(bill_header, items, totals)
+        status_code = 200 if result.get("status") == "success" else 500
+        return jsonify(result), status_code
 
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500

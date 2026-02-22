@@ -79,3 +79,7 @@ export const deleteRecord = (table, id, remark_text = null) =>
 export const createCustomer = async (customerData) => {
     return axios.post(`${API_BASE}/customer_details/add`, customerData);
 };
+
+// Submit a full multi-item bill (stores to bill_details + consolidated bill + journal)
+export const submitBill = (billHeader, items, totals) =>
+    axios.post(`${API_BASE}/bill/submit`, { bill_header: billHeader, items, totals });

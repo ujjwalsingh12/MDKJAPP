@@ -1,20 +1,10 @@
-import { addRecord, insertUnifiedEntry } from '../api';
+import { addRecord, submitBill } from '../api';
 
-export const useBillSubmit = (billHeader, items, taxRates, customers, totals) => {
+export const useBillSubmit = (billHeader, items, taxRates, customers, totals, isNewCustomer) => {
   const handleSubmitBill = async () => {
-    // Validation - check if customer exists
-    const customerExists = customers.some(
-      customer => customer.gstin === billHeader.customerGstin
-    );
-
-    // If customer doesn't exist but GSTIN is provided, ask to create
-    if (!customerExists && billHeader.customerGstin) {
-      const confirmCreate = window.confirm(
-        'The GSTIN provided does not exist in the database. Do you want to create a new customer?'
-      );
-
-      if (!confirmCreate) return;
-
+    // If user toggled "create new customer" and a GSTIN was provided, create customer first.
+    // GSTIN is required since it's the customer_details PK.
+    if (isNewCustomer && billHeader.customerGstin) {
       try {
         await addRecord('customer_details', {
           name: billHeader.customerName,
@@ -23,38 +13,33 @@ export const useBillSubmit = (billHeader, items, taxRates, customers, totals) =>
           email: billHeader.customerEmail,
           gstin: billHeader.customerGstin
         });
-        alert('New customer created successfully.');
       } catch (err) {
         console.error('Error creating customer:', err);
-        alert('Failed to create new customer.');
+        alert('Failed to create new customer. Bill not submitted.');
         return;
       }
     }
 
-    // Prepare bill data using pre-computed totals
-    const billData = {
-      entry_type: 'bill',
-      gstin: billHeader.customerGstin || null,
-      dated: billHeader.date,
-      bank: false,
-      bill_no: billHeader.billNumber || 'N/A',
-      wt: items[0]?.weight,
-      rate: items[0]?.rate,
-      cgst: totals.cgstAmount,
-      sgst: totals.sgstAmount,
-      igst: totals.igstAmount,
-      weight: items[0]?.weight,
-      cash_amount: totals.grandTotal,
-      is_debit: true
+    // Convert all string amounts to numbers (toFixed(2) returns strings)
+    const numTotals = {
+      cgstAmount:      parseFloat(totals.cgstAmount)      || 0,
+      sgstAmount:      parseFloat(totals.sgstAmount)      || 0,
+      igstAmount:      parseFloat(totals.igstAmount)      || 0,
+      grandTotal:      parseFloat(totals.grandTotal)      || 0,
+      hallmarkingTotal: parseFloat(totals.hallmarkingTotal) || 0,
     };
 
     try {
-      console.log('Submitting bill data:', billData);
-      await insertUnifiedEntry(billData);
-      alert('Bill submitted successfully.');
+      const response = await submitBill(billHeader, items, numTotals);
+      if (response.data?.status === 'success') {
+        alert('Bill submitted successfully.');
+      } else {
+        alert(`Bill submission failed: ${response.data?.message || 'Unknown error'}`);
+      }
     } catch (err) {
       console.error('Error submitting bill:', err);
-      alert('Failed to submit bill.');
+      const msg = err.response?.data?.message || err.message || 'Unknown error';
+      alert(`Failed to submit bill: ${msg}`);
     }
   };
 

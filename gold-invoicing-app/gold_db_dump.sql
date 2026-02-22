@@ -209,7 +209,7 @@ ALTER FUNCTION public.unified_delete_journal_entry(p_entry_type character varyin
 -- Name: unified_insert_journal_entry(character varying, character varying, boolean, date, boolean, text, text, text, numeric, numeric, numeric, numeric, numeric, numeric, numeric); Type: FUNCTION; Schema: public; Owner: postgres
 --
 
-CREATE FUNCTION public.unified_insert_journal_entry(p_entry_type character varying, p_gstin character varying, p_is_debit boolean, p_dated date DEFAULT CURRENT_DATE, p_bank boolean DEFAULT false, p_remark_text text DEFAULT NULL::text, p_bill_no text DEFAULT NULL::text, p_purity text DEFAULT NULL::text, p_wt numeric DEFAULT NULL::numeric, p_rate numeric DEFAULT NULL::numeric, p_cgst numeric DEFAULT NULL::numeric, p_sgst numeric DEFAULT NULL::numeric, p_igst numeric DEFAULT NULL::numeric, p_weight numeric DEFAULT NULL::numeric, p_cash_amount numeric DEFAULT NULL::numeric) RETURNS TABLE(journal_ts timestamp without time zone, returned_entry_type character varying, returned_entry_id integer, returned_amount numeric, returned_remark_id integer, returned_is_debit boolean)
+CREATE FUNCTION public.unified_insert_journal_entry(p_entry_type character varying, p_gstin character varying DEFAULT NULL::character varying, p_is_debit boolean DEFAULT NULL::boolean, p_dated date DEFAULT CURRENT_DATE, p_bank boolean DEFAULT false, p_remark_text text DEFAULT NULL::text, p_bill_no text DEFAULT NULL::text, p_purity text DEFAULT NULL::text, p_wt numeric DEFAULT NULL::numeric, p_rate numeric DEFAULT NULL::numeric, p_cgst numeric DEFAULT NULL::numeric, p_sgst numeric DEFAULT NULL::numeric, p_igst numeric DEFAULT NULL::numeric, p_weight numeric DEFAULT NULL::numeric, p_cash_amount numeric DEFAULT NULL::numeric) RETURNS TABLE(journal_ts timestamp without time zone, returned_entry_type character varying, returned_entry_id integer, returned_amount numeric, returned_remark_id integer, returned_is_debit boolean)
     LANGUAGE plpgsql
     AS $$
 DECLARE
@@ -236,9 +236,7 @@ BEGIN
         RAISE EXCEPTION 'entry_type cannot be null or empty';
     END IF;
     
-    IF p_gstin IS NULL OR TRIM(p_gstin) = '' THEN
-        RAISE EXCEPTION 'gstin cannot be null or empty';
-    END IF;
+    -- gstin is now optional: NULL gstin allowed for walk-in customers
     
     IF p_is_debit IS NULL THEN
         RAISE EXCEPTION 'is_debit cannot be null - must specify true for debit or false for credit';
@@ -454,7 +452,7 @@ END;
 $$;
 
 
-ALTER FUNCTION public.unified_insert_journal_entry(p_entry_type character varying, p_gstin character varying, p_is_debit boolean, p_dated date, p_bank boolean, p_remark_text text, p_bill_no text, p_purity text, p_wt numeric, p_rate numeric, p_cgst numeric, p_sgst numeric, p_igst numeric, p_weight numeric, p_cash_amount numeric) OWNER TO postgres;
+ALTER FUNCTION public.unified_insert_journal_entry(p_entry_type character varying, p_gstin character varying DEFAULT NULL::character varying, p_is_debit boolean DEFAULT NULL::boolean, p_dated date, p_bank boolean, p_remark_text text, p_bill_no text, p_purity text, p_wt numeric, p_rate numeric, p_cgst numeric, p_sgst numeric, p_igst numeric, p_weight numeric, p_cash_amount numeric) OWNER TO postgres;
 
 --
 -- Name: unified_update_journal_entry(character varying, integer, boolean, date, boolean, text, text, text, numeric, numeric, numeric, numeric, numeric, numeric, numeric, character varying); Type: FUNCTION; Schema: public; Owner: postgres
@@ -709,7 +707,7 @@ SET default_table_access_method = heap;
 CREATE TABLE public.bill (
     id integer NOT NULL,
     bill_no character varying(20) NOT NULL,
-    gstin character varying(15) NOT NULL,
+    gstin character varying(15),
     purity character varying(10) NOT NULL,
     wt numeric(10,3) NOT NULL,
     rate numeric(10,2) NOT NULL,
@@ -794,7 +792,7 @@ ALTER SEQUENCE public.bill_id_seq OWNED BY public.bill.id;
 CREATE TABLE public.cash (
     id integer NOT NULL,
     dated date NOT NULL,
-    gstin character varying(15) NOT NULL,
+    gstin character varying(15),
     amount numeric(12,2) DEFAULT 0,
     bank boolean DEFAULT false,
     is_debit boolean
@@ -834,7 +832,8 @@ CREATE TABLE public.customer_details (
     name character varying(100) NOT NULL,
     address text,
     phone character varying(15) DEFAULT NULL::character varying,
-    email character varying(100) DEFAULT NULL::character varying
+    email character varying(100) DEFAULT NULL::character varying,
+    id integer NOT NULL
 );
 
 
@@ -847,7 +846,7 @@ ALTER TABLE public.customer_details OWNER TO postgres;
 CREATE TABLE public.gold (
     id integer NOT NULL,
     dated date DEFAULT CURRENT_DATE NOT NULL,
-    gstin text NOT NULL,
+    gstin text,
     purity text NOT NULL,
     weight numeric DEFAULT 0,
     is_bank boolean DEFAULT false,
@@ -885,7 +884,7 @@ ALTER SEQUENCE public.gold_id_seq OWNED BY public.gold.id;
 
 CREATE TABLE public.journal (
     id timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    gstin character varying(15) NOT NULL,
+    gstin character varying(15),
     entry_type character varying(20) NOT NULL,
     amount numeric(12,2) DEFAULT 0,
     remark_id integer,
@@ -905,7 +904,7 @@ ALTER TABLE public.journal OWNER TO postgres;
 
 CREATE TABLE public.journal_entry (
     id timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    gstin text NOT NULL,
+    gstin text,
     entry_type text NOT NULL,
     amount numeric,
     remark_id text,
@@ -924,7 +923,7 @@ ALTER TABLE public.journal_entry OWNER TO postgres;
 
 CREATE TABLE public.remarks (
     remark_id integer NOT NULL,
-    gstin character varying(15) NOT NULL,
+    gstin character varying(15),
     remark text NOT NULL
 );
 
@@ -960,7 +959,7 @@ ALTER SEQUENCE public.remarks_remark_id_seq OWNED BY public.remarks.remark_id;
 CREATE TABLE public.stock (
     id integer NOT NULL,
     dated date DEFAULT CURRENT_DATE,
-    gstin character varying(15) NOT NULL,
+    gstin character varying(15),
     purity character varying(10) DEFAULT '75ct'::character varying NOT NULL,
     weight numeric(10,3) DEFAULT 0 NOT NULL,
     bank boolean DEFAULT false,
@@ -1307,27 +1306,52 @@ CREATE TRIGGER trg_update_bill_credit_summary AFTER INSERT ON public.bill FOR EA
 
 
 --
--- Name: bill bill_gstin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: customer_details customer_details_id_unique; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.bill
-    ADD CONSTRAINT bill_gstin_fkey FOREIGN KEY (gstin) REFERENCES public.customer_details(gstin);
+ALTER TABLE ONLY public.customer_details
+    ADD CONSTRAINT customer_details_id_unique UNIQUE (id);
 
-
---
--- Name: cash cash_gstin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.cash
-    ADD CONSTRAINT cash_gstin_fkey FOREIGN KEY (gstin) REFERENCES public.customer_details(gstin);
+CREATE SEQUENCE IF NOT EXISTS public.customer_details_id_seq START WITH 1 INCREMENT BY 1;
+ALTER TABLE ONLY public.customer_details ALTER COLUMN id SET DEFAULT nextval('public.customer_details_id_seq'::regclass);
 
 
 --
--- Name: journal journal_gstin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: bill_details; Type: TABLE; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.journal
-    ADD CONSTRAINT journal_gstin_fkey FOREIGN KEY (gstin) REFERENCES public.customer_details(gstin);
+CREATE TABLE public.bill_details (
+    id           integer NOT NULL,
+    bill_no      character varying(20) NOT NULL,
+    cust_id      integer,
+    dated        date DEFAULT CURRENT_DATE,
+    description  text,
+    hsn_sac      character varying(20),
+    purity       character varying(20),
+    weight       numeric(10,3) DEFAULT 0,
+    rate         numeric(10,2) DEFAULT 0,
+    amount       numeric(12,2) DEFAULT 0,
+    cgst_rate    numeric(5,2) DEFAULT 0,
+    sgst_rate    numeric(5,2) DEFAULT 0,
+    igst_rate    numeric(5,2) DEFAULT 0,
+    cgst_amount  numeric(10,2) DEFAULT 0,
+    sgst_amount  numeric(10,2) DEFAULT 0,
+    igst_amount  numeric(10,2) DEFAULT 0,
+    grand_total  numeric(12,2) DEFAULT 0,
+    hallmarking  numeric(10,2) DEFAULT 0,
+    is_debit     boolean DEFAULT true,
+    bank         boolean DEFAULT false,
+    created_at   timestamp without time zone DEFAULT now()
+);
+
+CREATE SEQUENCE IF NOT EXISTS public.bill_details_id_seq START WITH 1 INCREMENT BY 1;
+ALTER TABLE ONLY public.bill_details ALTER COLUMN id SET DEFAULT nextval('public.bill_details_id_seq'::regclass);
+
+ALTER TABLE ONLY public.bill_details
+    ADD CONSTRAINT bill_details_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.bill_details
+    ADD CONSTRAINT bill_details_cust_id_fkey FOREIGN KEY (cust_id) REFERENCES public.customer_details(id);
 
 
 --
@@ -1336,22 +1360,6 @@ ALTER TABLE ONLY public.journal
 
 ALTER TABLE ONLY public.journal
     ADD CONSTRAINT journal_remark_id_fkey FOREIGN KEY (remark_id) REFERENCES public.remarks(remark_id);
-
-
---
--- Name: remarks remarks_gstin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.remarks
-    ADD CONSTRAINT remarks_gstin_fkey FOREIGN KEY (gstin) REFERENCES public.customer_details(gstin);
-
-
---
--- Name: stock stock_gstin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.stock
-    ADD CONSTRAINT stock_gstin_fkey FOREIGN KEY (gstin) REFERENCES public.customer_details(gstin);
 
 
 --

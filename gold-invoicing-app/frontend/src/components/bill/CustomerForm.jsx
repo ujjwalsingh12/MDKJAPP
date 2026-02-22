@@ -8,7 +8,9 @@ const CustomerForm = ({
   showCustomerDropdown,
   onCustomerSearch,
   onCustomerSelect,
-  setShowCustomerDropdown
+  setShowCustomerDropdown,
+  isNewCustomer,
+  onCreateNewCustomer
 }) => {
   const handleHeaderChange = (field, value) => {
     setBillHeader(prev => ({ ...prev, [field]: value }));
@@ -20,7 +22,14 @@ const CustomerForm = ({
       <div className="create-bill__form-grid">
         {/* Customer Name with Search */}
         <div className="create-bill__form-group create-bill__form-group--relative">
-          <label className="create-bill__label">Customer Name:</label>
+          <label className="create-bill__label">
+            Customer Name:
+            {isNewCustomer && (
+              <span style={{ marginLeft: 8, color: '#2a7a2a', fontSize: '0.8em', fontWeight: 600 }}>
+                ✓ New customer will be created on submit
+              </span>
+            )}
+          </label>
           <input
             type="text"
             className="create-bill__input"
@@ -44,11 +53,20 @@ const CustomerForm = ({
                     <small>{customer.phone}</small>
                   </div>
                 ))
-              ) : (
-                <div className="create-bill__dropdown-item" style={{ color: '#888', fontStyle: 'italic' }}>
-                  No matching customers
-                </div>
-              )}
+              ) : customerSearchTerm.length > 0 ? (
+                <>
+                  <div className="create-bill__dropdown-item" style={{ color: '#888', fontStyle: 'italic' }}>
+                    No matching customers
+                  </div>
+                  <div
+                    className="create-bill__dropdown-item"
+                    style={{ color: '#2a7a2a', fontWeight: 600, cursor: 'pointer' }}
+                    onClick={onCreateNewCustomer}
+                  >
+                    + Create new customer
+                  </div>
+                </>
+              ) : null}
             </div>
           )}
         </div>
@@ -72,6 +90,7 @@ const CustomerForm = ({
             className="create-bill__input"
             value={billHeader.customerGstin || ''}
             onChange={(e) => handleHeaderChange('customerGstin', e.target.value)}
+            placeholder="Optional"
           />
         </div>
 

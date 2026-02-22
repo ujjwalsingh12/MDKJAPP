@@ -40,9 +40,5 @@ export const generateBillNumber = () => {
 };
 
 export const getCurrentDate = () => {
-  return new Date().toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric'
-  });
+  return new Date().toISOString().split('T')[0];
 };

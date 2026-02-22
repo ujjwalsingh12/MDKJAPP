@@ -30,9 +30,8 @@ const ItemRow = ({
 
   return (
     <tr
-      className={`create-bill__table-row ${
-        selectedRowIndex === rowIndex ? 'create-bill__table-row--highlight' : ''
-      } ${item.isEditing ? 'create-bill__is-editing' : ''}`}
+      className={`create-bill__table-row ${selectedRowIndex === rowIndex ? 'create-bill__table-row--highlight' : ''
+        } ${item.isEditing ? 'create-bill__is-editing' : ''}`}
       onMouseEnter={() => setSelectedRowIndex(rowIndex)}
       onMouseLeave={() => setSelectedRowIndex(null)}
     >
@@ -116,7 +115,7 @@ const ItemRow = ({
           />
         ) : (
           <span className="create-bill__editable-text" onClick={() => onEditClick(rowIndex)}>
-            ₹{item.rate.toFixed(2)}
+            ₹{item.rate}
           </span>
         )}
       </td>
@@ -148,9 +147,8 @@ const ItemRow = ({
       {/* Actions */}
       <td className="create-bill__table-cell create-bill__table-cell--center print-hide">
         <button
-          className={`create-bill__button ${
-            item.isEditing ? 'create-bill__button--save' : 'create-bill__button--edit'
-          }`}
+          className={`create-bill__button ${item.isEditing ? 'create-bill__button--save' : 'create-bill__button--edit'
+            }`}
           onClick={() => onEditClick(rowIndex)}
         >
           {item.isEditing ? 'Save' : 'Edit'}

@@ -25,6 +25,7 @@ export const useBillState = () => {
 
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
+  const [isNewCustomer, setIsNewCustomer] = useState(false);
 
   return {
     billHeader,
@@ -38,6 +39,8 @@ export const useBillState = () => {
     selectedRowIndex,
     setSelectedRowIndex,
     showCustomerDropdown,
-    setShowCustomerDropdown
+    setShowCustomerDropdown,
+    isNewCustomer,
+    setIsNewCustomer
   };
 };
