@@ -45,7 +45,8 @@ const CreateBill = () => {
       customerPhone: customer.phone,
       customerAddress: customer.address,
       customerEmail: customer.email,
-      customerGstin: customer.gstin || ''
+      customerGstin: customer.gstin || '',
+      customerCustId: customer.cust_id || ''
     }));
     setCustomerSearchTerm(customer.name);
     setShowCustomerDropdown(false);

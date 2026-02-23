@@ -33,7 +33,7 @@ export default function Bills() {
 
                 const custMap = {};
                 (custRes.data || []).forEach((c) => {
-                    if (c.id != null) custMap[c.id] = c;
+                    if (c.cust_id != null) custMap[c.cust_id] = c;
                 });
                 setCustomers(custMap);
             } catch (err) {

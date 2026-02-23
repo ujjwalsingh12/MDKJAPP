@@ -1607,10 +1607,10 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
         igst_amount = float(totals.get("igstAmount", 0) or 0)
         hallmarking_total = float(totals.get("hallmarkingTotal", 0) or 0)
 
-        # Step 1: Resolve cust_id from customer_details (by gstin)
-        # cust_id is now VARCHAR — equals gstin when gstin is set, else NAME-N format
-        cust_id = None
-        if gstin:
+        # Step 1: Resolve cust_id — prefer direct cust_id from frontend (works for
+        # GSTIN and non-GSTIN customers alike), fall back to gstin-based lookup.
+        cust_id = bill_header.get("customerCustId") or None
+        if not cust_id and gstin:
             row = conn.execute(
                 text("SELECT cust_id FROM customer_details WHERE gstin = :gstin LIMIT 1"),
                 {"gstin": gstin}
