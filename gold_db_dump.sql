@@ -1248,7 +1248,7 @@ SELECT pg_catalog.setval('public.bill_id_seq', 41, true);
 -- Name: cash_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.cash_id_seq', 55, true);
+SELECT pg_catalog.setval('public.cash_id_seq', 57, true);
 
 
 --
