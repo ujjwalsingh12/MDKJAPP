@@ -711,7 +711,8 @@ CREATE TABLE public.bill_details (
     is_debit boolean DEFAULT true,
     bank boolean DEFAULT false,
     created_at timestamp without time zone DEFAULT now(),
-    cust_id character varying(50)
+    cust_id character varying(50),
+    customer_name character varying(255)
 );
 
 
@@ -1070,6 +1071,10 @@ COPY public.bill (id, bill_no, gstin, purity, wt, rate, cgst_rate, sgst_rate, ig
 36	0	CASH	18CT	201.410	5000.00	0.00	0.00	0.00	2026-01-05	t	0	0	0	t	CASH
 35	0	CASH	18CT	201.410	4000.00	0.00	0.00	0.00	2026-01-05	t	0	0	0	f	CASH
 30	1/25-26	CASH	18 CT	5.300	6940.00	0.00	0.00	0.00	2025-04-07	f	0	0	0	t	CASH
+42	RJ/25-26/001	\N	18 CT	1.000	133.00	0.00	0.00	0.00	2026-02-23	f	1.94	1.94	0.0	t	\N
+43	RJ/25-26/002	\N	18 CT	1.000	1144.00	0.00	0.00	0.00	2026-02-23	f	16.66	16.66	0.0	t	\N
+44	RJ/25-26/SMOKETEST	\N	22K	5.000	7210.00	0.00	0.00	0.00	2026-02-23	f	525.0	525.0	0.0	t	\N
+45	RJ/25-26/SMOKETEST2	\N	22K	5.000	7210.00	0.00	0.00	0.00	2026-02-23	f	525.0	525.0	0.0	t	\N
 \.
 
 
@@ -1097,10 +1102,14 @@ COPY public.bill_credit_summary (id, purity, bank, total_weight, average_rate, l
 -- Data for Name: bill_details; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.bill_details (id, bill_no, dated, description, hsn_sac, purity, weight, rate, amount, cgst_rate, sgst_rate, igst_rate, cgst_amount, sgst_amount, igst_amount, grand_total, hallmarking, is_debit, bank, created_at, cust_id) FROM stdin;
-1	RJ/TEST/001	2026-02-23	Test Ring	711319	22 CT	5.500	6500.00	35750.00	0.00	0.00	0.00	536.25	536.25	0.00	36644.25	45.00	t	f	2026-02-22 20:22:46.795365	\N
-2	RJ/25-26/001	2026-02-22	Imitation Jewellery / 	711790	18 CT	1.000	32.00	32.00	0.00	0.00	0.00	0.48	0.48	0.00	33.00	0.00	t	f	2026-02-22 20:25:18.866733	27ABCDE1234F1Z5
-3	RJ/25-26/001	2026-02-22	Imitation Jewellery / 	711790	18 CT	1.000	12.00	12.00	0.00	0.00	0.00	0.18	0.18	0.00	12.00	0.00	t	f	2026-02-22 20:25:48.621218	27ABCDE1234F1Z5
+COPY public.bill_details (id, bill_no, dated, description, hsn_sac, purity, weight, rate, amount, cgst_rate, sgst_rate, igst_rate, cgst_amount, sgst_amount, igst_amount, grand_total, hallmarking, is_debit, bank, created_at, cust_id, customer_name) FROM stdin;
+1	RJ/TEST/001	2026-02-23	Test Ring	711319	22 CT	5.500	6500.00	35750.00	0.00	0.00	0.00	536.25	536.25	0.00	36644.25	45.00	t	f	2026-02-22 20:22:46.795365	\N	\N
+2	RJ/25-26/001	2026-02-22	Imitation Jewellery / 	711790	18 CT	1.000	32.00	32.00	0.00	0.00	0.00	0.48	0.48	0.00	33.00	0.00	t	f	2026-02-22 20:25:18.866733	27ABCDE1234F1Z5	\N
+3	RJ/25-26/001	2026-02-22	Imitation Jewellery / 	711790	18 CT	1.000	12.00	12.00	0.00	0.00	0.00	0.18	0.18	0.00	12.00	0.00	t	f	2026-02-22 20:25:48.621218	27ABCDE1234F1Z5	\N
+4	RJ/25-26/001	2026-02-23	Imitation Jewellery / 	711790	18 CT	1.000	129.00	129.00	0.00	0.00	0.00	1.94	1.94	0.00	133.00	0.00	t	f	2026-02-23 16:33:17.111978	\N	\N
+5	RJ/25-26/002	2026-02-23	Imitation Jewellery / 	711790	18 CT	1.000	1111.00	1111.00	0.00	0.00	0.00	16.66	16.66	0.00	1144.00	0.00	t	f	2026-02-23 16:39:20.058509	\N	\N
+6	RJ/25-26/SMOKETEST	2026-02-23	Gold Ring	7113	22K	5.000	7000.00	35000.00	0.00	0.00	0.00	525.00	525.00	0.00	36050.00	0.00	t	f	2026-02-23 16:44:08.444881	\N	\N
+7	RJ/25-26/SMOKETEST2	2026-02-23	Gold Ring	7113	22K	5.000	7000.00	35000.00	0.00	0.00	0.00	525.00	525.00	0.00	36050.00	0.00	t	f	2026-02-23 16:44:40.636776	\N	ram
 \.
 
 
@@ -1191,6 +1200,8 @@ COPY public.journal (id, gstin, entry_type, amount, remark_id, dated, bank, entr
 2026-01-05 15:15:27.185074	CASH	bill	805640.00	\N	2026-01-05	t	35	f	CASH
 2026-01-05 14:57:32.506112	CASH	stock	5.30	\N	2026-01-05	t	60	f	CASH
 2026-01-05 14:54:42.876054	CASH	bill	36782.00	\N	2025-04-07	f	30	t	CASH
+2026-02-23 16:33:17.111978	\N	bill	133.00	\N	2026-02-23	f	42	t	\N
+2026-02-23 16:39:20.058509	\N	bill	1144.00	\N	2026-02-23	f	43	t	\N
 \.
 
 
@@ -1234,21 +1245,21 @@ SELECT pg_catalog.setval('public.bill_credit_summary_id_seq', 28, true);
 -- Name: bill_details_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.bill_details_id_seq', 3, true);
+SELECT pg_catalog.setval('public.bill_details_id_seq', 7, true);
 
 
 --
 -- Name: bill_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.bill_id_seq', 41, true);
+SELECT pg_catalog.setval('public.bill_id_seq', 45, true);
 
 
 --
 -- Name: cash_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.cash_id_seq', 57, true);
+SELECT pg_catalog.setval('public.cash_id_seq', 58, true);
 
 
 --

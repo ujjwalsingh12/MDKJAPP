@@ -1619,6 +1619,7 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
                 cust_id = row[0]
 
         # Step 2: Insert each item into bill_details
+        customer_name = bill_header.get("customerName") or None
         for item in items:
             weight = float(item.get("weight", 0) or 0)
             rate = float(item.get("rate", 0) or 0)
@@ -1626,13 +1627,13 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
             conn.execute(
                 text("""
                     INSERT INTO bill_details
-                        (bill_no, cust_id, dated, description, hsn_sac, purity,
+                        (bill_no, cust_id, customer_name, dated, description, hsn_sac, purity,
                          weight, rate, amount,
                          cgst_rate, sgst_rate, igst_rate,
                          cgst_amount, sgst_amount, igst_amount,
                          grand_total, hallmarking, is_debit, bank)
                     VALUES
-                        (:bill_no, :cust_id, :dated, :description, :hsn_sac, :purity,
+                        (:bill_no, :cust_id, :customer_name, :dated, :description, :hsn_sac, :purity,
                          :weight, :rate, :amount,
                          :cgst_rate, :sgst_rate, :igst_rate,
                          :cgst_amount, :sgst_amount, :igst_amount,
@@ -1641,6 +1642,7 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
                 {
                     "bill_no": bill_no,
                     "cust_id": cust_id,
+                    "customer_name": customer_name,
                     "dated": dated,
                     "description": item.get("description"),
                     "hsn_sac": item.get("hsnSac"),

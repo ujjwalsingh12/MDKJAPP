@@ -59,7 +59,7 @@ export default function Bills() {
                     bill_no,
                     dated: first.dated,
                     cust_id: first.cust_id,
-                    customerName: cust?.name || "Walk-in Customer",
+                    customerName: cust?.name || first.customer_name || "Walk-in Customer",
                     customerPhone: cust?.phone || "",
                     customerGstin: cust?.gstin || "",
                     customerAddress: cust?.address || "",
