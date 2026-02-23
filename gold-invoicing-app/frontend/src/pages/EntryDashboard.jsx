@@ -50,15 +50,15 @@ const EntryDashboard = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!selectedCustomer?.gstin) {
-            alert('Please select a valid customer with GSTIN.');
+        if (!selectedCustomer) {
+            alert('Please select a customer.');
             return;
         }
 
         const payload = {
             ...form,
             entry_type: entryType,
-            gstin: selectedCustomer.gstin,
+            cust_id: selectedCustomer.cust_id,
         };
 
         const confirmationMessage = `
