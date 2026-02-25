@@ -295,13 +295,82 @@ const EntryDashboard = () => {
 
     const [showTable, setShowTable] = useState(false);
 
+    // ── Keyboard shortcuts ─────────────────────────────────────────────
+    useEffect(() => {
+        const TODAY    = () => new Date().toISOString().slice(0, 10);
+        const YEST     = () => new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        const DAY_B4   = () => new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+
+        const onKeyDown = (e) => {
+            const tag = (e.target?.tagName || '').toLowerCase();
+            const inInput = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
+
+            // Ctrl+Enter → submit (fires even when inside an input)
+            if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                document.querySelector('button[type="submit"]')?.click();
+                return;
+            }
+
+            // All remaining shortcuts require NOT being in a text input
+            if (inInput) return;
+            if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+
+            switch (e.key.toLowerCase()) {
+                // Entry type
+                case 'b': setEntryType('bill');    break;
+                case 'c': setEntryType('cash');    break;
+                case 's': setEntryType('stock');   break;
+                case 'g': setEntryType('gold');    break;
+                case 'r': setEntryType('remarks'); break;
+                // Debit/credit toggle
+                case 'd': setForm(p => ({ ...p, is_debit: !p.is_debit })); break;
+                // Bank/cash toggle
+                case 'f': setForm(p => ({ ...p, bank: !p.bank })); break;
+                // Date shortcuts
+                case 't': setForm(p => ({ ...p, dated: TODAY() }));  break;
+                case 'y': setForm(p => ({ ...p, dated: YEST() }));   break;
+                case 'u': setForm(p => ({ ...p, dated: DAY_B4() })); break;
+                // Toggle recent entries
+                case 'h': setShowTable(p => !p); break;
+                default: return;
+            }
+            e.preventDefault();
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, []);
+
     return (
         <div className="entry-dashboard__container">
 
 
             <form onSubmit={handleSubmit} className="entry-dashboard__form css-reset">
-                {/* <div className="entry-dashboard__field container-fluid"> */}
-                {/* <div className="row align-items-center"> */}
+                {/* Keyboard hint bar */}
+                <div style={{
+                    display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '10px',
+                    padding: '7px 10px', borderRadius: '8px',
+                    background: 'var(--acc-chip-bg)', fontSize: '11px', color: 'var(--acc-muted)',
+                    border: '1px solid var(--acc-border)'
+                }}>
+                    <span><kbd>B</kbd> Bill</span>
+                    <span><kbd>C</kbd> Cash</span>
+                    <span><kbd>S</kbd> Stock</span>
+                    <span><kbd>G</kbd> Gold</span>
+                    <span><kbd>R</kbd> Remarks</span>
+                    <span style={{ borderLeft: '1px solid var(--acc-border)', paddingLeft: '10px' }}>
+                        <kbd>D</kbd> Debit/Credit
+                    </span>
+                    <span><kbd>F</kbd> Bank/Cash</span>
+                    <span style={{ borderLeft: '1px solid var(--acc-border)', paddingLeft: '10px' }}>
+                        <kbd>T</kbd> Today <kbd>Y</kbd> Yesterday <kbd>U</kbd> Day Before
+                    </span>
+                    <span style={{ borderLeft: '1px solid var(--acc-border)', paddingLeft: '10px' }}>
+                        <kbd>Ctrl+↵</kbd> Submit
+                    </span>
+                    <span><kbd>H</kbd> Recent entries</span>
+                </div>
 
                 {/* Left: Buttons */}
                 <div className="entry-dashboard__button-group-nav">

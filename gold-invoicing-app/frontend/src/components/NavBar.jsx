@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from 'react';
-import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { DarkModeContext } from '../DarkModeContext';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
@@ -24,19 +24,18 @@ function NavItem({ to, label }) {
 export default function NavBar() {
     const { darkMode, toggleDarkMode } = useContext(DarkModeContext);
     const navigate = useNavigate();
-    const location = useLocation();
 
-    // Ctrl+1..9 to jump; Ctrl+Tab / Ctrl+Shift+Tab to cycle
+    // Alt+1..9 to jump to nav item (Alt is safe on all browsers/OS)
     const navLinks = [
-        { to: '/', label: 'Entry Dashboard' },   // Ctrl+1
-        { to: '/view/journal', label: 'View Journal' }, // Ctrl+2
-        { to: '/view/bill', label: 'View Bills' },      // Ctrl+3
-        { to: '/view/stock', label: 'View Stock' },     // Ctrl+4
-        { to: '/create-bill', label: 'Create Bill' },   // Ctrl+5
-        { to: '/accounts', label: 'Accounts' },         // Ctrl+6
-        { to: '/create-customer', label: 'New Customer' }, // Ctrl+7
-        { to: '/view/Summary', label: 'Summary' },      // Ctrl+8
-        { to: '/custom-view', label: 'Custom View' },   // Ctrl+9
+        { to: '/', label: 'Entry Dashboard' },          // Alt+1
+        { to: '/view/journal', label: 'View Journal' }, // Alt+2
+        { to: '/view/bill', label: 'View Bills' },      // Alt+3
+        { to: '/view/stock', label: 'View Stock' },     // Alt+4
+        { to: '/create-bill', label: 'Create Bill' },   // Alt+5
+        { to: '/accounts', label: 'Accounts' },         // Alt+6
+        { to: '/create-customer', label: 'New Customer' }, // Alt+7
+        { to: '/view/Summary', label: 'Summary' },      // Alt+8
+        { to: '/custom-view', label: 'Custom View' },   // Alt+9
     ];
 
     useEffect(() => {
@@ -47,33 +46,20 @@ export default function NavBar() {
                 tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
             if (isTypingTarget) return;
 
-            // Ctrl+1..9 → jump directly to nav item
-            // (on Mac, Ctrl+num is safe; Cmd+num is owned by browser tab bar)
-            if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
+            // Alt+1..9 → jump to nav item
+            // Alt is safe on all browsers/OS (Ctrl+num is owned by browser tabs)
+            if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
                 const idx = Number(e.key) - 1;
                 const route = navLinks[idx]?.to;
                 if (!route) return;
                 e.preventDefault();
                 navigate(route);
-                return;
-            }
-
-            // Ctrl+Tab → cycle forward through nav items
-            // Ctrl+Shift+Tab → cycle backward
-            if (e.ctrlKey && e.key === 'Tab') {
-                e.preventDefault();
-                const currentIdx = navLinks.findIndex(l => l.to === location.pathname);
-                const base = currentIdx === -1 ? 0 : currentIdx;
-                const next = e.shiftKey
-                    ? (base - 1 + navLinks.length) % navLinks.length
-                    : (base + 1) % navLinks.length;
-                navigate(navLinks[next].to);
             }
         };
 
         window.addEventListener('keydown', onKeyDown, { capture: true });
         return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
-    }, [navigate, navLinks, location.pathname]);
+    }, [navigate, navLinks]);
 
     return (
         <nav

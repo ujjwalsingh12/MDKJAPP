@@ -407,3 +407,17 @@ body {
 .css-reset {
     all: unset;
 }
+
+/* ── Keyboard hint badges ─────────────────────────────────────────── */
+kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--acc-border);
+    background: var(--acc-surface);
+    color: var(--acc-text);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.5;
+}
