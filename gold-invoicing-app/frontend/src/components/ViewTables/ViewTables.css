@@ -203,9 +203,9 @@
 .vt__error {
     padding: 10px 14px;
     border-radius: 8px;
-    background: #fef2f2;
-    color: #991b1b;
-    border: 1px solid #fecaca;
+    background: color-mix(in srgb, #dc2626 8%, var(--acc-surface, #fff));
+    color: #dc2626;
+    border: 1px solid color-mix(in srgb, #dc2626 30%, var(--acc-border, #e2e8f0));
     margin-bottom: 10px;
     font-size: 13px;
 }

@@ -215,9 +215,9 @@
     margin-top: 12px;
     padding: 10px 14px;
     border-radius: 8px;
-    background: #fef2f2;
-    color: #991b1b;
-    border: 1px solid #fecaca;
+    background: color-mix(in srgb, #dc2626 8%, var(--acc-surface));
+    color: #dc2626;
+    border: 1px solid color-mix(in srgb, #dc2626 30%, var(--acc-border));
     font-size: 13px;
     font-family: monospace;
     white-space: pre-wrap;
