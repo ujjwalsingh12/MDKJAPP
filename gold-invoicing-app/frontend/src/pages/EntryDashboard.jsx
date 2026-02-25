@@ -359,14 +359,14 @@ const EntryDashboard = () => {
                                     className="entry-dashboard__dropdown-item"
                                     onClick={() => handleCustomerSelect(c)}
                                 >
-                                    {c.name} ({c.phone})
+                                    {c.name} ({c.phone}) <span style={{ color: '#888', fontSize: '0.85em' }}>{c.cust_id}</span>
                                 </li>
                             ))}
                         </ul>
                     )}
                     {selectedCustomer && (
                         <>
-                            <input className="entry-dashboard__input" disabled value={selectedCustomer.gstin} placeholder="GSTIN" />
+                            <input className="entry-dashboard__input" disabled value={selectedCustomer.cust_id} placeholder="Customer ID" />
                             <input className="entry-dashboard__input" disabled value={selectedCustomer.address} placeholder="Address" />
                         </>
                     )}
