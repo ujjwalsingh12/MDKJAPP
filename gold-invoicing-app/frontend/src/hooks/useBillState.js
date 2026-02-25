@@ -32,14 +32,22 @@ export const useBillState = () => {
 
   // Auto-increment bill number from latest DB entry on mount
   useEffect(() => {
+    console.debug('[useBillState] Fetching latest bill for auto-increment...');
     fetchAll('bill', { sort_by: 'id', sort_order: 'desc', page_size: 1 })
       .then((res) => {
         const last = (res.data || [])[0];
+        console.debug('[useBillState] Latest bill from DB:', last);
         if (last?.bill_no) {
-          setBillHeader(prev => ({ ...prev, billNumber: nextBillNumber(last.bill_no) }));
+          const next = nextBillNumber(last.bill_no);
+          console.debug('[useBillState] Auto-incremented bill number:', last.bill_no, '→', next);
+          setBillHeader(prev => ({ ...prev, billNumber: next }));
+        } else {
+          console.debug('[useBillState] No existing bills found, using default:', generateBillNumber());
         }
       })
-      .catch(() => { /* keep default if fetch fails */ });
+      .catch((err) => {
+        console.warn('[useBillState] Failed to fetch latest bill, keeping default:', err);
+      });
   }, []);
 
   const [items, setItems] = useState([

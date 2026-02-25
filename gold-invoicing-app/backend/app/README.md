@@ -43,6 +43,7 @@ The only active blueprint. All frontend traffic goes through here under the `/ap
 | POST | `/journal/update` | Update an existing entry (requires `entry_id`) |
 | POST | `/journal/delete` | Delete an entry (requires `entry_type`, `entry_id`) |
 | POST | `/journal/entries` | Batch insert multiple entries atomically |
+| POST | `/bill/submit` | **Submit a full multi-item bill** (bill_details rows + consolidated bill + journal entry) |
 | GET | `/<table>/schema` | Get column metadata for any table |
 | POST | `/free` | Execute raw SQL query (password-protected with `mdkjpass`) |
 
@@ -77,6 +78,7 @@ Generic pagination wrapper — adds `ORDER BY`, `LIMIT`, `OFFSET` to any SQL que
 
 #### `insert_record(table_name, data)` / `update_record_by_id` / `delete_record_by_id`
 Generic CRUD using parameterized SQL. Used for direct table operations (e.g. inserting into `customer_details`).
+`insert_record` uses `INSERT … RETURNING *` and returns `{ "status": "success", "data": dict(row) }` — the full inserted row including any trigger-generated values (e.g. `cust_id`).
 
 #### `unified_insert_journal_entry(entry_type_or_data, ...)`
 **The central insert function.** Accepts either a dict or individual named parameters. Calls PostgreSQL stored procedure:
@@ -97,6 +99,15 @@ Calls `public.unified_delete_journal_entry(p_entry_type, p_entry_id, p_remark_te
 
 #### `batch_insert_journal_entries(entry_list)`
 Loops through a list of entries within **one shared transaction** — if any entry fails, all roll back. Returns list of results or `failed_index` + error.
+
+#### `insert_full_bill(bill_header, items, totals)`
+**Inserts a complete multi-item bill in one transaction:**
+1. Resolves customer `cust_id` from `bill_header.customerCustId`
+2. Inserts one row per item into `bill_details` (including `customer_name` for walk-in fallback)
+3. Inserts one consolidated row into `bill` (wt = sum of weights, rate = grand_total/wt for backward compat)
+4. Inserts one `journal` row with `amount = grand_total`, `entry_type = 'bill'`
+
+Returns `{ status, bill_id, journal_ts, entry_id }`. Called by `POST /bill/submit`.
 
 #### `get_table_schema(table_name)`
 Queries `information_schema.columns` to return column names, types, nullable, max length.

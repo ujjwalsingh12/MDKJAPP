@@ -60,54 +60,23 @@ const CustomerForm = ({
           />
           {showCustomerDropdown && (
             <div className="create-bill__dropdown">
-              {filteredCustomers.length > 0 ? (
-                filteredCustomers.map((customer) => (
-                  <div
-                    key={customer.cust_id}
-                    className="create-bill__dropdown-item"
-                    onClick={() => onCustomerSelect(customer)}
-                  >
-                    <strong>{customer.name}</strong>
-                    <small style={{ marginLeft: 8, color: '#888' }}>{customer.phone}</small>
-                    <small style={{ marginLeft: 8, color: '#aaa' }}>{customer.cust_id}</small>
-                  </div>
-                ))
-              ) : customerSearchTerm.length > 0 ? (
-                <>
-                  <div className="create-bill__dropdown-item" style={{ color: '#888', fontStyle: 'italic' }}>
-                    No matching customers
-                  </div>
-                  <div
-                    className="create-bill__dropdown-item"
-                    style={{ color: '#2a7a2a', fontWeight: 600, cursor: 'pointer' }}
-                    onClick={onCreateNewCustomer}
-                  >
-                    + Create "{customerSearchTerm}" as new customer
-                  </div>
-                </>
-              ) : null}
+              {filteredCustomers.length === 0 && (
+                <div className="create-bill__dropdown-item" style={{ color: '#888', fontStyle: 'italic' }}>
+                  No matching customers
+                </div>
+              )}
+              {filteredCustomers.map((customer) => (
+                <div
+                  key={customer.cust_id}
+                  className="create-bill__dropdown-item"
+                  onClick={() => onCustomerSelect(customer)}
+                >
+                  <strong>{customer.name}</strong>
+                  <small style={{ marginLeft: 8, color: '#888' }}>{customer.phone}</small>
+                  <small style={{ marginLeft: 8, color: '#aaa' }}>{customer.cust_id}</small>
+                </div>
+              ))}
             </div>
-          )}
-
-          {/* Create button — visible when name typed but no customer linked yet */}
-          {!customerLinked && !isCreatingCustomer && customerSearchTerm.length > 0 && !showCustomerDropdown && (
-            <button
-              type="button"
-              onClick={onCreateNewCustomer}
-              style={{
-                marginTop: 6,
-                padding: '6px 14px',
-                backgroundColor: '#2a7a2a',
-                color: 'white',
-                border: 'none',
-                borderRadius: 4,
-                cursor: 'pointer',
-                fontSize: '13px',
-                fontWeight: 600
-              }}
-            >
-              + Create new customer
-            </button>
           )}
         </div>
 
@@ -176,6 +145,33 @@ const CustomerForm = ({
             onChange={(e) => handleHeaderChange('billNumber', e.target.value)}
           />
         </div>
+
+        {/* Create new customer button — spans full width, below all fields */}
+        {!isCreatingCustomer && !customerLinked && customerSearchTerm.length > 0 && (
+          <div style={{ gridColumn: '1 / -1' }}>
+            <button
+              type="button"
+              onClick={onCreateNewCustomer}
+              style={{
+                padding: '8px 18px',
+                backgroundColor: '#2a7a2a',
+                color: 'white',
+                border: 'none',
+                borderRadius: 4,
+                cursor: 'pointer',
+                fontSize: '13px',
+                fontWeight: 600
+              }}
+            >
+              + Create "{customerSearchTerm}" as new customer
+            </button>
+          </div>
+        )}
+        {isCreatingCustomer && (
+          <div style={{ gridColumn: '1 / -1', color: '#888', fontSize: '13px' }}>
+            Creating customer...
+          </div>
+        )}
 
       </div>
     </div>

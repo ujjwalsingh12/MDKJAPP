@@ -237,18 +237,29 @@ def submit_full_bill():
     Inserts all items into bill_details, one consolidated row into bill,
     and one journal entry — all in a single transaction.
     """
+    import logging
+    logging.basicConfig(level=logging.INFO)
     try:
         data = request.json
+        logging.info(f"[submit_full_bill] Raw request JSON: {data}")
+
         bill_header = data.get("bill_header", {})
         items = data.get("items", [])
         totals = data.get("totals", {})
 
+        logging.info(f"[submit_full_bill] bill_header keys: {list(bill_header.keys())}")
+        logging.info(f"[submit_full_bill] item count: {len(items)}")
+        logging.info(f"[submit_full_bill] totals: {totals}")
+
         if not items:
+            logging.warning("[submit_full_bill] Rejected: no items in request")
             return jsonify({"status": "error", "message": "No items provided"}), 400
 
         result = insert_full_bill(bill_header, items, totals)
+        logging.info(f"[submit_full_bill] insert_full_bill result: {result}")
         status_code = 200 if result.get("status") == "success" else 500
         return jsonify(result), status_code
 
     except Exception as e:
+        logging.error(f"[submit_full_bill] Unhandled exception: {e}", exc_info=True)
         return jsonify({"status": "error", "message": str(e)}), 500

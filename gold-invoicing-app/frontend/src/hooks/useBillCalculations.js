@@ -3,6 +3,7 @@ import { convertToWords } from '../utils/calculations';
 
 export const useBillCalculations = (items, taxRates, hallmarking) => {
   return useMemo(() => {
+    console.debug('[useBillCalculations] inputs → items:', items, '| taxRates:', taxRates, '| hallmarking:', hallmarking);
     const totalTaxable = items.reduce((sum, item) => sum + item.amount, 0);
 
     const cgstAmount = (totalTaxable * taxRates.cgst) / 100;
@@ -25,7 +26,7 @@ export const useBillCalculations = (items, taxRates, hallmarking) => {
     const roundOff = Math.round(subtotal) - subtotal;
     const grandTotal = Math.round(subtotal);
 
-    return {
+    const result = {
       totalTaxable: totalTaxable.toFixed(2),
       cgstAmount: cgstAmount.toFixed(2),
       sgstAmount: sgstAmount.toFixed(2),
@@ -37,5 +38,7 @@ export const useBillCalculations = (items, taxRates, hallmarking) => {
       grandTotal: grandTotal.toFixed(2),
       grandTotalWords: convertToWords(grandTotal)
     };
+    console.debug('[useBillCalculations] result:', result);
+    return result;
   }, [items, taxRates, hallmarking]);
 };

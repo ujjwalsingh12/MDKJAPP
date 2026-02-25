@@ -32,13 +32,14 @@ Defines all client-side routes using React Router v6. Renders `<NavBar />` on ev
 |------|-----------|-------------|
 | `/` | `Dashboard` (= `EntryDashboard`) | Home — unified entry form |
 | `/view/stock` | `Stock` | View stock table |
-| `/view/bill` | `Bill` | View bill table |
+| `/view/bill` | `Bill` | Bill history with per-bill print |
 | `/view/journal` | `Journal` | View journal table |
-| `/create-bill` | `CreateBill` | Full bill creation with print |
+| `/create-bill` | `CreateBill` | Full multi-item bill creation with print |
 | `/entry-dashboard` | `EntryDashboard` | Unified entry form (same as `/`) |
 | `/accounts` | `Accounts` | Ledger overview + customer summaries |
 | `/create-customer` | `CreateCustomerPage` | Add a new customer |
 | `/view/summary` | `Summary` | Financial totals dashboard |
+| `/custom-view` | `CustomView` | SQL query editor (password-protected) |
 
 ---
 
@@ -57,7 +58,8 @@ Central Axios API client. All HTTP calls go through here. Base URL: `http://loca
 | `insertUnifiedEntry(data)` | POST | `/journal/entry` | Insert any type of entry |
 | `fetchAll(table, params)` | GET | `/<table>/all` | Fetch paginated rows from any table |
 | `fetchByGSTIN(table, gstin)` | GET | `/<table>/customer/<gstin>` | Fetch by GSTIN |
-| `addRecord(table, data)` | POST | `/<table>/add` | Direct insert (for customer_details etc.) |
+| `addRecord(table, data)` | POST | `/<table>/add` | Direct insert (for customer_details etc.) — returns `{ status, data: row }` |
+| `submitBill(billHeader, items, totals)` | POST | `/bill/submit` | Submit a full multi-item bill |
 | `fetchTableSchema(table)` | GET | `/<table>/schema` | Get column metadata |
 | `updateRecord(table, data)` | POST | `/journal/update` | Update an entry (passes `entry_type` + `entry_id`) |
 | `deleteRecord(table, id, remark_text)` | POST | `/journal/delete` | Delete an entry |

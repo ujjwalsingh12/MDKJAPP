@@ -52,7 +52,14 @@ amount = wt × rate × (1 + (cgst + sgst + igst) / 100)
 ---
 
 ## `Bill.jsx`
-View page for the `bill` table. Shows overall metrics at the top (total bills, unique customers, total bill value) then the full bill table via ViewTables.
+Full bill history page. Reads from `bill_details` (all line items) and `customer_details`. Groups rows by `bill_no` into an accordion list sorted newest first.
+
+**Features:**
+- Overview metrics: total bills, unique customers (by `cust_id`), total bill value
+- Expandable bill rows showing every line item with description, purity, HSN, weight, rate, amount
+- Subtotals: taxable total, CGST, SGST, IGST, hallmarking, grand total per bill
+- Per-bill **Print** button — renders a full printable bill (using `BillHeader` component and store info) to the browser print dialog
+- Customer name fallback: `cust?.name` → `first.customer_name` → "Walk-in Customer"
 
 ---
 
@@ -71,3 +78,16 @@ View page for the `journal` table. Uses **ViewTables2** (the current version). S
 
 ## `CreateCustomerPage.jsx`
 Page wrapper around the `CreateCustomer` component. Renders the customer creation form at `/create-customer`.
+
+---
+
+## `CustomView.jsx`
+Password-protected SQL query editor at `/custom-view`. Allows running raw SELECT queries against the database via the `POST /free` endpoint.
+
+**Features:**
+- Password input (persisted in `sessionStorage`)
+- Table name chips — click to auto-fill a `SELECT * FROM <table> LIMIT 50` query
+- Preset query buttons (recent journal, today's entries, recent bills, monthly totals, etc.)
+- SQL textarea with Tab → 2-space indent and `Ctrl+Enter` to run
+- Results table with row count, query time, Copy CSV button
+- Password: `mdkjpass` (same as the `/free` endpoint)

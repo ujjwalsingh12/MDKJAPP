@@ -10,14 +10,17 @@ export const useCustomers = () => {
   useEffect(() => {
     const loadCustomers = async () => {
       setLoading(true);
+      console.debug('[useCustomers] Fetching customer_details...');
       try {
         const response = await fetchAll('customer_details', {
           page: 1,
           page_size: 100
         });
-        setCustomers(response.data || []);
+        const data = response.data || [];
+        console.debug('[useCustomers] Loaded customers:', data.length, data);
+        setCustomers(data);
       } catch (err) {
-        console.error('Error loading customers:', err);
+        console.error('[useCustomers] Error loading customers:', err);
         setError(err);
       } finally {
         setLoading(false);

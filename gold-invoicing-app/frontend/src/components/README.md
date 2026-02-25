@@ -8,11 +8,11 @@ Reusable UI components used across pages.
 
 ### `NavBar.jsx`
 Top navigation bar rendered on every page (via `routes.jsx`). Contains links to all main routes:
-Entry Dashboard, Journal, Bills, Stock, Create Bill, Accounts, New Customer, Summary.
+Entry Dashboard, Journal, Bills, Stock, Create Bill, Accounts, New Customer, Summary, Custom View.
 
 Also has:
 - **Dark mode toggle** (🌙/☀️ button)
-- **Keyboard shortcuts**: `Ctrl+Shift+1` through `Ctrl+Shift+8` for quick navigation (Mac: `Cmd+Shift`)
+- **Keyboard shortcuts**: `Ctrl+Shift+1` through `Ctrl+Shift+9` for quick navigation (Mac: `Cmd+Shift`)
 - Active route highlighting
 - Responsive collapse menu for mobile
 
@@ -29,9 +29,12 @@ Also has:
 1. `useCustomers` — fetches customer list, provides search/filter
 2. `useBillState` — manages all bill state: header info, line items, tax rates, hallmarking, selection
 3. `useBillCalculations(items, taxRates, hallmarking)` — computes totals reactively
-4. `useBillSubmit(billHeader, items, taxRates, customers)` — handles submit to API
+4. `useBillSubmit(billHeader, items, taxRates, customers, calculations)` — handles submit to `POST /bill/submit`
 
-**Customer search:** Typeahead search that populates `billHeader` fields on selection.
+**Customer flow:**
+- Typeahead search populates `billHeader` fields on selection (sets `customerCustId` from existing record)
+- "+ Create as new customer" button (below the form) immediately POSTs to `customer_details` and stores the returned `cust_id` in `billHeader.customerCustId`
+- Submit is blocked until a customer is linked (either selected from dropdown or newly created)
 
 **Print:** Opens a new browser window with the bill preview HTML and calls `window.print()`.
 
@@ -42,7 +45,7 @@ Also has:
 Located at `components/components/`:
 
 #### `CustomerForm.jsx`
-Customer info fields with live search dropdown. Shows matching customers from the loaded list.
+Customer info fields with live search dropdown. Shows matching customers from the loaded list. Also has a standalone "+ Create as new customer" button (below all form fields, full-width) that is visible whenever a name is typed but no customer is linked yet. Shows status badges on the label: `✓ Created`, `✓ Selected`, or `✗ No customer linked`.
 
 #### `BillPreview.jsx`
 **The printable bill layout.** Receives ref for print extraction. Contains `BillHeader`, `BillInfo`, `ItemsTable`, `HallmarkingRow`, `BillTotals`, `BillFooter`.
@@ -89,8 +92,8 @@ Manages all bill form state: bill header fields, items array, tax rates (cgst/sg
 #### `useBillCalculations.jsx`
 Pure computation hook. Given items, tax rates, and hallmarking, returns: item subtotals, tax amounts, hallmarking total, round-off, grand total, grand total in words. Recalculates on any dependency change.
 
-#### `useBillSubmit.jsx`
-Handles bill submission. Auto-creates customer if GSTIN not found in `customer_details`. Transforms bill state into the payload for `/journal/entries` (batch endpoint). Submits and handles success/error.
+#### `useBillSubmit.js`
+Handles bill submission. **Blocks submit** with an alert if `billHeader.customerCustId` is not set (customer must be created or selected before submitting). Sends all items to `POST /bill/submit` via `submitBill()` from `api/index.jsx`. Does NOT create customers — that is done in `CreateBill.jsx:handleCreateNewCustomer`.
 
 ---
 

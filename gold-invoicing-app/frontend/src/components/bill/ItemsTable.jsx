@@ -9,13 +9,13 @@ const ItemsTable = ({ items, setItems, selectedRowIndex, setSelectedRowIndex, ha
     if (field === 'weight' || field === 'rate') {
       const numValue = parseFloat(value) || 0;
       newItems[rowIndex][field] = numValue;
-      // Auto-calculate amount when weight or rate changes
       newItems[rowIndex].amount = newItems[rowIndex].weight * newItems[rowIndex].rate;
     } else if (field === 'amount') {
       newItems[rowIndex][field] = parseFloat(value) || 0;
     } else {
       newItems[rowIndex][field] = value;
     }
+    console.debug(`[ItemsTable] row[${rowIndex}] ${field} changed → item:`, { ...newItems[rowIndex] });
     setItems(newItems);
   };
 
