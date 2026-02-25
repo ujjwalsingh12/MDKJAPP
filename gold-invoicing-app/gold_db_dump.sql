@@ -806,7 +806,7 @@ ALTER SEQUENCE public.cash_id_seq OWNED BY public.cash.id;
 --
 
 CREATE TABLE public.customer_details (
-    gstin character varying(15) NOT NULL,
+    gstin character varying(15),
     name character varying(100) NOT NULL,
     address text,
     phone character varying(15) DEFAULT NULL::character varying,
@@ -1075,6 +1075,18 @@ COPY public.bill (id, bill_no, gstin, purity, wt, rate, cgst_rate, sgst_rate, ig
 43	RJ/25-26/002	\N	18 CT	1.000	1144.00	0.00	0.00	0.00	2026-02-23	f	16.66	16.66	0.0	t	\N
 44	RJ/25-26/SMOKETEST	\N	22K	5.000	7210.00	0.00	0.00	0.00	2026-02-23	f	525.0	525.0	0.0	t	\N
 45	RJ/25-26/SMOKETEST2	\N	22K	5.000	7210.00	0.00	0.00	0.00	2026-02-23	f	525.0	525.0	0.0	t	\N
+46	RJ/25-26/001	\N	18 CT	11.000	114.36	0.00	0.00	0.00	2026-02-23	f	18.32	18.32	0.0	t	\N
+47	RJ/25-26/002	\N	18 CT	1.000	114.00	0.00	0.00	0.00	2026-02-23	f	1.67	1.67	0.0	t	\N
+48	RJ/25-26/003	\N	18 CT	1222.000	124.63	0.00	0.00	0.00	2026-02-23	f	2217.93	2217.93	0.0	t	09AAIFM8172BIZ7
+49	RJ/25-26/004	\N	18 CT	11.000	11.36	0.00	0.00	0.00	2026-02-23	f	1.81	1.81	0.0	t	\N
+50	RJ/25-26/004	\N	18 CT	11.000	11.36	0.00	0.00	0.00	2026-02-23	f	1.81	1.81	0.0	t	\N
+51	RJ/25-26/005	\N	18 CT	11.000	1144.36	0.00	0.00	0.00	2026-02-23	f	183.31	183.31	0.0	t	\N
+52	RJ/25-26/005	\N	18 CT	11.000	11557.64	0.00	0.00	0.00	2026-02-23	f	1851.46	1851.46	0.0	t	\N
+53	RJ/25-26/006	\N	18 CT	1.000	343.00	0.00	0.00	0.00	2026-02-23	f	5.0	5.0	0.0	t	\N
+54	RJ/25-26/007	\N	18 CT	123.000	126.69	0.00	0.00	0.00	2026-02-23	f	226.94	226.94	0.0	t	\N
+55	RJ/25-26/008	\N	18 CT	111.000	114.33	0.00	0.00	0.00	2026-02-23	f	184.81	184.81	0.0	t	QQQQQQ
+56	RJ/25-26/009	\N	18 CT	11.000	45.36	0.00	0.00	0.00	2026-02-24	f	7.26	7.26	0.0	t	\N
+57	RJ/25-26/050	\N	22K	20.750	6434.07	0.00	0.00	0.00	2026-02-26	f	1955.63	1955.63	0.0	t	\N
 \.
 
 
@@ -1110,6 +1122,19 @@ COPY public.bill_details (id, bill_no, dated, description, hsn_sac, purity, weig
 5	RJ/25-26/002	2026-02-23	Imitation Jewellery / 	711790	18 CT	1.000	1111.00	1111.00	0.00	0.00	0.00	16.66	16.66	0.00	1144.00	0.00	t	f	2026-02-23 16:39:20.058509	\N	\N
 6	RJ/25-26/SMOKETEST	2026-02-23	Gold Ring	7113	22K	5.000	7000.00	35000.00	0.00	0.00	0.00	525.00	525.00	0.00	36050.00	0.00	t	f	2026-02-23 16:44:08.444881	\N	\N
 7	RJ/25-26/SMOKETEST2	2026-02-23	Gold Ring	7113	22K	5.000	7000.00	35000.00	0.00	0.00	0.00	525.00	525.00	0.00	36050.00	0.00	t	f	2026-02-23 16:44:40.636776	\N	ram
+8	RJ/25-26/001	2026-02-23	Imitation Jewellery / 	711790	18 CT	11.000	111.00	1221.00	0.00	0.00	0.00	18.32	18.32	0.00	1258.00	0.00	t	f	2026-02-23 16:45:47.061901	\N	Ramesh
+9	RJ/25-26/002	2026-02-23	Imitation Jewellery / 	711790	18 CT	1.000	11.00	111.00	0.00	0.00	0.00	1.67	1.67	0.00	114.00	0.00	t	f	2026-02-23 16:46:59.163453	\N	Ram
+10	RJ/25-26/003	2026-02-23	Imitation Jewellery / 	711790	18 CT	1222.000	121.00	147862.00	0.00	0.00	0.00	2217.93	2217.93	0.00	152298.00	0.00	t	f	2026-02-23 16:50:58.844591	09AAIFM8172BIZ7	SILVER PALACE
+11	RJ/25-26/004	2026-02-23	Imitation Jewellery / 	711790	18 CT	11.000	11.00	121.00	0.00	0.00	0.00	1.81	1.81	0.00	125.00	0.00	t	f	2026-02-23 16:57:22.089399	\N	Ramesh
+12	RJ/25-26/004	2026-02-23	Imitation Jewellery / 	711790	18 CT	11.000	11.00	121.00	0.00	0.00	0.00	1.81	1.81	0.00	125.00	0.00	t	f	2026-02-23 17:02:28.180815	\N	Ramesh
+13	RJ/25-26/005	2026-02-23	Imitation Jewellery / 	711790	18 CT	11.000	1111.00	12221.00	0.00	0.00	0.00	183.31	183.31	0.00	12588.00	0.00	t	f	2026-02-23 17:03:32.376885	\N	afasd
+14	RJ/25-26/005	2026-02-23	Imitation Jewellery / 	711790	18 CT	11.000	11221.00	123431.00	0.00	0.00	0.00	1851.46	1851.46	0.00	127134.00	0.00	t	f	2026-02-23 17:07:35.968184	\N	afasd
+15	RJ/25-26/006	2026-02-23	Imitation Jewellery / 	711790	18 CT	1.000	333.00	333.00	0.00	0.00	0.00	5.00	5.00	0.00	343.00	0.00	t	f	2026-02-23 17:09:04.805011	\N	asdf
+16	RJ/25-26/007	2026-02-23	Imitation Jewellery / 	711790	18 CT	123.000	123.00	15129.00	0.00	0.00	0.00	226.94	226.94	0.00	15583.00	0.00	t	f	2026-02-23 17:09:48.636133	\N	Varna
+17	RJ/25-26/008	2026-02-23	Imitation Jewellery / 	711790	18 CT	111.000	111.00	12321.00	0.00	0.00	0.00	184.81	184.81	0.00	12691.00	0.00	t	f	2026-02-23 17:29:29.83679	QQQQQQ	q
+18	RJ/25-26/009	2026-02-24	Imitation Jewellery / 	711790	18 CT	11.000	44.00	484.00	0.00	0.00	0.00	7.26	7.26	0.00	499.00	0.00	t	f	2026-02-24 07:33:48.59366	\N	Manjeet
+19	RJ/25-26/050	2026-02-26	Imitation Jewellery / Gold Necklace	711790	22K	12.500	6800.00	85000.00	0.00	0.00	0.00	1955.63	1955.63	0.00	133507.00	0.00	t	f	2026-02-25 21:29:51.606795	\N	Priya Sharma
+20	RJ/25-26/050	2026-02-26	Imitation Jewellery / Gold Bangles	711790	18K	8.250	5500.00	45375.00	0.00	0.00	0.00	1955.63	1955.63	0.00	133507.00	0.00	t	f	2026-02-25 21:29:51.606795	\N	Priya Sharma
 \.
 
 
@@ -1124,6 +1149,7 @@ COPY public.cash (id, dated, gstin, amount, bank, is_debit, cust_id) FROM stdin;
 53	2026-02-18	09BGTPS0669H1ZM	1101011.00	t	f	09BGTPS0669H1ZM
 52	2026-02-18	09BGTPS0669H1ZM	232322.00	t	f	09BGTPS0669H1ZM
 51	2026-02-18	09BGTPS0669H1ZM	10000.00	t	f	09BGTPS0669H1ZM
+59	2026-02-23	\N	100000.00	t	f	09AASFR9064P1ZY
 \.
 
 
@@ -1159,6 +1185,7 @@ XXXXXX	xxx	x			24	XXXXXX
 27AKIPT3327P1ZG	Gayatri Jewellers and Bullion	1st Floor, Building No. 294, A-22, Govind Wadi, Swadeshi Market, Kalbadevi Road, Mumbai - 400002			25	27AKIPT3327P1ZG
 OLDBAL	Old Balance				26	OLDBAL
 CASH	CASH				27	CASH
+QQQQQQ	q	q	q	q@i.com	28	QQQQQQ
 \.
 
 
@@ -1202,6 +1229,19 @@ COPY public.journal (id, gstin, entry_type, amount, remark_id, dated, bank, entr
 2026-01-05 14:54:42.876054	CASH	bill	36782.00	\N	2025-04-07	f	30	t	CASH
 2026-02-23 16:33:17.111978	\N	bill	133.00	\N	2026-02-23	f	42	t	\N
 2026-02-23 16:39:20.058509	\N	bill	1144.00	\N	2026-02-23	f	43	t	\N
+2026-02-23 16:45:47.061901	\N	bill	1258.00	\N	2026-02-23	f	46	t	\N
+2026-02-23 16:46:59.163453	\N	bill	114.00	\N	2026-02-23	f	47	t	\N
+2026-02-23 16:50:58.844591	\N	bill	152298.00	\N	2026-02-23	f	48	t	09AAIFM8172BIZ7
+2026-02-23 16:57:22.089399	\N	bill	125.00	\N	2026-02-23	f	49	t	\N
+2026-02-23 17:02:28.180815	\N	bill	125.00	\N	2026-02-23	f	50	t	\N
+2026-02-23 17:03:32.376885	\N	bill	12588.00	\N	2026-02-23	f	51	t	\N
+2026-02-23 17:07:35.968184	\N	bill	127134.00	\N	2026-02-23	f	52	t	\N
+2026-02-23 17:09:04.805011	\N	bill	343.00	\N	2026-02-23	f	53	t	\N
+2026-02-23 17:09:48.636133	\N	bill	15583.00	\N	2026-02-23	f	54	t	\N
+2026-02-23 17:12:43.531133	\N	cash	100000.00	\N	2026-02-23	t	59	f	09AASFR9064P1ZY
+2026-02-23 17:29:29.83679	\N	bill	12691.00	\N	2026-02-23	f	55	t	QQQQQQ
+2026-02-24 07:33:48.59366	\N	bill	499.00	\N	2026-02-24	f	56	t	\N
+2026-02-25 21:29:51.606795	\N	bill	133507.00	\N	2026-02-26	f	57	t	\N
 \.
 
 
@@ -1245,28 +1285,28 @@ SELECT pg_catalog.setval('public.bill_credit_summary_id_seq', 28, true);
 -- Name: bill_details_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.bill_details_id_seq', 7, true);
+SELECT pg_catalog.setval('public.bill_details_id_seq', 20, true);
 
 
 --
 -- Name: bill_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.bill_id_seq', 45, true);
+SELECT pg_catalog.setval('public.bill_id_seq', 57, true);
 
 
 --
 -- Name: cash_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.cash_id_seq', 58, true);
+SELECT pg_catalog.setval('public.cash_id_seq', 59, true);
 
 
 --
 -- Name: customer_details_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.customer_details_id_seq', 27, true);
+SELECT pg_catalog.setval('public.customer_details_id_seq', 30, true);
 
 
 --

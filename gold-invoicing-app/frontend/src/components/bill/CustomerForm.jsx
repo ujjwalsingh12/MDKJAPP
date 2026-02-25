@@ -10,23 +10,42 @@ const CustomerForm = ({
   onCustomerSelect,
   setShowCustomerDropdown,
   isNewCustomer,
+  isCreatingCustomer,
   onCreateNewCustomer
 }) => {
   const handleHeaderChange = (field, value) => {
     setBillHeader(prev => ({ ...prev, [field]: value }));
   };
 
+  const customerLinked = !!billHeader.customerCustId;
+
   return (
     <div className="create-bill__header-section print-hide">
       <h2 className="create-bill__header-title">Customer Information</h2>
       <div className="create-bill__form-grid">
+
         {/* Customer Name with Search */}
         <div className="create-bill__form-group create-bill__form-group--relative">
           <label className="create-bill__label">
             Customer Name:
-            {isNewCustomer && (
+            {isCreatingCustomer && (
+              <span style={{ marginLeft: 8, color: '#888', fontSize: '0.8em' }}>
+                Creating...
+              </span>
+            )}
+            {!isCreatingCustomer && customerLinked && isNewCustomer && (
               <span style={{ marginLeft: 8, color: '#2a7a2a', fontSize: '0.8em', fontWeight: 600 }}>
-                ✓ New customer will be created on submit
+                ✓ Created — ID: {billHeader.customerCustId}
+              </span>
+            )}
+            {!isCreatingCustomer && customerLinked && !isNewCustomer && (
+              <span style={{ marginLeft: 8, color: '#1a5a9a', fontSize: '0.8em', fontWeight: 600 }}>
+                ✓ Selected — ID: {billHeader.customerCustId}
+              </span>
+            )}
+            {!isCreatingCustomer && !customerLinked && customerSearchTerm.length > 0 && (
+              <span style={{ marginLeft: 8, color: '#c0392b', fontSize: '0.8em', fontWeight: 600 }}>
+                ✗ No customer linked
               </span>
             )}
           </label>
@@ -37,20 +56,20 @@ const CustomerForm = ({
             onChange={(e) => onCustomerSearch(e.target.value)}
             onFocus={() => setShowCustomerDropdown(customerSearchTerm.length > 0)}
             placeholder="Search or enter customer name"
+            disabled={isCreatingCustomer}
           />
           {showCustomerDropdown && (
             <div className="create-bill__dropdown">
               {filteredCustomers.length > 0 ? (
                 filteredCustomers.map((customer) => (
                   <div
-                    key={customer.id}
+                    key={customer.cust_id}
                     className="create-bill__dropdown-item"
                     onClick={() => onCustomerSelect(customer)}
-                    onMouseEnter={(e) => e.target.classList.add('create-bill__dropdown-item--hover')}
-                    onMouseLeave={(e) => e.target.classList.remove('create-bill__dropdown-item--hover')}
                   >
-                    <strong>{customer.name}</strong><br />
-                    <small>{customer.phone}</small>
+                    <strong>{customer.name}</strong>
+                    <small style={{ marginLeft: 8, color: '#888' }}>{customer.phone}</small>
+                    <small style={{ marginLeft: 8, color: '#aaa' }}>{customer.cust_id}</small>
                   </div>
                 ))
               ) : customerSearchTerm.length > 0 ? (
@@ -63,11 +82,32 @@ const CustomerForm = ({
                     style={{ color: '#2a7a2a', fontWeight: 600, cursor: 'pointer' }}
                     onClick={onCreateNewCustomer}
                   >
-                    + Create new customer
+                    + Create "{customerSearchTerm}" as new customer
                   </div>
                 </>
               ) : null}
             </div>
+          )}
+
+          {/* Create button — visible when name typed but no customer linked yet */}
+          {!customerLinked && !isCreatingCustomer && customerSearchTerm.length > 0 && !showCustomerDropdown && (
+            <button
+              type="button"
+              onClick={onCreateNewCustomer}
+              style={{
+                marginTop: 6,
+                padding: '6px 14px',
+                backgroundColor: '#2a7a2a',
+                color: 'white',
+                border: 'none',
+                borderRadius: 4,
+                cursor: 'pointer',
+                fontSize: '13px',
+                fontWeight: 600
+              }}
+            >
+              + Create new customer
+            </button>
           )}
         </div>
 
@@ -136,6 +176,7 @@ const CustomerForm = ({
             onChange={(e) => handleHeaderChange('billNumber', e.target.value)}
           />
         </div>
+
       </div>
     </div>
   );

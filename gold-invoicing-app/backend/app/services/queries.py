@@ -62,11 +62,14 @@ def insert_record(table_name, data):
     conn = get_db_connection()
     cols = ', '.join(data.keys())
     placeholders = ', '.join([f":{k}" for k in data.keys()])
-    query = text(f"INSERT INTO {table_name} ({cols}) VALUES ({placeholders})")
+    query = text(f"INSERT INTO {table_name} ({cols}) VALUES ({placeholders}) RETURNING *")
 
     try:
-        conn.execute(query, data)
+        result = conn.execute(query, data)
         conn.commit()
+        row = result.fetchone()
+        if row:
+            return {"status": "success", "data": dict(row._mapping)}
         return {"status": "success"}
     except Exception as e:
         return {"status": "error", "message": str(e)}
@@ -131,7 +134,7 @@ def unified_insert_journal_entry(
 
     # Start a transaction explicitly
     trans = conn.begin()
-
+    print("hah",entry_type_or_data, cust_id, is_debit, dated, bank, remark_text, bill_no, purity, wt, rate, cgst, sgst, igst, weight, cash_amount)
     try:
         # Handle both dict and individual parameter formats
         if isinstance(entry_type_or_data, dict):
@@ -1586,6 +1589,10 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
 
     trans = conn.begin()
     try:
+        logging.info(f"[insert_full_bill] bill_header received: {bill_header}")
+        logging.info(f"[insert_full_bill] items received ({len(items)}): {items}")
+        logging.info(f"[insert_full_bill] totals received: {totals}")
+
         gstin = bill_header.get("customerGstin") or None
         bill_no = bill_header.get("billNumber") or "N/A"
         is_debit = bool(bill_header.get("isDebit", True))
@@ -1610,6 +1617,7 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
         # Step 1: Resolve cust_id — prefer direct cust_id from frontend (works for
         # GSTIN and non-GSTIN customers alike), fall back to gstin-based lookup.
         cust_id = bill_header.get("customerCustId") or None
+        logging.info(f"[insert_full_bill] Step1: customerCustId from header='{cust_id}', gstin='{gstin}'")
         if not cust_id and gstin:
             row = conn.execute(
                 text("SELECT cust_id FROM customer_details WHERE gstin = :gstin LIMIT 1"),
@@ -1617,13 +1625,19 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
             ).fetchone()
             if row:
                 cust_id = row[0]
+                logging.info(f"[insert_full_bill] Step1: resolved cust_id via gstin lookup: '{cust_id}'")
+            else:
+                logging.warning(f"[insert_full_bill] Step1: gstin '{gstin}' not found in customer_details")
+        logging.info(f"[insert_full_bill] Step1: final cust_id='{cust_id}'")
 
         # Step 2: Insert each item into bill_details
         customer_name = bill_header.get("customerName") or None
-        for item in items:
+        logging.info(f"[insert_full_bill] Step2: inserting {len(items)} item(s) into bill_details, customer_name='{customer_name}'")
+        for idx, item in enumerate(items):
             weight = float(item.get("weight", 0) or 0)
             rate = float(item.get("rate", 0) or 0)
             amount = float(item.get("amount", 0) or 0)
+            logging.info(f"[insert_full_bill] Step2 item[{idx}]: desc='{item.get('description')}' purity='{item.get('purity')}' hsn='{item.get('hsnSac')}' weight={weight} rate={rate} amount={amount}")
             conn.execute(
                 text("""
                     INSERT INTO bill_details
@@ -1664,12 +1678,12 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
             )
 
         # Step 3: Consolidated insert into old bill table
-        # Set wt = sum of weights (min 1.0), rate = grand_total / wt so wt*rate = grand_total
         total_wt = sum(float(i.get("weight", 0) or 0) for i in items)
         if total_wt <= 0:
             total_wt = 1.0
         consolidated_rate = round(grand_total / total_wt, 2)
         first_purity = next((i.get("purity") for i in items if i.get("purity")), "MIXED")
+        logging.info(f"[insert_full_bill] Step3: bill table insert — bill_no='{bill_no}' cust_id='{cust_id}' purity='{first_purity}' total_wt={total_wt} consolidated_rate={consolidated_rate} cgst={cgst_amount} sgst={sgst_amount} igst={igst_amount} dated={dated}")
 
         bill_row = conn.execute(
             text("""
@@ -1694,8 +1708,10 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
             }
         )
         bill_id = bill_row.fetchone()[0]
+        logging.info(f"[insert_full_bill] Step3: bill inserted, bill_id={bill_id}")
 
         # Step 4: Insert into journal
+        logging.info(f"[insert_full_bill] Step4: journal insert — cust_id='{cust_id}' entry_id={bill_id} amount={grand_total} dated={dated}")
         journal_row = conn.execute(
             text("""
                 INSERT INTO journal
@@ -1714,9 +1730,10 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
             }
         )
         journal_ts = journal_row.fetchone()[0]
+        logging.info(f"[insert_full_bill] Step4: journal inserted, journal_id={journal_ts}")
 
         trans.commit()
-        logging.info(f"insert_full_bill committed: bill_id={bill_id}, journal_ts={journal_ts}")
+        logging.info(f"[insert_full_bill] committed: bill_id={bill_id}, journal_id={journal_ts}, grand_total={grand_total}")
         return {
             "status": "success",
             "bill_id": bill_id,
@@ -1727,9 +1744,9 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
     except Exception as e:
         try:
             trans.rollback()
-        except Exception:
-            pass
-        logging.error(f"insert_full_bill failed: {e}", exc_info=True)
+            logging.error(f"[insert_full_bill] Transaction rolled back due to error: {e}", exc_info=True)
+        except Exception as rb_err:
+            logging.error(f"[insert_full_bill] Rollback also failed: {rb_err}")
         return {"status": "error", "message": str(e)}
     finally:
         try:

@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { useCustomers } from '../hooks/useCustomers';
 import { useBillState } from '../hooks/useBillState';
 import { useBillCalculations } from '../hooks/useBillCalculations';
@@ -8,12 +8,13 @@ import BillPreview from './bill/BillPreview';
 import BillControls from './bill/BillControls';
 import UsageInstructions from './bill/UsageInstructions';
 import { storeInfo } from '../constants/storeConfig';
+import { addRecord } from '../api';
 import './CreateBill.css';
 
 const CreateBill = () => {
   const billRef = useRef();
+  const [isCreatingCustomer, setIsCreatingCustomer] = useState(false);
 
-  // Custom hooks for state management
   const { customers, filteredCustomers, customerSearchTerm, setCustomerSearchTerm } = useCustomers();
 
   const {
@@ -34,11 +35,11 @@ const CreateBill = () => {
   } = useBillState();
 
   const calculations = useBillCalculations(items, taxRates, hallmarking);
+  const { handleSubmitBill } = useBillSubmit(billHeader, items, taxRates, customers, calculations);
 
-  const { handleSubmitBill } = useBillSubmit(billHeader, items, taxRates, customers, calculations, isNewCustomer);
-
-  // Handle customer selection from dropdown — resets new-customer mode
+  // Handle customer selection from dropdown — customer already exists in DB
   const handleCustomerSelect = (customer) => {
+    console.debug('[CreateBill] Customer selected from dropdown:', customer);
     setBillHeader(prev => ({
       ...prev,
       customerName: customer.name,
@@ -53,12 +54,50 @@ const CreateBill = () => {
     setIsNewCustomer(false);
   };
 
-  // Handle customer search
+  // Handle customer search input
   const handleCustomerSearch = (value) => {
+    console.debug('[CreateBill] Customer search input:', JSON.stringify(value));
     setCustomerSearchTerm(value);
-    setBillHeader(prev => ({ ...prev, customerName: value }));
+    setBillHeader(prev => ({ ...prev, customerName: value, customerCustId: '' }));
     setShowCustomerDropdown(value.length > 0);
     if (value.length === 0) setIsNewCustomer(false);
+  };
+
+  // Create new customer immediately in DB, get back the generated cust_id
+  const handleCreateNewCustomer = async () => {
+    if (!billHeader.customerName?.trim()) {
+      alert('Please enter a customer name first.');
+      return;
+    }
+    setIsCreatingCustomer(true);
+    setShowCustomerDropdown(false);
+    console.debug('[CreateBill] Creating new customer:', billHeader.customerName);
+
+    try {
+      const res = await addRecord('customer_details', {
+        name: billHeader.customerName.trim(),
+        phone: billHeader.customerPhone || null,
+        address: billHeader.customerAddress || null,
+        email: billHeader.customerEmail || null,
+        gstin: billHeader.customerGstin || null,
+      });
+
+      console.debug('[CreateBill] addRecord response:', res.data);
+
+      if (res.data?.status === 'success') {
+        const custId = res.data.data?.cust_id;
+        console.debug('[CreateBill] New customer cust_id:', custId);
+        setBillHeader(prev => ({ ...prev, customerCustId: custId }));
+        setIsNewCustomer(true);
+      } else {
+        alert(`Failed to create customer: ${res.data?.message || 'Unknown error'}`);
+      }
+    } catch (err) {
+      console.error('[CreateBill] Error creating customer:', err.response?.data || err.message);
+      alert(`Failed to create customer: ${err.response?.data?.message || err.message}`);
+    } finally {
+      setIsCreatingCustomer(false);
+    }
   };
 
   // Handle print
@@ -81,7 +120,6 @@ const CreateBill = () => {
   return (
     <div className="bill-scope">
       <div className="bill-container">
-        {/* Customer Information Form */}
         <CustomerForm
           billHeader={billHeader}
           setBillHeader={setBillHeader}
@@ -92,13 +130,10 @@ const CreateBill = () => {
           onCustomerSelect={handleCustomerSelect}
           setShowCustomerDropdown={setShowCustomerDropdown}
           isNewCustomer={isNewCustomer}
-          onCreateNewCustomer={() => {
-            setIsNewCustomer(true);
-            setShowCustomerDropdown(false);
-          }}
+          isCreatingCustomer={isCreatingCustomer}
+          onCreateNewCustomer={handleCreateNewCustomer}
         />
 
-        {/* Bill Preview */}
         <BillPreview
           ref={billRef}
           storeInfo={storeInfo}
@@ -112,7 +147,6 @@ const CreateBill = () => {
           hallmarking={hallmarking}
         />
 
-        {/* Controls for taxes, hallmarking, and actions */}
         <BillControls
           taxRates={taxRates}
           setTaxRates={setTaxRates}
@@ -122,7 +156,6 @@ const CreateBill = () => {
           onPrint={handlePrint}
         />
 
-        {/* Usage Instructions */}
         <UsageInstructions />
       </div>
     </div>
