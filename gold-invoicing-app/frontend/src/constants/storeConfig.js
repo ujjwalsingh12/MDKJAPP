@@ -4,12 +4,12 @@
 const BILL_PREFIX = import.meta.env.VITE_STORE_BILL_PREFIX || 'INV';
 
 export const storeInfo = {
-  storeName:       import.meta.env.VITE_STORE_NAME     || 'My Store',
-  storeAddress:    import.meta.env.VITE_STORE_ADDRESS  || '',
-  phone:           import.meta.env.VITE_STORE_PHONE    || '',
-  email:           import.meta.env.VITE_STORE_EMAIL    || '',
-  gstin:           import.meta.env.VITE_STORE_GSTIN    || '',
-  thankYouMessage: import.meta.env.VITE_STORE_THANKYOU || 'Thank you for your business!',
+  storeName: 'Rajsi Art Jewels',
+  storeAddress: '381/5A/5D, Meerapur, Prayagraj, Uttar Pradesh 211003',
+  phone: '+91-9519568171',
+  email: 'rajsiartjewel@gmail.com',
+  gstin: '09GXHPS8208A1Z9',
+  thankYouMessage: 'Thank you for choosing Rajsi!'
 };
 
 export const DEFAULT_TAX_RATES = {
