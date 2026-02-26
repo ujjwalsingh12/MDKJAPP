@@ -9,14 +9,21 @@ from decimal import Decimal
 from datetime import date, datetime
 import math  # Import math to use math.isnan
 
-def run_paginated_query(query, conn, params={}, page=1, page_size=20, sort_by=None, sort_order='asc'):
+def run_paginated_query(query, conn, params={}, page=1, page_size=20, sort_by=None, sort_order='asc', allowed_sort_cols=None):
     base_query = query.strip().rstrip(';')
+
+    # Validate sort_by against allowed columns (if provided)
+    if sort_by and allowed_sort_cols:
+        if sort_by not in allowed_sort_cols:
+            sort_by = None
+
     if sort_by:
-        base_query += f" ORDER BY {sort_by} {sort_order.upper()}"
+        order = 'ASC' if (sort_order or '').lower() == 'asc' else 'DESC'
+        base_query += f" ORDER BY {sort_by} {order}"
+
     offset = (page - 1) * page_size
     base_query += f" LIMIT {page_size} OFFSET {offset}"
-    
-    # Fetch data into a Pandas DataFrame
+
     df = pd.read_sql(text(base_query), conn, params=params)
     df = df.astype(object).where(pd.notnull(df), None)
 
@@ -24,7 +31,7 @@ def run_paginated_query(query, conn, params={}, page=1, page_size=20, sort_by=No
         for i in range(len(df)):
             if pd.isna(df.at[i, col]):
                 df.at[i, col] = None
-    # Convert DataFrame to JSON format
+
     return df.to_dict(orient="records")
 
 
@@ -32,6 +39,7 @@ def get_table_data(table_name, filters=[], params={}, page=1, page_size=20, sort
     conn = get_db_connection()
     query = f"SELECT * FROM {table_name}"
 
+    # date range special-case (existing behavior)
     if start_date and end_date:
         filters.append("dated BETWEEN :start_date AND :end_date")
         params["start_date"] = start_date
@@ -41,7 +49,11 @@ def get_table_data(table_name, filters=[], params={}, page=1, page_size=20, sort
         query += " WHERE " + " AND ".join(filters)
 
     try:
-        result = run_paginated_query(query, conn, params, page, page_size, sort_by, sort_order)
+        # Get allowed columns by fetching 0 rows
+        df0 = pd.read_sql(text(f"SELECT * FROM {table_name} LIMIT 0"), conn)
+        allowed_sort_cols = list(df0.columns)
+
+        result = run_paginated_query(query, conn, params, page, page_size, sort_by, sort_order, allowed_sort_cols=allowed_sort_cols)
         return result
     finally:
         conn.close()
@@ -50,11 +62,14 @@ def insert_record(table_name, data):
     conn = get_db_connection()
     cols = ', '.join(data.keys())
     placeholders = ', '.join([f":{k}" for k in data.keys()])
-    query = text(f"INSERT INTO {table_name} ({cols}) VALUES ({placeholders})")
+    query = text(f"INSERT INTO {table_name} ({cols}) VALUES ({placeholders}) RETURNING *")
 
     try:
-        conn.execute(query, data)
+        result = conn.execute(query, data)
         conn.commit()
+        row = result.fetchone()
+        if row:
+            return {"status": "success", "data": dict(row._mapping)}
         return {"status": "success"}
     except Exception as e:
         return {"status": "error", "message": str(e)}
@@ -93,8 +108,8 @@ def delete_record_by_id(table_name, record_id):
 
 def unified_insert_journal_entry(
     entry_type_or_data,  # Can be string (entry_type) or dict (data)
-    gstin: Optional[str] = None,
-    is_debit: Optional[bool] = None,  # NEW REQUIRED PARAMETER
+    cust_id: Optional[str] = None,
+    is_debit: Optional[bool] = None,
     dated: Optional[date] = None,
     bank: bool = False,
     remark_text: Optional[str] = None,
@@ -111,44 +126,22 @@ def unified_insert_journal_entry(
 ) -> Dict[str, Any]:
     """
     Python wrapper to call the PostgreSQL unified_insert_journal_entry function.
-    
-    Args:
-        entry_type_or_data: Either a string (entry_type) or dict containing all data
-        gstin: GST identification number (if not using dict)
-        is_debit: Whether the entry is a debit transaction (required)
-        dated: Date of entry (defaults to current date)
-        bank: Whether this is a bank transaction
-        remark_text: Optional remark text
-        bill_no: Bill number (required for 'bill' type)
-        purity: Purity specification
-        wt: Weight (required for 'bill' type)
-        rate: Rate (required for 'bill' type)
-        cgst: Central GST amount
-        sgst: State GST amount
-        igst: Integrated GST amount
-        weight: Weight (required for 'stock'/'gold' types)
-        cash_amount: Cash amount (required for 'cash' type)
-        use_entry_table: For backward compatibility (ignored)
-    
-    Returns:
-        Dict containing status and results from the SQL function
     """
-    
+
     conn = get_db_connection()
     if not conn:
         return {"status": "error", "message": "Failed to get a database connection."}
-    
+
     # Start a transaction explicitly
     trans = conn.begin()
-    
+    print("hah",entry_type_or_data, cust_id, is_debit, dated, bank, remark_text, bill_no, purity, wt, rate, cgst, sgst, igst, weight, cash_amount)
     try:
         # Handle both dict and individual parameter formats
         if isinstance(entry_type_or_data, dict):
-            # Extract parameters from dictionary
             data = entry_type_or_data
             entry_type = data.get('entry_type')
-            gstin = data.get('gstin')
-            is_debit = data.get('is_debit')  # NEW REQUIRED PARAMETER
+            cust_id = data.get('cust_id', data.get('gstin'))  # accept legacy gstin key too
+            is_debit = data.get('is_debit')
             dated = data.get('dated')
             bank = data.get('is_bank', data.get('bank', False))
             remark_text = data.get('remark_text')
@@ -160,37 +153,36 @@ def unified_insert_journal_entry(
             sgst = data.get('sgst')
             igst = data.get('igst')
             weight = data.get('weight')
-            cash_amount = data.get('cash_amount', data.get('amount'))  # Handle both 'cash_amount' and 'amount'
+            cash_amount = data.get('cash_amount', data.get('amount'))
         else:
-            # Use individual parameters
             entry_type = entry_type_or_data
-        
+
         # Handle date conversion if it's a string
         if isinstance(dated, str):
             from datetime import datetime
             dated = datetime.strptime(dated, '%Y-%m-%d').date()
-        
+
         # Set default date if not provided
         if dated is None:
             dated = date.today()
-        
+
         # Call the PostgreSQL function
         query = text("""
             SELECT * FROM public.unified_insert_journal_entry(
-                p_entry_type := :entry_type,
-                p_gstin := :gstin,
-                p_is_debit := :is_debit,  -- NEW REQUIRED PARAMETER
-                p_dated := :dated,
-                p_bank := :bank,
+                p_entry_type  := :entry_type,
+                p_cust_id     := :cust_id,
+                p_is_debit    := :is_debit,
+                p_dated       := :dated,
+                p_bank        := :bank,
                 p_remark_text := :remark_text,
-                p_bill_no := :bill_no,
-                p_purity := :purity,
-                p_wt := :wt,
-                p_rate := :rate,
-                p_cgst := :cgst,
-                p_sgst := :sgst,
-                p_igst := :igst,
-                p_weight := :weight,
+                p_bill_no     := :bill_no,
+                p_purity      := :purity,
+                p_wt          := :wt,
+                p_rate        := :rate,
+                p_cgst        := :cgst,
+                p_sgst        := :sgst,
+                p_igst        := :igst,
+                p_weight      := :weight,
                 p_cash_amount := :cash_amount
             )
         """)
@@ -199,49 +191,16 @@ def unified_insert_journal_entry(
         logging.basicConfig(level=logging.INFO)
         
         # Create debug query (be careful with None values)
-        def safe_format(value):
-            if value is None:
-                return 'NULL'
-            elif isinstance(value, str):
-                return f"'{value}'"
-            elif isinstance(value, bool):
-                return str(value).lower()
-            else:
-                return str(value)
-        
-        query2 = f"""
-            SELECT * FROM public.unified_insert_journal_entry(
-                p_entry_type := {safe_format(entry_type)},
-                p_gstin := {safe_format(gstin)},
-                p_is_debit := {safe_format(is_debit)},  -- NEW REQUIRED PARAMETER
-                p_dated := {safe_format(dated)},
-                p_bank := {safe_format(bank)},
-                p_remark_text := {safe_format(remark_text)},
-                p_bill_no := {safe_format(bill_no)},
-                p_purity := {safe_format(purity)},
-                p_wt := {safe_format(wt)},
-                p_rate := {safe_format(rate)},
-                p_cgst := {safe_format(cgst)},
-                p_sgst := {safe_format(sgst)},
-                p_igst := {safe_format(igst)},
-                p_weight := {safe_format(weight)},
-                p_cash_amount := {safe_format(cash_amount)}
-            )
-        """
-        
-        try:
-            logging.info(f"Executing query: {query2}")
-        except Exception as e:
-            logging.info("Failed to log query parameters, continuing with execution")
-            logging.error(f"Error occurred during query logging: {str(e)}", exc_info=True)
-        
-        logging.info("Query execution started")
-         
+        import logging
+        logging.basicConfig(level=logging.INFO)
+        logging.info("unified_insert_journal_entry: entry_type=%s cust_id=%s is_debit=%s",
+                     entry_type, cust_id, is_debit)
+
         # Execute the query
         result = conn.execute(query, {
             'entry_type': entry_type,
-            'gstin': gstin,
-            'is_debit': is_debit,  # NEW REQUIRED PARAMETER
+            'cust_id': cust_id,
+            'is_debit': is_debit,
             'dated': dated,
             'bank': bank,
             'remark_text': remark_text,
@@ -332,7 +291,7 @@ import logging
 def unified_update_journal_entry(
     entry_type_or_data,
     entry_id: Optional[int] = None,
-    gstin: Optional[str] = None,
+    cust_id: Optional[str] = None,
     is_debit: Optional[bool] = None,
     dated: Optional[date] = None,
     bank: bool = False,
@@ -365,7 +324,7 @@ def unified_update_journal_entry(
             data = entry_type_or_data
             entry_type = data.get("entry_type")
             entry_id = data.get("entry_id")
-            gstin = data.get("gstin")
+            cust_id = data.get("cust_id", data.get("gstin"))
             is_debit = data.get("is_debit")
             dated = data.get("dated")
             bank = data.get("is_bank", data.get("bank", False))
@@ -385,66 +344,33 @@ def unified_update_journal_entry(
         if isinstance(dated, str):
             dated = None
 
-        # if dated is None:
-        #     dated = date.today()
-
         query = text("""
             SELECT * FROM public.unified_update_journal_entry(
-                p_entry_type := :entry_type,
-                p_entry_id := :entry_id,
-                p_gstin := :gstin,
-                p_is_debit := :is_debit,
-                p_dated := :dated,
-                p_bank := :bank,
+                p_entry_type  := :entry_type,
+                p_entry_id    := :entry_id,
+                p_cust_id     := :cust_id,
+                p_is_debit    := :is_debit,
+                p_dated       := :dated,
+                p_bank        := :bank,
                 p_remark_text := :remark_text,
-                p_bill_no := :bill_no,
-                p_purity := :purity,
-                p_wt := :wt,
-                p_rate := :rate,
-                p_cgst := :cgst,
-                p_sgst := :sgst,
-                p_igst := :igst,
-                p_weight := :weight,
+                p_bill_no     := :bill_no,
+                p_purity      := :purity,
+                p_wt          := :wt,
+                p_rate        := :rate,
+                p_cgst        := :cgst,
+                p_sgst        := :sgst,
+                p_igst        := :igst,
+                p_weight      := :weight,
                 p_cash_amount := :cash_amount
             )
         """)
 
-        def safe_format(value):
-            if value is None:
-                return "NULL"
-            elif isinstance(value, str):
-                return f"'{value}'"
-            elif isinstance(value, bool):
-                return str(value).lower()
-            else:
-                return str(value)
-
-        query_log = f"""
-            SELECT * FROM public.unified_update_journal_entry(
-                p_entry_type := {safe_format(entry_type)},
-                p_entry_id := {safe_format(entry_id)},
-                p_gstin := {safe_format(gstin)},
-                p_is_debit := {safe_format(is_debit)},
-                p_dated := {safe_format(dated)},
-                p_bank := {safe_format(bank)},
-                p_remark_text := {safe_format(remark_text)},
-                p_bill_no := {safe_format(bill_no)},
-                p_purity := {safe_format(purity)},
-                p_wt := {safe_format(wt)},
-                p_rate := {safe_format(rate)},
-                p_cgst := {safe_format(cgst)},
-                p_sgst := {safe_format(sgst)},
-                p_igst := {safe_format(igst)},
-                p_weight := {safe_format(weight)},
-                p_cash_amount := {safe_format(cash_amount)}
-            )
-        """
-
-        logging.info(f"Executing update query: {query_log}")
+        logging.info("unified_update_journal_entry: entry_type=%s entry_id=%s cust_id=%s",
+                     entry_type, entry_id, cust_id)
         result = conn.execute(query, {
             "entry_type": entry_type,
             "entry_id": entry_id,
-            "gstin": gstin,
+            "cust_id": cust_id,
             "is_debit": is_debit,
             "dated": dated,
             "bank": bank,
@@ -573,20 +499,20 @@ def batch_insert_journal_entries(entry_list: List[Dict[str, Any]]) -> Dict[str, 
             # Create query for unified_insert_journal_entry
             query = text("""
                 SELECT * FROM public.unified_insert_journal_entry(
-                    p_entry_type := :entry_type,
-                    p_gstin := :gstin,
-                    p_is_debit := :is_debit,
-                    p_dated := :dated,
-                    p_bank := :bank,
+                    p_entry_type  := :entry_type,
+                    p_cust_id     := :cust_id,
+                    p_is_debit    := :is_debit,
+                    p_dated       := :dated,
+                    p_bank        := :bank,
                     p_remark_text := :remark_text,
-                    p_bill_no := :bill_no,
-                    p_purity := :purity,
-                    p_wt := :wt,
-                    p_rate := :rate,
-                    p_cgst := :cgst,
-                    p_sgst := :sgst,
-                    p_igst := :igst,
-                    p_weight := :weight,
+                    p_bill_no     := :bill_no,
+                    p_purity      := :purity,
+                    p_wt          := :wt,
+                    p_rate        := :rate,
+                    p_cgst        := :cgst,
+                    p_sgst        := :sgst,
+                    p_igst        := :igst,
+                    p_weight      := :weight,
                     p_cash_amount := :cash_amount
                 )
             """)
@@ -594,7 +520,7 @@ def batch_insert_journal_entries(entry_list: List[Dict[str, Any]]) -> Dict[str, 
             # Execute
             result = conn.execute(query, {
                 'entry_type': entry.get('entry_type'),
-                'gstin': entry.get('gstin'),
+                'cust_id': entry.get('cust_id', entry.get('gstin')),  # accept legacy gstin key
                 'is_debit': entry.get('is_debit'),
                 'dated': entry.get('dated', date.today()),
                 'bank': entry.get('is_bank', entry.get('bank', False)),
@@ -1641,4 +1567,190 @@ if __name__ == "__main__":
 #         return df.to_dict(orient="records")
 #     finally:
 #         conn.close()
+
+
+def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
+    """
+    Inserts a complete multi-item bill in one transaction:
+    1. Resolves customer integer cust_id from customer_details (by gstin, if provided)
+    2. Inserts one row per item into bill_details
+    3. Inserts ONE consolidated row into the old bill table (for journal/ViewTables compat)
+    4. Inserts ONE row into journal with amount = grand_total
+    Returns { status, bill_id, journal_ts }
+    """
+    import logging
+    from datetime import datetime, date as date_type
+
+    logging.basicConfig(level=logging.INFO)
+
+    conn = get_db_connection()
+    if not conn:
+        return {"status": "error", "message": "Failed to get database connection"}
+
+    trans = conn.begin()
+    try:
+        logging.info(f"[insert_full_bill] bill_header received: {bill_header}")
+        logging.info(f"[insert_full_bill] items received ({len(items)}): {items}")
+        logging.info(f"[insert_full_bill] totals received: {totals}")
+
+        gstin = bill_header.get("customerGstin") or None
+        bill_no = bill_header.get("billNumber") or "N/A"
+        is_debit = bool(bill_header.get("isDebit", True))
+        bank = bool(bill_header.get("bank", False))
+
+        # Parse date — accept YYYY-MM-DD or today as fallback
+        dated_raw = bill_header.get("date")
+        if isinstance(dated_raw, str) and dated_raw:
+            try:
+                dated = datetime.strptime(dated_raw, "%Y-%m-%d").date()
+            except ValueError:
+                dated = date_type.today()
+        else:
+            dated = date_type.today()
+
+        grand_total = float(totals.get("grandTotal", 0) or 0)
+        cgst_amount = float(totals.get("cgstAmount", 0) or 0)
+        sgst_amount = float(totals.get("sgstAmount", 0) or 0)
+        igst_amount = float(totals.get("igstAmount", 0) or 0)
+        hallmarking_total = float(totals.get("hallmarkingTotal", 0) or 0)
+
+        # Step 1: Resolve cust_id — prefer direct cust_id from frontend (works for
+        # GSTIN and non-GSTIN customers alike), fall back to gstin-based lookup.
+        cust_id = bill_header.get("customerCustId") or None
+        logging.info(f"[insert_full_bill] Step1: customerCustId from header='{cust_id}', gstin='{gstin}'")
+        if not cust_id and gstin:
+            row = conn.execute(
+                text("SELECT cust_id FROM customer_details WHERE gstin = :gstin LIMIT 1"),
+                {"gstin": gstin}
+            ).fetchone()
+            if row:
+                cust_id = row[0]
+                logging.info(f"[insert_full_bill] Step1: resolved cust_id via gstin lookup: '{cust_id}'")
+            else:
+                logging.warning(f"[insert_full_bill] Step1: gstin '{gstin}' not found in customer_details")
+        logging.info(f"[insert_full_bill] Step1: final cust_id='{cust_id}'")
+
+        # Step 2: Insert each item into bill_details
+        customer_name = bill_header.get("customerName") or None
+        logging.info(f"[insert_full_bill] Step2: inserting {len(items)} item(s) into bill_details, customer_name='{customer_name}'")
+        for idx, item in enumerate(items):
+            weight = float(item.get("weight", 0) or 0)
+            rate = float(item.get("rate", 0) or 0)
+            amount = float(item.get("amount", 0) or 0)
+            logging.info(f"[insert_full_bill] Step2 item[{idx}]: desc='{item.get('description')}' purity='{item.get('purity')}' hsn='{item.get('hsnSac')}' weight={weight} rate={rate} amount={amount}")
+            conn.execute(
+                text("""
+                    INSERT INTO bill_details
+                        (bill_no, cust_id, customer_name, dated, description, hsn_sac, purity,
+                         weight, rate, amount,
+                         cgst_rate, sgst_rate, igst_rate,
+                         cgst_amount, sgst_amount, igst_amount,
+                         grand_total, hallmarking, is_debit, bank)
+                    VALUES
+                        (:bill_no, :cust_id, :customer_name, :dated, :description, :hsn_sac, :purity,
+                         :weight, :rate, :amount,
+                         :cgst_rate, :sgst_rate, :igst_rate,
+                         :cgst_amount, :sgst_amount, :igst_amount,
+                         :grand_total, :hallmarking, :is_debit, :bank)
+                """),
+                {
+                    "bill_no": bill_no,
+                    "cust_id": cust_id,
+                    "customer_name": customer_name,
+                    "dated": dated,
+                    "description": item.get("description"),
+                    "hsn_sac": item.get("hsnSac"),
+                    "purity": item.get("purity"),
+                    "weight": weight,
+                    "rate": rate,
+                    "amount": amount,
+                    "cgst_rate": float(item.get("cgst_rate", 0) or 0),
+                    "sgst_rate": float(item.get("sgst_rate", 0) or 0),
+                    "igst_rate": float(item.get("igst_rate", 0) or 0),
+                    "cgst_amount": cgst_amount,
+                    "sgst_amount": sgst_amount,
+                    "igst_amount": igst_amount,
+                    "grand_total": grand_total,
+                    "hallmarking": hallmarking_total,
+                    "is_debit": is_debit,
+                    "bank": bank,
+                }
+            )
+
+        # Step 3: Consolidated insert into old bill table
+        total_wt = sum(float(i.get("weight", 0) or 0) for i in items)
+        if total_wt <= 0:
+            total_wt = 1.0
+        consolidated_rate = round(grand_total / total_wt, 2)
+        first_purity = next((i.get("purity") for i in items if i.get("purity")), "MIXED")
+        logging.info(f"[insert_full_bill] Step3: bill table insert — bill_no='{bill_no}' cust_id='{cust_id}' purity='{first_purity}' total_wt={total_wt} consolidated_rate={consolidated_rate} cgst={cgst_amount} sgst={sgst_amount} igst={igst_amount} dated={dated}")
+
+        bill_row = conn.execute(
+            text("""
+                INSERT INTO bill
+                    (bill_no, cust_id, purity, wt, rate, cgst, sgst, igst, dated, bank, is_debit)
+                VALUES
+                    (:bill_no, :cust_id, :purity, :wt, :rate, :cgst, :sgst, :igst, :dated, :bank, :is_debit)
+                RETURNING id
+            """),
+            {
+                "bill_no": bill_no,
+                "cust_id": cust_id,
+                "purity": first_purity,
+                "wt": total_wt,
+                "rate": consolidated_rate,
+                "cgst": cgst_amount,
+                "sgst": sgst_amount,
+                "igst": igst_amount,
+                "dated": dated,
+                "bank": bank,
+                "is_debit": is_debit,
+            }
+        )
+        bill_id = bill_row.fetchone()[0]
+        logging.info(f"[insert_full_bill] Step3: bill inserted, bill_id={bill_id}")
+
+        # Step 4: Insert into journal
+        logging.info(f"[insert_full_bill] Step4: journal insert — cust_id='{cust_id}' entry_id={bill_id} amount={grand_total} dated={dated}")
+        journal_row = conn.execute(
+            text("""
+                INSERT INTO journal
+                    (cust_id, entry_type, entry_id, amount, dated, bank, is_debit)
+                VALUES
+                    (:cust_id, 'bill', :entry_id, :amount, :dated, :bank, :is_debit)
+                RETURNING id
+            """),
+            {
+                "cust_id": cust_id,
+                "entry_id": bill_id,
+                "amount": grand_total,
+                "dated": dated,
+                "bank": bank,
+                "is_debit": is_debit,
+            }
+        )
+        journal_ts = journal_row.fetchone()[0]
+        logging.info(f"[insert_full_bill] Step4: journal inserted, journal_id={journal_ts}")
+
+        trans.commit()
+        logging.info(f"[insert_full_bill] committed: bill_id={bill_id}, journal_id={journal_ts}, grand_total={grand_total}")
+        return {
+            "status": "success",
+            "bill_id": bill_id,
+            "journal_ts": str(journal_ts),
+            "grand_total": grand_total,
+        }
+
+    except Exception as e:
+        try:
+            trans.rollback()
+            logging.error(f"[insert_full_bill] Transaction rolled back due to error: {e}", exc_info=True)
+        except Exception as rb_err:
+            logging.error(f"[insert_full_bill] Rollback also failed: {rb_err}")
+        return {"status": "error", "message": str(e)}
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
 

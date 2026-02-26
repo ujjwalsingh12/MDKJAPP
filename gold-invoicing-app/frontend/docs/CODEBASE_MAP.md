@@ -1,6 +1,6 @@
 # Codebase Map
 - Project root: `/Users/ujjwalsingh/development/MDKJ/MDKJAPP/gold-invoicing-app/frontend`
-- Generated: `2025-12-14T19:57:29.403948`
+- Generated: `2026-01-05T12:17:58.023154`
 
 ---
 ## Quick Index
@@ -30,15 +30,16 @@
 - **Used by (reverse deps):**
   - `src/components/CreateBill.jsx`
   - `src/components/CreateCustomer.jsx`
-  - `src/components/ViewTables.jsx`
+  - `src/components/ViewTables/ViewTables.jsx`
   - `src/pages/Accounts.jsx`
+  - `src/pages/Bill.jsx`
+  - `src/pages/CreateCustomerPage.jsx`
   - `src/pages/EntryDashboard.jsx`
+  - `src/pages/Stock.jsx`
 
 ### `src/components/BillHeaderForm.jsx`
 - **Default export:** `BillHeaderForm`
 - **Components (detected):** `BillHeaderForm`
-- **Used by (reverse deps):**
-  - `src/components/ReceiptPage.jsx`
 
 ### `src/components/BillPreview.jsx`
 - **Default export:** `BillPreview`
@@ -53,8 +54,6 @@
   - `src/components/ItemsTable.jsx`
   - `src/components/TaxSummary.jsx`
   - `src/components/common/utils.js`
-- **Used by (reverse deps):**
-  - `src/components/ReceiptPage.jsx`
 
 ### `src/components/CreateBill.jsx`
 - **Default export:** `CreateBill`
@@ -77,12 +76,15 @@
 - **Functions (detected):** `handleChange`, `handleSubmit`, `validate`
 - **Local imports:**
   - `../api/index` → `src/api/index.jsx`
+  - `./CreateCustomer.css` → `src/components/CreateCustomer.css`
   - `../pages/EntryDashboard.css` → `src/pages/EntryDashboard.css`
 - **Depends on (resolved local):**
   - `src/api/index.jsx`
+  - `src/components/CreateCustomer.css`
   - `src/pages/EntryDashboard.css`
 - **Used by (reverse deps):**
   - `src/pages/Accounts.jsx`
+  - `src/pages/CreateCustomerPage.jsx`
 
 ### `src/components/Dashboardx.jsx`
 - **Default export:** `Dashboardx`
@@ -91,8 +93,6 @@
   - `react`
 
 ### `src/components/DataTable.jsx`
-- **Used by (reverse deps):**
-  - `src/pages/Accounts.jsx`
 
 ### `src/components/Header.jsx`
 - **Default export:** `Header`
@@ -106,10 +106,10 @@
 - **Functions (detected):** `handleAddRow`, `handleDeleteRow`, `handleEditClick`, `handleItemChange`, `handleKeyDown`
 - **Used by (reverse deps):**
   - `src/components/BillPreview.jsx`
-  - `src/components/ReceiptPage.jsx`
 
 ### `src/components/NavBar.jsx`
 - **Components (detected):** `NavItem`
+- **Functions (detected):** `onKeyDown`
 - **External imports:**
   - `react-router-dom`
   - `bootstrap/dist/css/bootstrap.min.css`
@@ -130,31 +130,6 @@
   - `./common/utils.js` → `src/components/common/utils.js`
 - **Depends on (resolved local):**
   - `src/components/common/utils.js`
-- **Used by (reverse deps):**
-  - `src/components/ReceiptPage.jsx`
-
-### `src/components/ReceiptPage.jsx`
-- **Default export:** `ReceiptPage`
-- **Components (detected):** `ReceiptPage`
-- **Functions (detected):** `calculateTotals`, `defaultItem`, `handleAddRow`, `handleCustomerSearch`, `handleCustomerSelect`, `handleDeleteRow`, `handleEditClick`, `handleHallmarkingChargesChange`, `handleHallmarkingPiecesChange`, `handleHeaderChange`, `handleItemChange`, `handleKeyDown`
-- **External imports:**
-  - `react-dom/server`
-- **Local imports:**
-  - `./BillHeaderForm` → `src/components/BillHeaderForm.jsx`
-  - `./ItemsTable` → `src/components/ItemsTable.jsx`
-  - `./TaxSummary` → `src/components/TaxSummary.jsx`
-  - `./PrintPreview` → `src/components/PrintPreview.jsx`
-  - `./styles` → `src/components/styles.jsx`
-  - `./BillPreview` → `src/components/BillPreview.jsx`
-- **Depends on (resolved local):**
-  - `src/components/BillHeaderForm.jsx`
-  - `src/components/BillPreview.jsx`
-  - `src/components/ItemsTable.jsx`
-  - `src/components/PrintPreview.jsx`
-  - `src/components/TaxSummary.jsx`
-  - `src/components/styles.jsx`
-- **Used by (reverse deps):**
-  - `src/routes.jsx`
 
 ### `src/components/Sidebar.jsx`
 - **Default export:** `Sidebar`
@@ -170,9 +145,9 @@
 - **Default export:** `Summary`
 - **Components (detected):** `Summary`
 - **Local imports:**
-  - `./ViewTables` → `src/components/ViewTables.jsx`
+  - `./ViewTables/ViewTables` → `src/components/ViewTables/ViewTables.jsx`
 - **Depends on (resolved local):**
-  - `src/components/ViewTables.jsx`
+  - `src/components/ViewTables/ViewTables.jsx`
 - **Used by (reverse deps):**
   - `src/routes.jsx`
 
@@ -182,21 +157,28 @@
 - **Functions (detected):** `calculateHallmarkingTaxes`
 - **Used by (reverse deps):**
   - `src/components/BillPreview.jsx`
-  - `src/components/ReceiptPage.jsx`
 
-### `src/components/ViewTables.jsx`
+### `src/components/ViewTables/ViewTables.jsx`
 - **Default export:** `ViewTables`
 - **Components (detected):** `ViewTables`
-- **Functions (detected):** `fetchData`, `fetchSchema`, `formatFriendlyDate`, `handleCancelClick`, `handleCellChange`, `handleEditClick`, `handlePageChange`, `handlePageSizeChange`, `handleRowHover`, `handleSaveClick`, `handleSort`, `sameDay`
+- **Functions (detected):** `applyFilters`, `clearFilters`, `ensurePrintFrame`, `formatPrintDateTime`, `handleCancelClick`, `handleCellChange`, `handleDraftFilterChange`, `handleEditClick`, `handlePageChange`, `handlePageSizeChange`, `handlePrint`, `handleRowHover`, `handleSaveClick`, `handleSort`, `loadCustomers`, `run`
 - **External imports:**
   - `bootstrap/dist/css/bootstrap.min.css`
   - `bootstrap/dist/js/bootstrap.bundle.min.js`
 - **Local imports:**
-  - `../api/index` → `src/api/index.jsx`
-  - `./ViewTables.css` → `src/components/ViewTables.css`
+  - `../../api/index` → `src/api/index.jsx`
+  - `./ViewTables.css` → `src/components/ViewTables/ViewTables.css`
+  - `./components/SmartSearchBar` → `src/components/ViewTables/components/SmartSearchBar.jsx`
+  - `./components/DataTable` → `src/components/ViewTables/components/DataTable.jsx`
+  - `./components/FiltersPanel` → `src/components/ViewTables/components/FiltersPanel.jsx`
+  - `./hooks/useDebouncedValue` → `src/components/ViewTables/hooks/useDebouncedValue.js`
 - **Depends on (resolved local):**
   - `src/api/index.jsx`
-  - `src/components/ViewTables.css`
+  - `src/components/ViewTables/ViewTables.css`
+  - `src/components/ViewTables/components/DataTable.jsx`
+  - `src/components/ViewTables/components/FiltersPanel.jsx`
+  - `src/components/ViewTables/components/SmartSearchBar.jsx`
+  - `src/components/ViewTables/hooks/useDebouncedValue.js`
 - **Used by (reverse deps):**
   - `src/components/Summary.jsx`
   - `src/pages/Accounts.jsx`
@@ -205,18 +187,75 @@
   - `src/pages/Journal.jsx`
   - `src/pages/Stock.jsx`
 
+### `src/components/ViewTables/components/DataRow.jsx`
+- **Default export:** `DataRow`
+- **Components (detected):** `DataRow`
+- **External imports:**
+  - `react`
+- **Local imports:**
+  - `../utils` → `src/components/ViewTables/utils.js`
+  - `../../common/utils.js` → `src/components/common/utils.js`
+- **Depends on (resolved local):**
+  - `src/components/ViewTables/utils.js`
+  - `src/components/common/utils.js`
+- **Used by (reverse deps):**
+  - `src/components/ViewTables/components/DataTable.jsx`
+
+### `src/components/ViewTables/components/DataTable.jsx`
+- **Default export:** `DataTable`
+- **Components (detected):** `DataTable`
+- **External imports:**
+  - `react`
+- **Local imports:**
+  - `./DataRow` → `src/components/ViewTables/components/DataRow.jsx`
+- **Depends on (resolved local):**
+  - `src/components/ViewTables/components/DataRow.jsx`
+- **Used by (reverse deps):**
+  - `src/components/ViewTables/ViewTables.jsx`
+
+### `src/components/ViewTables/components/FiltersPanel.jsx`
+- **Default export:** `FiltersPanel`
+- **Components (detected):** `FiltersPanel`
+- **External imports:**
+  - `react`
+- **Used by (reverse deps):**
+  - `src/components/ViewTables/ViewTables.jsx`
+
+### `src/components/ViewTables/components/SmartSearchBar.jsx`
+- **Default export:** `SmartSearchBar`
+- **Components (detected):** `SmartSearchBar`
+- **Functions (detected):** `applyNow`, `getCursorInfo`, `onDoc`, `onKeyDown`, `parseSmart`, `replaceToken`
+- **Local imports:**
+  - `../utils` → `src/components/ViewTables/utils.js`
+  - `../SmartSearchBar.css` → `src/components/ViewTables/SmartSearchBar.css`
+- **Depends on (resolved local):**
+  - `src/components/ViewTables/SmartSearchBar.css`
+  - `src/components/ViewTables/utils.js`
+- **Used by (reverse deps):**
+  - `src/components/ViewTables/ViewTables.jsx`
+
+### `src/components/ViewTables/hooks/useDebouncedValue.js`
+- **External imports:**
+  - `react`
+- **Used by (reverse deps):**
+  - `src/components/ViewTables/ViewTables.jsx`
+
+### `src/components/ViewTables/utils.js`
+- **Functions (detected):** `datePresetToRange`, `parseRangeOrOp`, `parseTextSmart`, `sameDay`, `sorter`, `toYMD`
+- **Used by (reverse deps):**
+  - `src/components/ViewTables/components/DataRow.jsx`
+  - `src/components/ViewTables/components/SmartSearchBar.jsx`
+
 ### `src/components/common/apiService.js`
 
 ### `src/components/common/utils.js`
-- **Default export:** `convertToWords`
-- **Functions (detected):** `convertHundreds`, `convertToWords`, `formatINR`, `numberToWords`, `round2Decimals`
+- **Functions (detected):** `convertHundreds`, `convertToWords`, `formatINR`, `getCustomerNameByGSTIN`, `numberToWords`, `round2Decimals`
 - **Used by (reverse deps):**
   - `src/components/BillPreview.jsx`
   - `src/components/PrintPreview.jsx`
+  - `src/components/ViewTables/components/DataRow.jsx`
 
 ### `src/components/styles.jsx`
-- **Used by (reverse deps):**
-  - `src/components/ReceiptPage.jsx`
 
 ### `src/main.jsx`
 - **External imports:**
@@ -231,19 +270,18 @@
 
 ### `src/pages/Accounts.jsx`
 - **Functions (detected):** `handleCustomerSearch`, `handleCustomerSelect`, `loadCustomers`, `loadMetrics`
-- **External imports:**
-  - `bootstrap/dist/css/bootstrap.min.css`
-  - `bootstrap/dist/js/bootstrap.bundle.min.js`
 - **Local imports:**
   - `../api` → `src/api/index.jsx`
-  - `../components/DataTable` → `src/components/DataTable.jsx`
-  - `../components/ViewTables` → `src/components/ViewTables.jsx`
+  - `../components/ViewTables/ViewTables` → `src/components/ViewTables/ViewTables.jsx`
   - `../components/CreateCustomer` → `src/components/CreateCustomer.jsx`
+  - `./Accounts.css` → `src/pages/Accounts.css`
+  - `../pages/EntryDashboard.css` → `src/pages/EntryDashboard.css`
 - **Depends on (resolved local):**
   - `src/api/index.jsx`
   - `src/components/CreateCustomer.jsx`
-  - `src/components/DataTable.jsx`
-  - `src/components/ViewTables.jsx`
+  - `src/components/ViewTables/ViewTables.jsx`
+  - `src/pages/Accounts.css`
+  - `src/pages/EntryDashboard.css`
 - **Used by (reverse deps):**
   - `src/routes.jsx`
 
@@ -254,10 +292,29 @@
   - `axios`
 
 ### `src/pages/Bill.jsx`
+- **Functions (detected):** `loadBills`
 - **Local imports:**
-  - `../components/ViewTables` → `src/components/ViewTables.jsx`
+  - `../api` → `src/api/index.jsx`
+  - `../components/ViewTables/ViewTables` → `src/components/ViewTables/ViewTables.jsx`
+  - `./Bills.css` → `src/pages/Bills.css`
+  - `../pages/EntryDashboard.css` → `src/pages/EntryDashboard.css`
 - **Depends on (resolved local):**
-  - `src/components/ViewTables.jsx`
+  - `src/api/index.jsx`
+  - `src/components/ViewTables/ViewTables.jsx`
+  - `src/pages/Bills.css`
+  - `src/pages/EntryDashboard.css`
+- **Used by (reverse deps):**
+  - `src/routes.jsx`
+
+### `src/pages/CreateCustomerPage.jsx`
+- **Local imports:**
+  - `../api` → `src/api/index.jsx`
+  - `../components/CreateCustomer` → `src/components/CreateCustomer.jsx`
+  - `../pages/EntryDashboard.css` → `src/pages/EntryDashboard.css`
+- **Depends on (resolved local):**
+  - `src/api/index.jsx`
+  - `src/components/CreateCustomer.jsx`
+  - `src/pages/EntryDashboard.css`
 - **Used by (reverse deps):**
   - `src/routes.jsx`
 
@@ -282,11 +339,11 @@
 - **Local imports:**
   - `../api/index` → `src/api/index.jsx`
   - `../api/index` → `src/api/index.jsx`
-  - `../components/ViewTables` → `src/components/ViewTables.jsx`
+  - `../components/ViewTables/ViewTables` → `src/components/ViewTables/ViewTables.jsx`
   - `./EntryDashboard.css` → `src/pages/EntryDashboard.css`
 - **Depends on (resolved local):**
   - `src/api/index.jsx`
-  - `src/components/ViewTables.jsx`
+  - `src/components/ViewTables/ViewTables.jsx`
   - `src/pages/EntryDashboard.css`
 - **Used by (reverse deps):**
   - `src/pages/Dashboard.jsx`
@@ -294,17 +351,24 @@
 
 ### `src/pages/Journal.jsx`
 - **Local imports:**
-  - `../components/ViewTables` → `src/components/ViewTables.jsx`
+  - `../components/ViewTables/ViewTables` → `src/components/ViewTables/ViewTables.jsx`
 - **Depends on (resolved local):**
-  - `src/components/ViewTables.jsx`
+  - `src/components/ViewTables/ViewTables.jsx`
 - **Used by (reverse deps):**
   - `src/routes.jsx`
 
 ### `src/pages/Stock.jsx`
+- **Functions (detected):** `fmt`, `fmtRate`, `loadSummary`, `money`, `toNum`
 - **Local imports:**
-  - `../components/ViewTables` → `src/components/ViewTables.jsx`
+  - `../api` → `src/api/index.jsx`
+  - `../components/ViewTables/ViewTables` → `src/components/ViewTables/ViewTables.jsx`
+  - `./Accounts.css` → `src/pages/Accounts.css`
+  - `../pages/EntryDashboard.css` → `src/pages/EntryDashboard.css`
 - **Depends on (resolved local):**
-  - `src/components/ViewTables.jsx`
+  - `src/api/index.jsx`
+  - `src/components/ViewTables/ViewTables.jsx`
+  - `src/pages/Accounts.css`
+  - `src/pages/EntryDashboard.css`
 - **Used by (reverse deps):**
   - `src/routes.jsx`
 
@@ -322,17 +386,17 @@
   - `./pages/Bill` → `src/pages/Bill.jsx`
   - `./pages/Journal` → `src/pages/Journal.jsx`
   - `./components/CreateBill` → `src/components/CreateBill.jsx`
-  - `./components/ReceiptPage` → `src/components/ReceiptPage.jsx`
   - `./pages/EntryDashboard` → `src/pages/EntryDashboard.jsx`
   - `./pages/Accounts` → `src/pages/Accounts.jsx`
   - `./components/Summary` → `src/components/Summary.jsx`
+  - `./pages/CreateCustomerPage` → `src/pages/CreateCustomerPage.jsx`
 - **Depends on (resolved local):**
   - `src/components/CreateBill.jsx`
   - `src/components/NavBar.jsx`
-  - `src/components/ReceiptPage.jsx`
   - `src/components/Summary.jsx`
   - `src/pages/Accounts.jsx`
   - `src/pages/Bill.jsx`
+  - `src/pages/CreateCustomerPage.jsx`
   - `src/pages/Dashboard.jsx`
   - `src/pages/EntryDashboard.jsx`
   - `src/pages/Journal.jsx`
@@ -349,11 +413,19 @@
 ---
 ## Other files (listed, not parsed)
 - `README.md`
+- `docs/CODEBASE_MAP.md`
+- `docs/CSS_MAP.md`
+- `docs/codebase_map.json`
+- `docs/css_map.json`
 - `package.json`
 - `src/components/BillGenerator.css`
 - `src/components/CreateBill.css`
+- `src/components/CreateCustomer.css`
 - `src/components/ItemsTable.css`
 - `src/components/NavBar.css`
 - `src/components/Sidebar.css`
-- `src/components/ViewTables.css`
+- `src/components/ViewTables/SmartSearchBar.css`
+- `src/components/ViewTables/ViewTables.css`
+- `src/pages/Accounts.css`
+- `src/pages/Bills.css`
 - `src/pages/EntryDashboard.css`

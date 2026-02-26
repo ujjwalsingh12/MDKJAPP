@@ -1,0 +1,104 @@
+/* ════════════════════════════════════════════
+   CreateCustomer — uses --acc-* theme vars
+   ════════════════════════════════════════════ */
+
+.form-table {
+    border: 1px solid var(--acc-border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--acc-surface);
+}
+
+.form-table__header {
+    background: var(--acc-chip-bg);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--acc-border);
+}
+
+.form-table__header h5 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--acc-text);
+}
+
+.form-table__row {
+    display: grid;
+    grid-template-columns: 1.2fr 2.8fr;
+    align-items: center;
+    border-bottom: 1px solid var(--acc-border);
+    min-height: 44px;
+}
+
+.form-table__row:last-child {
+    border-bottom: none;
+}
+
+.form-table__label {
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--acc-muted);
+    border-right: 1px solid var(--acc-border);
+    background: var(--acc-chip-bg);
+}
+
+.form-table__value {
+    padding: 8px 14px;
+}
+
+.form-table__input,
+.form-table__textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 10px;
+    border: 1px solid var(--acc-border);
+    border-radius: 6px;
+    background: var(--acc-surface);
+    color: var(--acc-text);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-table__input:focus,
+.form-table__textarea:focus {
+    border-color: var(--acc-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc-primary) 18%, transparent);
+}
+
+.form-table__input::placeholder,
+.form-table__textarea::placeholder {
+    color: var(--acc-muted);
+}
+
+/* textarea row */
+.form-table__row--textarea {
+    align-items: start;
+}
+
+.form-table__row--textarea .form-table__label {
+    padding-top: 12px;
+}
+
+/* error row */
+.form-table__error {
+    padding: 10px 16px;
+    border-top: 1px solid var(--acc-border);
+    color: #dc2626;
+    background: color-mix(in srgb, #dc2626 6%, var(--acc-surface));
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .form-table__row {
+        grid-template-columns: 1fr;
+    }
+
+    .form-table__label {
+        border-right: none;
+        border-bottom: 1px solid var(--acc-border);
+    }
+}

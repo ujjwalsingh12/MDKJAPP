@@ -6,9 +6,9 @@ services:
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: mysecret
-      POSTGRES_DB: gold_db
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mysecret}
+      POSTGRES_DB: ${POSTGRES_DB:-gold_db}
     volumes:
       - pgdata:/var/lib/postgresql/data
 

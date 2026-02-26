@@ -1,88 +1,97 @@
-/* General styles for the navbar
+/* ════════════════════════════════════════════
+   NavBar — clean flat redesign
+   (keeps Bootstrap classnames)
+   ════════════════════════════════════════════ */
+
 .navbar {
-    border-radius: 5px;
+    background: var(--acc-surface, #fff) !important;
+    border-bottom: 1px solid var(--acc-border, #e2e8f0) !important;
+    border-radius: 0 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+    padding: 8px 16px;
 }
 
-/* Dark mode styles */
-
-
+/* override Bootstrap bg-dark */
 .bg-dark {
-    background-color: #343a40 !important;
+    background: var(--acc-surface, #fff) !important;
 }
 
-body.dark-mode .navbar {
-    background-color: #232323 !important;
-    border-radius: 5px;
-}
-
-body.dark-mode .navbar-nav .nav-link,
-body.dark-mode .navbar .nav-link {
-    color: #e0e0e0 !important;
-}
-
-body.dark-mode .navbar-nav .nav-link.active,
-body.dark-mode .navbar .nav-link.active,
-body.dark-mode .nav-item.active {
-    color: #90caf9 !important;
-    background-color: #232f3e !important;
-    font-weight: bold;
-    border-radius: 5px;
-}
-
-body.dark-mode .btn,
-body.dark-mode .btn-outline-secondary {
-    background-color: #232323 !important;
-    color: #e0e0e0 !important;
-    border-color: #424242 !important;
-}
-
-body.dark-mode .btn:hover,
-body.dark-mode .btn-outline-secondary:hover {
-    background-color: #424242 !important;
-    color: #90caf9 !important;
-    border-color: #90caf9 !important;
-}
-
-.text-white {
-    color: #ffffff !important;
-}
-
-body.dark-mode .text-white {
-    color: #e0e0e0 !important;
-}
-
-/* Active nav item styles */
-.nav-item.active {
-    font-weight: bold;
-    border-radius: 5px;
-}
-
-/* Button styles */
-.btn {
+.navbar-brand {
+    color: var(--acc-text, #1a1a1a) !important;
+    font-weight: 700;
     font-size: 1rem;
+    letter-spacing: 0.2px;
+}
+
+.navbar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+/* nav links */
+.navbar-nav .nav-link,
+.navbar .nav-link {
+    color: var(--acc-text, #1a1a1a) !important;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px !important;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+    line-height: 1.4;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar .nav-link:hover {
+    background: var(--acc-chip-bg, #f1f5f9) !important;
+    color: var(--acc-primary, #3b82f6) !important;
+    border-color: var(--acc-border, #e2e8f0);
+}
+
+/* active */
+.navbar-nav .nav-link.active,
+.navbar .nav-link.active,
+.nav-item.active {
+    color: #fff !important;
+    font-weight: 600;
+    background: var(--acc-primary, #3b82f6) !important;
+    border-color: transparent !important;
+    box-shadow: none;
+}
+
+/* dark mode toggle button */
+.btn,
+.btn-outline-secondary {
+    font-size: 14px;
+    border-radius: 8px !important;
+    border: 1px solid var(--acc-border, #e2e8f0) !important;
+    color: var(--acc-text, #1a1a1a) !important;
+    background: var(--acc-chip-bg, #f1f5f9) !important;
+    box-shadow: none !important;
+    transition: background 0.15s, border-color 0.15s;
+    padding: 6px 12px;
+}
+
+.btn:hover,
+.btn-outline-secondary:hover {
+    background: color-mix(in srgb, var(--acc-primary, #3b82f6) 10%, var(--acc-chip-bg, #f1f5f9)) !important;
+    border-color: var(--acc-primary, #3b82f6) !important;
+}
+
+.btn:focus,
+.btn-outline-secondary:focus {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc-primary, #3b82f6) 25%, transparent) !important;
 }
 
 .btn-outline-secondary {
     margin-left: auto;
 }
 
-.navbar-nav {
-    flex-direction: row;
-}
-
-.navbar-nav .nav-link {
-    padding: 0.5rem 1rem;
-}
-
 @media print {
-    nav {
-        display: none;
-    }
-
+    nav,
     .container-fluid {
-        display: none;
+        display: none !important;
     }
 }
-
-/*
-*/

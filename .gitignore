@@ -3,9 +3,16 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Environment variables
+# Environment variables — active/generated files (machine-specific)
 .env
 .env.*
+**/frontend/.env
+**/frontend/.env.local
+
+# Company config files are intentionally committed (no secrets)
+!.env.rajsi
+!.env.mdkj
+!.env.template
 
 # Python virtual environments
 venv/

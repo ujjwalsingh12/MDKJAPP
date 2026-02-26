@@ -1,0 +1,335 @@
+/* Custom View — uses --acc-* theme variables */
+
+.cv__page {
+    background: var(--acc-bg);
+    color: var(--acc-text);
+    padding: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.cv__header {
+    margin-bottom: 16px;
+}
+
+.cv__title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--acc-primary);
+}
+
+.cv__subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--acc-muted);
+}
+
+/* ── Card ─────────────────────────────────────────────────────── */
+.cv__card {
+    background: var(--acc-surface);
+    border: 1px solid var(--acc-border);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px var(--acc-shadow);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+}
+
+/* ── Password row ─────────────────────────────────────────────── */
+.cv__password-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.cv__label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--acc-muted);
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.cv__input {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--acc-border);
+    background: var(--acc-surface);
+    color: var(--acc-text);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+.cv__input:focus {
+    border-color: var(--acc-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc-primary) 18%, transparent);
+}
+
+.cv__input--password {
+    width: 200px;
+    letter-spacing: 2px;
+}
+
+.cv__hint {
+    font-size: 11px;
+    color: var(--acc-muted);
+}
+
+/* ── Section labels ───────────────────────────────────────────── */
+.cv__section-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--acc-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 7px;
+    margin-top: 14px;
+}
+
+.cv__section-label:first-of-type {
+    margin-top: 0;
+}
+
+/* ── Chips ────────────────────────────────────────────────────── */
+.cv__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.cv__chip {
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--acc-border);
+    background: var(--acc-chip-bg);
+    color: var(--acc-text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: monospace;
+    transition: all 0.15s;
+    line-height: 1.5;
+}
+
+.cv__chip:hover {
+    background: color-mix(in srgb, var(--acc-primary) 12%, var(--acc-chip-bg));
+    border-color: var(--acc-primary);
+    color: var(--acc-primary);
+}
+
+.cv__chip--preset {
+    font-family: inherit;
+    background: color-mix(in srgb, var(--acc-info, #3b82f6) 8%, var(--acc-chip-bg));
+    border-color: color-mix(in srgb, var(--acc-info, #3b82f6) 30%, var(--acc-border));
+}
+
+.cv__chip--preset:hover {
+    background: color-mix(in srgb, var(--acc-info, #3b82f6) 18%, var(--acc-chip-bg));
+    border-color: var(--acc-info, #3b82f6);
+    color: var(--acc-info, #3b82f6);
+}
+
+/* ── SQL Editor ───────────────────────────────────────────────── */
+.cv__editor-wrap {
+    margin-top: 14px;
+    border: 1px solid var(--acc-border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--acc-surface);
+}
+
+.cv__editor {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--acc-text);
+    background: var(--acc-surface);
+    border: none;
+    outline: none;
+    resize: vertical;
+    min-height: 140px;
+    tab-size: 2;
+}
+
+.cv__editor::placeholder {
+    color: var(--acc-muted);
+    opacity: 0.6;
+}
+
+/* ── Run row ──────────────────────────────────────────────────── */
+.cv__run-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.cv__run-btn {
+    padding: 9px 22px;
+    border-radius: 8px;
+    border: none;
+    background: var(--acc-primary);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    letter-spacing: 0.2px;
+}
+
+.cv__run-btn:hover:not(:disabled) {
+    opacity: 0.88;
+}
+
+.cv__run-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.cv__clear-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--acc-border);
+    background: var(--acc-chip-bg);
+    color: var(--acc-muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-left: auto;
+}
+
+.cv__clear-btn:hover {
+    color: var(--acc-text);
+    border-color: var(--acc-text);
+}
+
+/* ── Error ────────────────────────────────────────────────────── */
+.cv__error {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: color-mix(in srgb, #dc2626 8%, var(--acc-surface));
+    color: #dc2626;
+    border: 1px solid color-mix(in srgb, #dc2626 30%, var(--acc-border));
+    font-size: 13px;
+    font-family: monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* ── Results meta bar ─────────────────────────────────────────── */
+.cv__results-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.cv__results-count {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--acc-success);
+}
+
+.cv__results-time {
+    font-size: 12px;
+    color: var(--acc-muted);
+}
+
+.cv__copy-btn {
+    margin-left: auto;
+    padding: 5px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--acc-border);
+    background: var(--acc-chip-bg);
+    color: var(--acc-text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.cv__copy-btn:hover {
+    background: color-mix(in srgb, var(--acc-primary) 10%, var(--acc-chip-bg));
+    border-color: var(--acc-primary);
+}
+
+/* ── Results table ────────────────────────────────────────────── */
+.cv__table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--acc-border);
+    border-radius: 8px;
+}
+
+.cv__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.cv__th {
+    padding: 9px 13px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--acc-muted);
+    background: var(--acc-chip-bg);
+    border-bottom: 2px solid var(--acc-border);
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    font-family: monospace;
+}
+
+.cv__tr {
+    border-bottom: 1px solid var(--acc-border);
+    transition: background 0.1s;
+}
+
+.cv__tr:last-child {
+    border-bottom: none;
+}
+
+.cv__tr:hover {
+    background: color-mix(in srgb, var(--acc-primary) 4%, var(--acc-surface));
+}
+
+.cv__td {
+    padding: 8px 13px;
+    color: var(--acc-text);
+    font-size: 13px;
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cv__null {
+    color: var(--acc-muted);
+    font-style: italic;
+    font-size: 12px;
+}
+
+/* ── Empty ────────────────────────────────────────────────────── */
+.cv__empty {
+    text-align: center;
+    padding: 28px;
+    color: var(--acc-muted);
+    font-size: 14px;
+}
+
+/* ── Responsive ───────────────────────────────────────────────── */
+@media (max-width: 700px) {
+    .cv__input--password {
+        width: 140px;
+    }
+}

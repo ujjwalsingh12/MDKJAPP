@@ -1,4 +1,4 @@
-import ViewTables from './ViewTables';
+import ViewTables from './ViewTables/ViewTables';
 
 const Summary = () => {
     const tableHeaders = ['Product', 'Available Quantity'];

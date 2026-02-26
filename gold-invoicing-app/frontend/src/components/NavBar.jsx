@@ -1,9 +1,9 @@
-import React, { useContext } from 'react';
-import { NavLink } from 'react-router-dom';
-import { DarkModeContext } from '../DarkModeContext'; // Import the context
+import React, { useContext, useEffect } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { DarkModeContext } from '../DarkModeContext';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
-import './NavBar.css'
+import './NavBar.css';
 
 function NavItem({ to, label }) {
     return (
@@ -14,9 +14,7 @@ function NavItem({ to, label }) {
                     ? 'nav-item active fw-bold btn btn-primary d-block fs-6'
                     : 'nav-item btn fs-6'
             }
-            style={({ isActive }) =>
-                isActive ? { borderRadius: '5px' } : {}
-            }
+            style={({ isActive }) => (isActive ? { borderRadius: '5px' } : {})}
         >
             {label}
         </NavLink>
@@ -24,18 +22,44 @@ function NavItem({ to, label }) {
 }
 
 export default function NavBar() {
-    const { darkMode, toggleDarkMode } = useContext(DarkModeContext); // Use the context
+    const { darkMode, toggleDarkMode } = useContext(DarkModeContext);
+    const navigate = useNavigate();
 
+    // Alt+1..9 to jump to nav item (Alt is safe on all browsers/OS)
     const navLinks = [
-        { to: '/', label: 'Dashboard' },
-        { to: '/view/journal', label: 'View Journal' },
-        { to: '/view/bill', label: 'View Bills' },
-        { to: '/view/stock', label: 'View Stock' },
-        { to: '/create-bill', label: 'Create Bill' },
-        { to: '/UnifiedEntryForm', label: 'Unified Entry Form' },
-        { to: '/accounts', label: 'Accounts' },
-        { to: '/view/Summary', label: 'Summary' },
+        { to: '/', label: 'Entry Dashboard' },          // Alt+1
+        { to: '/view/journal', label: 'View Journal' }, // Alt+2
+        { to: '/view/bill', label: 'View Bills' },      // Alt+3
+        { to: '/view/stock', label: 'View Stock' },     // Alt+4
+        { to: '/create-bill', label: 'Create Bill' },   // Alt+5
+        { to: '/accounts', label: 'Accounts' },         // Alt+6
+        { to: '/create-customer', label: 'New Customer' }, // Alt+7
+        { to: '/view/Summary', label: 'Summary' },      // Alt+8
+        { to: '/custom-view', label: 'Custom View' },   // Alt+9
     ];
+
+    useEffect(() => {
+        const onKeyDown = (e) => {
+            // Don't fire while typing in inputs/textareas
+            const tag = (e.target?.tagName || '').toLowerCase();
+            const isTypingTarget =
+                tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
+            if (isTypingTarget) return;
+
+            // Alt+1..9 → jump to nav item
+            // Alt is safe on all browsers/OS (Ctrl+num is owned by browser tabs)
+            if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
+                const idx = Number(e.key) - 1;
+                const route = navLinks[idx]?.to;
+                if (!route) return;
+                e.preventDefault();
+                navigate(route);
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown, { capture: true });
+        return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
+    }, [navigate, navLinks]);
 
     return (
         <nav
@@ -44,12 +68,11 @@ export default function NavBar() {
         >
             <div className="container-fluid">
                 <span className="navbar-brand fw-bold fs-4">MDKJ Invoicing App</span>
-                <button
-                    className="btn btn-outline-secondary ms-auto"
-                    onClick={toggleDarkMode}
-                >
+
+                <button className="btn btn-outline-secondary ms-auto" onClick={toggleDarkMode}>
                     {darkMode ? '🌞' : '🌙'}
                 </button>
+
                 <button
                     className="navbar-toggler"
                     type="button"
@@ -61,6 +84,7 @@ export default function NavBar() {
                 >
                     <span className="navbar-toggler-icon"></span>
                 </button>
+
                 <div className="collapse navbar-collapse" id="navbarNav">
                     <ul className="navbar-nav">
                         {navLinks.map((link, index) => (

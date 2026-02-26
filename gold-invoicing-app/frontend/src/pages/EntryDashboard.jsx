@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { insertUnifiedEntry } from '../api/index';
-import { fetchAll } from '../api/index'; // assumes you have fetchAll API to get customers
-import ViewTables from '../components/ViewTables'; // assumes you have a ViewTables component to display recent entries
+import { useCustomers } from '../hooks/useCustomers';
+import ViewTables from "../components/ViewTables/ViewTables"; // assumes you have a ViewTables component to display recent entries
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'; // Import Bootstrap JS for dropdowns and other components
 import './EntryDashboard.css'; // Custom styles for EntryDashboard
 
@@ -23,30 +23,12 @@ const EntryDashboard = () => {
         is_debit: false,
     });
 
-    const [customers, setCustomers] = useState([]);
-    const [customerSearchTerm, setCustomerSearchTerm] = useState('');
+    const customerInputRef = useRef(null);
+    const dateInputRef     = useRef(null);
+
+    const { customers, filteredCustomers, customerSearchTerm, setCustomerSearchTerm } = useCustomers();
     const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
     const [selectedCustomer, setSelectedCustomer] = useState(null);
-
-    useEffect(() => {
-        const loadCustomers = async () => {
-            try {
-                const res = await fetchAll('customer_details', { page: 1, page_size: 100 });
-                setCustomers(res.data);
-            } catch (err) {
-                console.error('Failed to load customers:', err);
-            }
-        };
-        loadCustomers();
-    }, []);
-
-    const filteredCustomers = useMemo(() => {
-        if (!customerSearchTerm) return customers;
-        return customers.filter(c =>
-            c.name.toLowerCase().includes(customerSearchTerm.toLowerCase()) ||
-            c.phone?.includes(customerSearchTerm)
-        );
-    }, [customerSearchTerm, customers]);
 
     const handleCustomerSelect = (customer) => {
         setSelectedCustomer(customer);
@@ -71,15 +53,15 @@ const EntryDashboard = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!selectedCustomer?.gstin) {
-            alert('Please select a valid customer with GSTIN.');
+        if (!selectedCustomer) {
+            alert('Please select a customer.');
             return;
         }
 
         const payload = {
             ...form,
             entry_type: entryType,
-            gstin: selectedCustomer.gstin,
+            cust_id: selectedCustomer.cust_id,
         };
 
         const confirmationMessage = `
@@ -225,13 +207,7 @@ const EntryDashboard = () => {
                             </button>
                         </div>
 
-                        <div className="entry-dashboard__summary">
-                            <strong>Formatted Amount: </strong>
-                            {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(form.wt * form.rate * (1 + (form.cgst + form.sgst + form.igst) / 100) || 0)}
-                            <span>
-                                {form.is_debit ? ' Debited' : ' Credited'}
-                            </span>
-                        </div>
+
                     </>
                 );
             case 'cash':
@@ -264,13 +240,7 @@ const EntryDashboard = () => {
                                 {form.is_debit ? 'Debit' : 'Credit'}
                             </button >
                         </div>
-                        <div className="entry-dashboard__summary">
-                            <strong>Formatted Amount: </strong>
-                            {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(form.cash_amount || 0)}
-                            <span>
-                                {form.is_debit ? ' Debited' : ' Credited'}
-                            </span>
-                        </div>
+
                     </>
                 );
             case 'stock':
@@ -314,15 +284,7 @@ const EntryDashboard = () => {
                         >
                             {form.is_debit ? 'Debit' : 'Credit'}
                         </button>
-                        <div className="entry-dashboard__summary">
-                            <h4>
-                                <strong>Final Weight: </strong>
-                                {new Intl.NumberFormat('en-IN', { style: 'decimal', minimumFractionDigits: 3 }).format(form.weight || 0)}
-                                <span>
-                                    {form.is_debit ? ' Debited' : ' Credited'}
-                                </span>
-                            </h4>
-                        </div>
+
                     </>
                 );
             case 'remarks':
@@ -336,24 +298,119 @@ const EntryDashboard = () => {
 
     const [showTable, setShowTable] = useState(false);
 
+    // ── Keyboard shortcuts ─────────────────────────────────────────────
+    useEffect(() => {
+        const TODAY    = () => new Date().toISOString().slice(0, 10);
+        const YEST     = () => new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        const DAY_B4   = () => new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+
+        const onKeyDown = (e) => {
+            const tag = (e.target?.tagName || '').toLowerCase();
+            const inInput = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
+
+            // Ctrl+Enter → submit (fires even when inside an input)
+            if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                document.querySelector('button[type="submit"]')?.click();
+                return;
+            }
+
+            // All remaining shortcuts require NOT being in a text input
+            if (inInput) return;
+            if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+
+            switch (e.key.toLowerCase()) {
+                // Entry type
+                case 'b': setEntryType('bill');    break;
+                case 'c': setEntryType('cash');    break;
+                case 's': setEntryType('stock');   break;
+                case 'g': setEntryType('gold');    break;
+                case 'r': setEntryType('remarks'); break;
+                // Debit/credit toggle
+                case 'd': setForm(p => ({ ...p, is_debit: !p.is_debit })); break;
+                // Bank/cash toggle
+                case 'f': setForm(p => ({ ...p, bank: !p.bank })); break;
+                // Date shortcuts
+                case 't': setForm(p => ({ ...p, dated: TODAY() }));  break;
+                case 'y': setForm(p => ({ ...p, dated: YEST() }));   break;
+                case 'u': setForm(p => ({ ...p, dated: DAY_B4() })); break;
+                // Toggle recent entries
+                case 'h': setShowTable(p => !p); break;
+                // Focus fields
+                case 'n':
+                    customerInputRef.current?.focus();
+                    customerInputRef.current?.select();
+                    break;
+                case 'w':
+                    dateInputRef.current?.focus();
+                    break;
+                default: return;
+            }
+            e.preventDefault();
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, []);
+
     return (
         <div className="entry-dashboard__container">
-            <h2 className="entry-dashboard__title">{(entryType.toUpperCase() || "Unified")} Dashboard</h2>
 
-            <form onSubmit={handleSubmit} className="entry-dashboard__form">
-                <div className="entry-dashboard__field">
-                    <div className="entry-dashboard__button-group-nav">
+
+            <form onSubmit={handleSubmit} className="entry-dashboard__form css-reset">
+                {/* Keyboard hint bar */}
+                <div style={{
+                    display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '10px',
+                    padding: '7px 10px', borderRadius: '8px',
+                    background: 'var(--acc-chip-bg)', fontSize: '11px', color: 'var(--acc-muted)',
+                    border: '1px solid var(--acc-border)'
+                }}>
+                    <span><kbd>B</kbd> Bill</span>
+                    <span><kbd>C</kbd> Cash</span>
+                    <span><kbd>S</kbd> Stock</span>
+                    <span><kbd>G</kbd> Gold</span>
+                    <span><kbd>R</kbd> Remarks</span>
+                    <span style={{ borderLeft: '1px solid var(--acc-border)', paddingLeft: '10px' }}>
+                        <kbd>D</kbd> Debit/Credit
+                    </span>
+                    <span><kbd>F</kbd> Bank/Cash</span>
+                    <span style={{ borderLeft: '1px solid var(--acc-border)', paddingLeft: '10px' }}>
+                        <kbd>T</kbd> Today <kbd>Y</kbd> Yesterday <kbd>U</kbd> Day Before
+                    </span>
+                    <span style={{ borderLeft: '1px solid var(--acc-border)', paddingLeft: '10px' }}>
+                        <kbd>N</kbd> Customer <kbd>W</kbd> Date
+                    </span>
+                    <span style={{ borderLeft: '1px solid var(--acc-border)', paddingLeft: '10px' }}>
+                        <kbd>Ctrl+↵</kbd> Submit
+                    </span>
+                    <span><kbd>H</kbd> Recent entries</span>
+                </div>
+
+                {/* Left: Buttons */}
+                <div className="entry-dashboard__button-group-nav">
+                    <div className="col-md-8 col-sm-12">
                         {['bill', 'cash', 'stock', 'gold', 'remarks'].map((type) => (
                             <button
                                 key={type}
                                 type="button"
-                                className={`entry-dashboard__button ${entryType === type ? 'entry-dashboard__button--active' : ''}`}
+                                className={`entry-dashboard__button ${entryType === type ? 'entry-dashboard__button--active' : ''
+                                    }`}
                                 onClick={() => setEntryType(type)}
                             >
                                 {type.charAt(0).toUpperCase() + type.slice(1)}
                             </button>
                         ))}
+                        {/* </div> */}
                     </div>
+
+                    {/* Right: Title
+                        <div className="col-md-4 col-sm-12 text-md-end text-sm-start">
+                            <h2 className="entry-dashboard__title mb-0">
+                                {(entryType || 'Unified').toUpperCase()} Dashboard
+                            </h2>
+                        </div> */}
+
+                    {/* </div> */}
                 </div>
 
                 <div className="entry-dashboard__field">
@@ -368,6 +425,7 @@ const EntryDashboard = () => {
                 <div className="entry-dashboard__field">
                     <label>Customer Name</label>
                     <input
+                        ref={customerInputRef}
                         className="entry-dashboard__input"
                         value={customerSearchTerm}
                         placeholder="Search or enter customer name"
@@ -385,21 +443,21 @@ const EntryDashboard = () => {
                                     className="entry-dashboard__dropdown-item"
                                     onClick={() => handleCustomerSelect(c)}
                                 >
-                                    {c.name} ({c.phone})
+                                    {c.name} ({c.phone}) <span style={{ color: '#888', fontSize: '0.85em' }}>{c.cust_id}</span>
                                 </li>
                             ))}
                         </ul>
                     )}
                     {selectedCustomer && (
                         <>
-                            <input className="entry-dashboard__input" disabled value={selectedCustomer.gstin} placeholder="GSTIN" />
+                            <input className="entry-dashboard__input" disabled value={selectedCustomer.cust_id} placeholder="Customer ID" />
                             <input className="entry-dashboard__input" disabled value={selectedCustomer.address} placeholder="Address" />
                         </>
                     )}
                 </div>
 
                 <div className="entry-dashboard__button-group">
-                    <input type="date" className="entry-dashboard__input" value={form.dated} onChange={(e) => handleChange('dated', e.target.value)} />
+                    <input ref={dateInputRef} type="date" className="entry-dashboard__input" value={form.dated} onChange={(e) => handleChange('dated', e.target.value)} />
                     <button
                         type="button"
                         className={`entry-dashboard__button ${form.dated === new Date().toISOString().slice(0, 10) ? 'entry-dashboard__button--active' : ''}`}
@@ -426,40 +484,155 @@ const EntryDashboard = () => {
 
                 {renderFields()}
 
-                <div className="entry-dashboard__summary">
-                    <h5>Entry Summary</h5>
-                    <p><strong>Date:</strong> {form.dated} ({new Date(form.dated).toLocaleDateString('en-US', { weekday: 'long' })})</p>
-                    <p><strong>Customer Name:</strong> {selectedCustomer?.name || 'N/A'}</p>
-                    <p><strong>Entry Type:</strong> {entryType || 'N/A'}</p>
+                <div className="entry-dashboard__summary summary-table">
+
+                    <div className="">
+                        <div className="row">
+                            <div className="col text-center">
+                                <h5>
+                                    <strong>{entryType.toUpperCase()}</strong> SUMMARY
+                                </h5>
+                            </div>
+                        </div>
+                    </div>
+                    {entryType == 'bill' && (
+                        <div
+                            className={`summary-row ${form.is_debit ? 'summary-row--debit' : 'summary-row--credit'
+                                }`}
+                        >
+
+                            <strong>Formatted Amount</strong>
+                            <span>
+                                <strong>
+                                    {new Intl.NumberFormat('en-IN', {
+                                        style: 'currency',
+                                        currency: 'INR'
+                                    }).format(
+                                        form.wt * form.rate * (1 + (form.cgst + form.sgst + form.igst) / 100) || 0
+                                    )}
+                                    <span> </span>
+                                    {form.is_debit ? 'Debited' : 'Credited'}
+                                </strong>
+                            </span>
+
+                        </div>)}
+
+                    {entryType == 'cash' && (
+                        <div
+                            className={`summary-row ${form.is_debit ? 'summary-row--debit' : 'summary-row--credit'
+                                }`}
+                        >
+                            <strong>Formatted Amount: </strong>
+                            <span>
+                                <strong>
+                                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(form.cash_amount || 0)}
+                                    <span> </span>
+                                    {form.is_debit ? 'Debited' : 'Credited'}
+                                </strong>
+                            </span>
+                        </div>)}
+                    {(entryType == 'stock' || entryType == 'gold') && (
+
+                        <div
+                            className={`summary-row ${form.is_debit ? 'summary-row--debit' : 'summary-row--credit'
+                                }`}
+                        >
+                            <strong>Final Weight: </strong>
+                            <span>
+                                <strong>
+                                    {new Intl.NumberFormat('en-IN', { style: 'decimal', minimumFractionDigits: 3 }).format(form.weight || 0)}
+                                    <span> </span>
+                                    {form.is_debit ? 'Debited' : 'Credited'}
+                                </strong>
+                            </span>
+                        </div>)}
+
+                    <div className="summary-row">
+                        <span>Date</span>
+                        <span>
+                            {form.dated} (
+                            {new Date(form.dated).toLocaleDateString('en-US', { weekday: 'long' })}
+                            )
+                        </span>
+                    </div>
+
+                    <div className="summary-row">
+                        <span>Customer Name</span>
+                        <span>{selectedCustomer?.name || 'N/A'}</span>
+                    </div>
+
+                    <div className="summary-row">
+                        <span>Entry Type</span>
+                        <span>{entryType || 'N/A'}</span>
+                    </div>
+
                     {entryType === 'bill' && (
                         <>
-                            <p><strong>Bill No:</strong> {form.bill_no || 'N/A'}</p>
-                            <p><strong>Purity:</strong> {form.purity || 'N/A'}</p>
-                            <p><strong>Weight:</strong> {form.wt || 'N/A'}</p>
-                            <p><strong>Rate:</strong> {form.rate || 'N/A'}</p>
+                            <div className="summary-row">
+                                <span>Bill No</span>
+                                <span>{form.bill_no || 'N/A'}</span>
+                            </div>
+                            <div className="summary-row">
+                                <span>Purity</span>
+                                <span>{form.purity || 'N/A'}</span>
+                            </div>
+                            <div className="summary-row">
+                                <span>Weight</span>
+                                <span>{form.wt || 'N/A'}</span>
+                            </div>
+                            <div className="summary-row">
+                                <span>Rate</span>
+                                <span>{form.rate || 'N/A'}</span>
+                            </div>
                         </>
                     )}
-                    {entryType === 'cash' && (
-                        <p><strong>Cash Amount:</strong> {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(form.cash_amount || 0)}</p>
-                    )}
-                    {entryType === 'stock' || entryType === 'gold' ? (
-                        <>
-                            <p><strong>Purity:</strong> {form.purity || 'N/A'}</p>
-                            <p><strong>Weight:</strong> {form.weight || 'N/A'}</p>
-                        </>
-                    ) : null}
-                    {entryType === 'remarks' && (
-                        <p><strong>Remark:</strong> {form.remark_text || 'N/A'}</p>
-                    )}
-                    <p><strong>Bank Transaction:</strong> {form.bank ? 'Yes' : 'No'}</p>
-                </div>
 
+                    {entryType === 'cash' && (
+                        <div className="summary-row">
+                            <span>Cash Amount</span>
+                            <span>
+                                {new Intl.NumberFormat('en-IN', {
+                                    style: 'currency',
+                                    currency: 'INR'
+                                }).format(form.cash_amount || 0)}
+                            </span>
+                        </div>
+                    )}
+
+                    {(entryType === 'stock' || entryType === 'gold') && (
+                        <>
+                            <div className="summary-row">
+                                <span>Purity</span>
+                                <span>{form.purity || 'N/A'}</span>
+                            </div>
+                            <div className="summary-row">
+                                <span>Weight</span>
+                                <span>{form.weight || 'N/A'}</span>
+                            </div>
+                        </>
+                    )}
+
+                    {entryType === 'remarks' && (
+                        <div className="summary-row">
+                            <span>Remark</span>
+                            <span>{form.remark_text || 'N/A'}</span>
+                        </div>
+                    )}
+
+                    <div className="summary-row">
+                        <span>Bank Transaction</span>
+                        <span>{form.bank ? 'Yes' : 'No'}</span>
+                    </div>
+
+                </div>
                 <button type="submit" className="entry-dashboard__submit-button">Submit Entry</button>
 
-                {entryType !== 'remarks' && (
-                    <textarea className="entry-dashboard__textarea" placeholder="Remark (Optional)" value={form.remark_text} onChange={(e) => handleChange('remark_text', e.target.value)} />
-                )}
-            </form>
+                {
+                    entryType !== 'remarks' && (
+                        <textarea className="entry-dashboard__textarea" placeholder="Remark (Optional)" value={form.remark_text} onChange={(e) => handleChange('remark_text', e.target.value)} />
+                    )
+                }
+            </form >
 
             <button
                 type="button"
@@ -469,20 +642,22 @@ const EntryDashboard = () => {
                 {showTable ? 'Hide Recent Entries' : 'Show Recent Entries'}
             </button>
 
-            {showTable && (
-                <>
-                    <h3 className="entry-dashboard__recent-title">Recent Journal Entries</h3>
-                    <ViewTables
-                        tableName={entryType || 'journal'}
-                        initialParams={{
-                            page_size: 5,
-                            sort_by: 'id',
-                            sort_order: "desc"
-                        }}
-                    />
-                </>
-            )}
-        </div>
+            {
+                showTable && (
+                    <>
+                        <h3 className="entry-dashboard__recent-title">Recent Journal Entries</h3>
+                        <ViewTables
+                            tableName={entryType || 'journal'}
+                            initialParams={{
+                                page_size: 5,
+                                sort_by: 'id',
+                                sort_order: "desc"
+                            }}
+                        />
+                    </>
+                )
+            }
+        </div >
     );
 };
 

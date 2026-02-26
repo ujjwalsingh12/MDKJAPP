@@ -11,7 +11,8 @@ from app.services.queries import (
     unified_update_journal_entry,
     unified_delete_journal_entry,
     run_free_query,
-    get_table_schema
+    get_table_schema,
+    insert_full_bill
 )
 
 queries_bp = Blueprint("queries_bp", __name__)
@@ -22,7 +23,7 @@ def health():
 
 @queries_bp.route("/<table>/all", methods=["GET"])
 def get_all_records(table):
-    try:    
+    try:
         page = int(request.args.get("page", 1))
         page_size = int(request.args.get("page_size", 20))
         sort_by = request.args.get("sort_by")
@@ -31,22 +32,48 @@ def get_all_records(table):
         end_date = request.args.get("end_date")
 
         reserved_keys = {"page", "page_size", "sort_by", "sort_order", "start_date", "end_date"}
-        
+
         filters = []
         params = {}
 
-        # Dynamic filters
+        def is_safe_identifier(name: str) -> bool:
+            # allow only SQL identifiers like amount, gstin, dated, making_charge, etc.
+            return isinstance(name, str) and name.replace("_", "").isalnum()
+
         for key, value in request.args.items():
-            if key not in reserved_keys and value:
+            if key in reserved_keys:
+                continue
+            if value is None or str(value).strip() == "":
+                continue
+
+            # Support range filters:
+            # amount_min=12 -> amount >= :amount_min
+            # amount_max=50 -> amount <= :amount_max
+            if key.endswith("_min"):
+                col = key[:-4]
+                if is_safe_identifier(col):
+                    filters.append(f"{col} >= :{key}")
+                    params[key] = value
+                continue
+
+            if key.endswith("_max"):
+                col = key[:-4]
+                if is_safe_identifier(col):
+                    filters.append(f"{col} <= :{key}")
+                    params[key] = value
+                continue
+
+            # Backwards-compatible exact match
+            if is_safe_identifier(key):
                 filters.append(f"{key} = :{key}")
                 params[key] = value
 
         result = get_table_data(table, filters, params, page, page_size, sort_by, sort_order, start_date, end_date)
         return jsonify(result)
+
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
-
+    
 @queries_bp.route("/<table>/customer/<gstin>", methods=["GET"])
 def get_by_gstin(table, gstin):
     try:
@@ -200,4 +227,39 @@ def execute_free_query():
         return jsonify({"status": "success", "data": results})
 
     except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@queries_bp.route("/bill/submit", methods=["POST"])
+def submit_full_bill():
+    """
+    Submits a complete multi-item bill.
+    Inserts all items into bill_details, one consolidated row into bill,
+    and one journal entry — all in a single transaction.
+    """
+    import logging
+    logging.basicConfig(level=logging.INFO)
+    try:
+        data = request.json
+        logging.info(f"[submit_full_bill] Raw request JSON: {data}")
+
+        bill_header = data.get("bill_header", {})
+        items = data.get("items", [])
+        totals = data.get("totals", {})
+
+        logging.info(f"[submit_full_bill] bill_header keys: {list(bill_header.keys())}")
+        logging.info(f"[submit_full_bill] item count: {len(items)}")
+        logging.info(f"[submit_full_bill] totals: {totals}")
+
+        if not items:
+            logging.warning("[submit_full_bill] Rejected: no items in request")
+            return jsonify({"status": "error", "message": "No items provided"}), 400
+
+        result = insert_full_bill(bill_header, items, totals)
+        logging.info(f"[submit_full_bill] insert_full_bill result: {result}")
+        status_code = 200 if result.get("status") == "success" else 500
+        return jsonify(result), status_code
+
+    except Exception as e:
+        logging.error(f"[submit_full_bill] Unhandled exception: {e}", exc_info=True)
         return jsonify({"status": "error", "message": str(e)}), 500
