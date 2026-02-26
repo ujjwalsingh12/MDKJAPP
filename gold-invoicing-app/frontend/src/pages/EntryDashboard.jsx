@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { insertUnifiedEntry } from '../api/index';
 import { useCustomers } from '../hooks/useCustomers';
 import ViewTables from "../components/ViewTables/ViewTables"; // assumes you have a ViewTables component to display recent entries
@@ -22,6 +22,9 @@ const EntryDashboard = () => {
         weight: null,
         is_debit: false,
     });
+
+    const customerInputRef = useRef(null);
+    const dateInputRef     = useRef(null);
 
     const { customers, filteredCustomers, customerSearchTerm, setCustomerSearchTerm } = useCustomers();
     const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
@@ -333,6 +336,14 @@ const EntryDashboard = () => {
                 case 'u': setForm(p => ({ ...p, dated: DAY_B4() })); break;
                 // Toggle recent entries
                 case 'h': setShowTable(p => !p); break;
+                // Focus fields
+                case 'n':
+                    customerInputRef.current?.focus();
+                    customerInputRef.current?.select();
+                    break;
+                case 'w':
+                    dateInputRef.current?.focus();
+                    break;
                 default: return;
             }
             e.preventDefault();
@@ -365,6 +376,9 @@ const EntryDashboard = () => {
                     <span><kbd>F</kbd> Bank/Cash</span>
                     <span style={{ borderLeft: '1px solid var(--acc-border)', paddingLeft: '10px' }}>
                         <kbd>T</kbd> Today <kbd>Y</kbd> Yesterday <kbd>U</kbd> Day Before
+                    </span>
+                    <span style={{ borderLeft: '1px solid var(--acc-border)', paddingLeft: '10px' }}>
+                        <kbd>N</kbd> Customer <kbd>W</kbd> Date
                     </span>
                     <span style={{ borderLeft: '1px solid var(--acc-border)', paddingLeft: '10px' }}>
                         <kbd>Ctrl+↵</kbd> Submit
@@ -411,6 +425,7 @@ const EntryDashboard = () => {
                 <div className="entry-dashboard__field">
                     <label>Customer Name</label>
                     <input
+                        ref={customerInputRef}
                         className="entry-dashboard__input"
                         value={customerSearchTerm}
                         placeholder="Search or enter customer name"
@@ -442,7 +457,7 @@ const EntryDashboard = () => {
                 </div>
 
                 <div className="entry-dashboard__button-group">
-                    <input type="date" className="entry-dashboard__input" value={form.dated} onChange={(e) => handleChange('dated', e.target.value)} />
+                    <input ref={dateInputRef} type="date" className="entry-dashboard__input" value={form.dated} onChange={(e) => handleChange('dated', e.target.value)} />
                     <button
                         type="button"
                         className={`entry-dashboard__button ${form.dated === new Date().toISOString().slice(0, 10) ? 'entry-dashboard__button--active' : ''}`}
