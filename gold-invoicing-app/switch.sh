@@ -29,13 +29,13 @@ cp "$ENV_FILE" frontend/.env
 DB=$(grep '^DB_NAME=' .env | cut -d= -f2)
 STORE=$(grep '^VITE_STORE_NAME=' .env | cut -d= -f2)
 
+# --force-recreate is required so Docker re-reads env_file; plain restart does not
+docker-compose up -d --force-recreate backend
+
 echo ""
 echo "✓ Switched to: $COMPANY"
 echo "  Store : $STORE"
 echo "  DB    : $DB"
 echo ""
-echo "Next steps:"
-echo "  • Restart backend:   docker-compose restart backend"
-echo "  • First time setup:  docker-compose exec db createdb -U postgres $DB"
-echo "  • Frontend hot-reloads automatically (Vite picks up new frontend/.env)"
+echo "  Frontend hot-reloads automatically (Vite picks up new frontend/.env)"
 echo ""
