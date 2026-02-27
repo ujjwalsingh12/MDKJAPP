@@ -62,7 +62,12 @@ Press Enter.
 ./setup.sh rajsi
 ```
 
-**Windows — paste this and press Enter:**
+**Windows (PowerShell) — paste this and press Enter:**
+```
+.\setup.ps1 rajsi
+```
+
+**Windows (Git Bash) — paste this and press Enter:**
 ```
 bash setup.sh rajsi
 ```
@@ -128,6 +133,12 @@ This safely stops everything. Your data is always saved.
 ```
 chmod +x setup.sh
 ./setup.sh rajsi
+```
+
+**"cannot be loaded because running scripts is disabled" (Windows PowerShell)**
+- Run this once in PowerShell to allow scripts, then try again:
+```
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
 **Port already in use error**
