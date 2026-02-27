@@ -65,7 +65,10 @@ Write-Host ""
 docker-compose up --build -d
 
 if ($LASTEXITCODE -ne 0) {
+    Write-Host ""
     Write-Host "Error: docker-compose failed. Check the output above."
+    Write-Host "If you see a network/download error, just run the script again."
+    Write-Host "Docker will resume from where it stopped."
     exit 1
 }
 
