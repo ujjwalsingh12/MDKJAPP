@@ -14,7 +14,7 @@ echo "╚═══════════════════════�
 echo ""
 
 # ── Check Docker is running ───────────────────────────────────
-if ! docker info > /dev/null 2>&1; then
+if ! docker ps > /dev/null 2>&1; then
     echo "Error: Docker is not running."
     echo "Start Docker Desktop and try again."
     exit 1
