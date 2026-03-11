@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 const BillControls = ({ taxRates, setTaxRates, hallmarking, setHallmarking, onSubmit, onPrint }) => {
+  const [reverseInput, setReverseInput] = useState('');
   const inputStyle = {
     width: '100%',
     padding: '8px 12px',
@@ -80,6 +81,69 @@ const BillControls = ({ taxRates, setTaxRates, hallmarking, setHallmarking, onSu
           step="1"
         />
       </div>
+
+      {/* Reverse Tax Calculator */}
+      {(() => {
+        const target = parseFloat(reverseInput);
+        const hallmarkingWithTax =
+          hallmarking.charges *
+          hallmarking.pieces *
+          (1 + hallmarking.cgst / 100 + hallmarking.sgst / 100);
+        const taxMultiplier =
+          1 + taxRates.cgst / 100 + taxRates.sgst / 100 + taxRates.igst / 100;
+        const preTax =
+          !isNaN(target) && target > 0
+            ? (target - hallmarkingWithTax) / taxMultiplier
+            : null;
+
+        return (
+          <div style={{
+            border: '1.5px dashed #aaa',
+            borderRadius: '6px',
+            padding: '10px 14px',
+            background: '#fffbe6',
+            minWidth: '180px'
+          }}>
+            <div style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '6px', color: '#555', letterSpacing: '0.03em' }}>
+              REVERSE CALC
+            </div>
+            <label style={{ fontSize: '12px', color: '#666' }}>Grand Total →</label>
+            <input
+              type="number"
+              placeholder="Enter grand total"
+              value={reverseInput}
+              onChange={e => setReverseInput(e.target.value)}
+              style={{
+                ...inputStyle,
+                width: '100%',
+                marginTop: '4px',
+                marginBottom: '6px',
+                fontSize: '13px'
+              }}
+            />
+            {preTax !== null && (
+              <div style={{ fontSize: '13px', color: '#333' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#666' }}>Pre-tax amount:</span>
+                  <span style={{ fontWeight: 'bold', color: '#1a6e2e' }}>
+                    ₹{preTax.toFixed(2)}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#888', marginTop: '2px' }}>
+                  <span>Tax ({taxRates.cgst + taxRates.sgst + taxRates.igst}%):</span>
+                  <span>₹{(target - hallmarkingWithTax - preTax).toFixed(2)}</span>
+                </div>
+                {hallmarkingWithTax > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#888' }}>
+                    <span>Hallmarking:</span>
+                    <span>₹{hallmarkingWithTax.toFixed(2)}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Action Buttons */}
       <div style={{ display: 'flex', alignSelf: 'center', alignItems: 'right', gap: '8px' }}>
