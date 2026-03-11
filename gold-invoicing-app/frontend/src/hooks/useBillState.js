@@ -18,20 +18,33 @@ const nextBillNumber = (lastBillNo) => {
   return `${prefix}${String(seq + 1).padStart(3, '0')}`;
 };
 
-export const useBillState = () => {
-  const [billHeader, setBillHeader] = useState({
-    billNumber: generateBillNumber(),
-    date: getCurrentDate(),
-    customerName: '',
-    customerPhone: '',
-    customerAddress: '',
-    customerEmail: '',
-    customerGstin: '',
-    customerCustId: ''
+export const useBillState = (editData = null) => {
+  const [billHeader, setBillHeader] = useState(() => {
+    if (!editData) return {
+      billNumber: generateBillNumber(),
+      date: getCurrentDate(),
+      customerName: '',
+      customerPhone: '',
+      customerAddress: '',
+      customerEmail: '',
+      customerGstin: '',
+      customerCustId: ''
+    };
+    return {
+      billNumber: editData.bill_no,
+      date: editData.dated ? editData.dated.slice(0, 10) : getCurrentDate(),
+      customerName: editData.customerName || '',
+      customerPhone: editData.customerPhone || '',
+      customerAddress: editData.customerAddress || '',
+      customerEmail: editData.customerEmail || '',
+      customerGstin: editData.customerGstin || '',
+      customerCustId: editData.cust_id || ''
+    };
   });
 
-  // Auto-increment bill number from latest DB entry on mount
+  // Auto-increment bill number from latest DB entry on mount (skip when editing)
   useEffect(() => {
+    if (editData) return;
     console.debug('[useBillState] Fetching latest bill for auto-increment...');
     fetchAll('bill', { sort_by: 'id', sort_order: 'desc', page_size: 1 })
       .then((res) => {
@@ -50,16 +63,41 @@ export const useBillState = () => {
       });
   }, []);
 
-  const [items, setItems] = useState([
-    {
-      ...DEFAULT_ITEM,
-      id: 1
-    }
-  ]);
+  const [items, setItems] = useState(() => {
+    if (!editData) return [{ ...DEFAULT_ITEM, id: 1 }];
+    return editData.items.map((item, idx) => ({
+      id: idx + 1,
+      description: item.description || '',
+      hsnSac: item.hsn_sac || '',
+      purity: item.purity || '',
+      weight: parseFloat(item.weight) || 0,
+      rate: parseFloat(item.rate) || 0,
+      amount: parseFloat(item.amount) || 0,
+      isEditing: false
+    }));
+  });
 
-  const [taxRates, setTaxRates] = useState(DEFAULT_TAX_RATES);
+  const [taxRates, setTaxRates] = useState(() => {
+    if (!editData) return DEFAULT_TAX_RATES;
+    const taxableTotal = editData.items.reduce((s, i) => s + (parseFloat(i.amount) || 0), 0);
+    if (taxableTotal === 0) return DEFAULT_TAX_RATES;
+    const round1 = (n) => Math.round(n * 10) / 10;
+    return {
+      cgst: round1((parseFloat(editData.cgst_amount) / taxableTotal) * 100),
+      sgst: round1((parseFloat(editData.sgst_amount) / taxableTotal) * 100),
+      igst: round1((parseFloat(editData.igst_amount) / taxableTotal) * 100)
+    };
+  });
 
-  const [hallmarking, setHallmarking] = useState(DEFAULT_HALLMARKING);
+  const [hallmarking, setHallmarking] = useState(() => {
+    if (!editData) return DEFAULT_HALLMARKING;
+    const hallmarkingTotal = parseFloat(editData.hallmarking) || 0;
+    return {
+      ...DEFAULT_HALLMARKING,
+      charges: hallmarkingTotal > 0 ? hallmarkingTotal : DEFAULT_HALLMARKING.charges,
+      pieces: hallmarkingTotal > 0 ? 1 : 0
+    };
+  });
 
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);

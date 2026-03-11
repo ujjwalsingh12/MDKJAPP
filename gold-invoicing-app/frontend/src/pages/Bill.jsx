@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { fetchAll } from "../api";
 import { storeInfo } from "../constants/storeConfig";
 import { formatCurrency, convertToWords } from "../utils/calculations";
@@ -16,6 +17,7 @@ const formatDate = (d) => {
 };
 
 export default function Bills() {
+    const navigate = useNavigate();
     const [billDetails, setBillDetails] = useState([]);
     const [customers, setCustomers] = useState({});
     const [expandedBillNo, setExpandedBillNo] = useState(null);
@@ -84,6 +86,10 @@ export default function Bills() {
     const handlePrint = (bill) => {
         setPrintBill(bill);
         setTimeout(() => window.print(), 100);
+    };
+
+    const handleEdit = (bill) => {
+        navigate('/create-bill', { state: { editBill: bill } });
     };
 
     const taxableTotal = (bill) =>
@@ -278,6 +284,15 @@ export default function Bills() {
                                             <span className="bills__history-total">
                                                 ₹{formatCurrency(bill.grand_total)}
                                             </span>
+                                            <button
+                                                className="bills__btn bills__btn--edit"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleEdit(bill);
+                                                }}
+                                            >
+                                                Edit
+                                            </button>
                                             <button
                                                 className="bills__btn bills__btn--print"
                                                 onClick={(e) => {

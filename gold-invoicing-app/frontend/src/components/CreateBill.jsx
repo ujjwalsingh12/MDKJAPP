@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useCustomers } from '../hooks/useCustomers';
 import { useBillState } from '../hooks/useBillState';
 import { useBillCalculations } from '../hooks/useBillCalculations';
@@ -14,6 +15,8 @@ import './CreateBill.css';
 const CreateBill = () => {
   const billRef = useRef();
   const [isCreatingCustomer, setIsCreatingCustomer] = useState(false);
+  const location = useLocation();
+  const editBill = location.state?.editBill ?? null;
 
   const { customers, filteredCustomers, customerSearchTerm, setCustomerSearchTerm } = useCustomers();
 
@@ -32,7 +35,7 @@ const CreateBill = () => {
     setShowCustomerDropdown,
     isNewCustomer,
     setIsNewCustomer
-  } = useBillState();
+  } = useBillState(editBill);
 
   const calculations = useBillCalculations(items, taxRates, hallmarking);
   const { handleSubmitBill } = useBillSubmit(billHeader, items, taxRates, customers, calculations);
@@ -120,6 +123,26 @@ const CreateBill = () => {
   return (
     <div className="bill-scope">
       <div className="bill-container">
+        {editBill && (
+          <div style={{
+            background: '#fff8e1',
+            border: '1.5px solid #f9a825',
+            borderRadius: '8px',
+            padding: '10px 16px',
+            marginBottom: '12px',
+            fontSize: '13px',
+            color: '#5d4037',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}>
+            <span style={{ fontSize: '16px' }}>✏️</span>
+            <span>
+              Editing bill <strong>{editBill.bill_no}</strong> — submitting will save a new entry with this bill number.
+              Delete the original from <strong>Journal</strong> view if needed.
+            </span>
+          </div>
+        )}
         <CustomerForm
           billHeader={billHeader}
           setBillHeader={setBillHeader}
