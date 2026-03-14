@@ -79,13 +79,14 @@ export const useBillState = (editData = null) => {
 
   const [taxRates, setTaxRates] = useState(() => {
     if (!editData) return DEFAULT_TAX_RATES;
-    const taxableTotal = editData.items.reduce((s, i) => s + (parseFloat(i.amount) || 0), 0);
-    if (taxableTotal === 0) return DEFAULT_TAX_RATES;
+    // cgst_rate / sgst_rate / igst_rate are now stored directly on each bill row
+    const first = editData.items?.[0];
+    if (!first) return DEFAULT_TAX_RATES;
     const round1 = (n) => Math.round(n * 10) / 10;
     return {
-      cgst: round1((parseFloat(editData.cgst_amount) / taxableTotal) * 100),
-      sgst: round1((parseFloat(editData.sgst_amount) / taxableTotal) * 100),
-      igst: round1((parseFloat(editData.igst_amount) / taxableTotal) * 100)
+      cgst: round1(parseFloat(first.cgst_rate || 0)),
+      sgst: round1(parseFloat(first.sgst_rate || 0)),
+      igst: round1(parseFloat(first.igst_rate || 0))
     };
   });
 

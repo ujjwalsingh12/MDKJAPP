@@ -1,7 +1,7 @@
 // Store configuration — all values come from the active .env.COMPANY file.
 // Switch companies with: ./switch.sh rajsi  or  ./switch.sh mdkj
 
-const BILL_PREFIX = import.meta.env.VITE_STORE_BILL_PREFIX || 'INV';
+const BILL_PREFIX = import.meta.env.VITE_STORE_BILL_PREFIX || 'RJ';
 
 export const storeInfo = {
   storeName: 'Rajsi Art Jewels',

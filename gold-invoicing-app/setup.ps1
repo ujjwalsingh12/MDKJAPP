@@ -57,18 +57,37 @@ Write-Host "OK  Company  : $Store"
 Write-Host "OK  Database : $DB"
 Write-Host ""
 
-# -- Build and start -------------------------------------------
+# -- Build and start (auto-retry on network errors) ------------
 Write-Host "Building and starting containers..."
 Write-Host "(This takes a few minutes on the first run - coffee time)"
 Write-Host ""
 
-docker-compose up --build -d
+$maxAttempts = 5
+$attempt = 0
+$success = $false
 
-if ($LASTEXITCODE -ne 0) {
+while ($attempt -lt $maxAttempts -and -not $success) {
+    if ($attempt -gt 0) {
+        Write-Host ""
+        Write-Host "Retrying... (attempt $($attempt + 1) of $maxAttempts)"
+        Write-Host ""
+    }
+    docker-compose up --build -d
+    if ($LASTEXITCODE -eq 0) {
+        $success = $true
+    } else {
+        $attempt++
+        if ($attempt -lt $maxAttempts) {
+            Write-Host "Download interrupted. Retrying in 5 seconds..."
+            Start-Sleep -Seconds 5
+        }
+    }
+}
+
+if (-not $success) {
     Write-Host ""
-    Write-Host "Error: docker-compose failed. Check the output above."
-    Write-Host "If you see a network/download error, just run the script again."
-    Write-Host "Docker will resume from where it stopped."
+    Write-Host "Error: Failed after $maxAttempts attempts."
+    Write-Host "Check your internet connection and try running the script again."
     exit 1
 }
 

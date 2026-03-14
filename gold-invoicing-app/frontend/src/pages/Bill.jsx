@@ -27,7 +27,7 @@ export default function Bills() {
         const load = async () => {
             try {
                 const [detailsRes, custRes] = await Promise.all([
-                    fetchAll("bill_details", { page: 1, page_size: 10000 }),
+                    fetchAll("bill", { page: 1, page_size: 10000 }),
                     fetchAll("customer_details", { page: 1, page_size: 10000 }),
                 ]);
                 const rows = detailsRes.data || [];
@@ -45,7 +45,7 @@ export default function Bills() {
         load();
     }, []);
 
-    // Group bill_details rows by bill_no, sort newest first
+    // Group bill rows by bill_no, sort newest first
     const groupedBills = useMemo(() => {
         const groups = {};
         billDetails.forEach((row) => {
@@ -57,6 +57,18 @@ export default function Bills() {
             .map(([bill_no, rows]) => {
                 const first = rows[0];
                 const cust = first.cust_id != null ? customers[first.cust_id] : null;
+
+                // Compute totals from per-item rows (grand_total is no longer stored)
+                const taxableTotal = rows.reduce((s, i) => s + (parseFloat(i.amount) || 0), 0);
+                const cgstRate     = parseFloat(first.cgst_rate || 0);
+                const sgstRate     = parseFloat(first.sgst_rate || 0);
+                const igstRate     = parseFloat(first.igst_rate || 0);
+                const hallmarking  = parseFloat(first.hallmarking || 0);
+                const cgst_amount  = taxableTotal * cgstRate / 100;
+                const sgst_amount  = taxableTotal * sgstRate / 100;
+                const igst_amount  = taxableTotal * igstRate / 100;
+                const grand_total  = taxableTotal + cgst_amount + sgst_amount + igst_amount + hallmarking;
+
                 return {
                     bill_no,
                     dated: first.dated,
@@ -66,11 +78,11 @@ export default function Bills() {
                     customerGstin: cust?.gstin || "",
                     customerAddress: cust?.address || "",
                     customerEmail: cust?.email || "",
-                    grand_total: parseFloat(first.grand_total) || 0,
-                    cgst_amount: parseFloat(first.cgst_amount) || 0,
-                    sgst_amount: parseFloat(first.sgst_amount) || 0,
-                    igst_amount: parseFloat(first.igst_amount) || 0,
-                    hallmarking: parseFloat(first.hallmarking) || 0,
+                    grand_total,
+                    cgst_amount,
+                    sgst_amount,
+                    igst_amount,
+                    hallmarking,
                     items: rows,
                 };
             })

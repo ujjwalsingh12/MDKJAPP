@@ -3,7 +3,7 @@ import React from 'react';
 const BillHeader = ({ storeInfo }) => {
   return (
     <div className="bill-header">
-      <h1 className="bill-title">INVOICE</h1>
+      <h1 className="bill-title">TAX INVOICE</h1>
       <h2 className="bill-subtitle">{storeInfo.storeName}</h2>
       <div className="bill-store-address">
         {storeInfo.storeAddress.split('|').map((line, i) => (
