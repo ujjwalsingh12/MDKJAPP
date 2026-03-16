@@ -2,8 +2,6 @@ import { makeApi } from './_factory';
 
 const API_BASE = 'http://localhost:5003/api/queries';
 
-// No extra headers yet — backend dual-pool pending.
-// When ready: makeApi(API_BASE, { 'X-Company': 'mdkj' })
 export const {
     insertUnifiedEntry,
     fetchAll,
@@ -17,4 +15,4 @@ export const {
     submitBill,
     fetchStockSummary,
     recalculateStockSummary,
-} = makeApi(API_BASE);
+} = makeApi(API_BASE, { 'X-Company': 'mdkj' });

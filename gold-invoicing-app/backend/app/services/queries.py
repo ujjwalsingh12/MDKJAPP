@@ -11,9 +11,18 @@ logging.basicConfig(level=logging.INFO)
 
 try:
     from db import get_db_connection
+    from flask import g as flask_g
 except Exception as e:
     logging.error("Failed to import get_db_connection: %s", e)
     raise
+
+
+def _get_company():
+    try:
+        return flask_g.company
+    except RuntimeError:
+        # outside request context (e.g. tests)
+        return 'rajsi'
 
 
 # ──────────────────────────────────────────────
@@ -53,7 +62,7 @@ def get_table_data(table_name, filters=None, params=None, page=1, page_size=20,
     if params is None:
         params = {}
 
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     query = f"SELECT * FROM {table_name}"
 
     if start_date and end_date:
@@ -74,7 +83,7 @@ def get_table_data(table_name, filters=None, params=None, page=1, page_size=20,
 
 
 def insert_record(table_name, data):
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     cols = ', '.join(data.keys())
     placeholders = ', '.join([f":{k}" for k in data.keys()])
     query = text(f"INSERT INTO {table_name} ({cols}) VALUES ({placeholders}) RETURNING *")
@@ -92,7 +101,7 @@ def insert_record(table_name, data):
 
 
 def update_record_by_id(table_name, record_id, data):
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     set_clause = ', '.join([f"{k} = :{k}" for k in data.keys()])
     data["record_id"] = record_id
     query = text(f"UPDATE {table_name} SET {set_clause} WHERE id = :record_id")
@@ -107,7 +116,7 @@ def update_record_by_id(table_name, record_id, data):
 
 
 def delete_record_by_id(table_name, record_id):
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     query = text(f"DELETE FROM {table_name} WHERE id = :record_id")
     try:
         conn.execute(query, {"record_id": record_id})
@@ -120,7 +129,7 @@ def delete_record_by_id(table_name, record_id):
 
 
 def get_table_schema(table_name: str) -> Dict[str, Any]:
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     if not conn:
         return {"status": "error", "message": "Failed to get database connection"}
     try:
@@ -148,7 +157,7 @@ def get_table_schema(table_name: str) -> Dict[str, Any]:
 
 def run_free_query(raw_query: str, page: int = 1, page_size: int = 50,
                    sort_by: str = None, sort_order: str = 'asc'):
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     if not conn:
         return {"status": "error", "message": "Failed to get a database connection."}
     try:
@@ -185,7 +194,7 @@ def insert_journal_entry(
     description: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Calls insert_journal() PostgreSQL function."""
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     if not conn:
         return {"status": "error", "message": "Failed to get a database connection."}
 
@@ -281,7 +290,7 @@ def update_journal_entry(
     description: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Calls update_journal() PostgreSQL function."""
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     if not conn:
         return {"status": "error", "message": "Failed to get a database connection."}
 
@@ -364,7 +373,7 @@ def delete_journal_entry(
     bill_no: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Calls delete_journal() PostgreSQL function."""
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     if not conn:
         return {"status": "error", "message": "Failed to get a database connection."}
 
@@ -426,7 +435,7 @@ def batch_insert_journal_entries(entry_list: List[Dict[str, Any]]) -> Dict[str, 
     Batch inserts multiple entries atomically via insert_journal stored proc.
     Rolls back the entire batch on first failure.
     """
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     if not conn:
         return {"status": "error", "message": "Failed to get database connection."}
 
@@ -503,7 +512,7 @@ def batch_insert_journal_entries(entry_list: List[Dict[str, Any]]) -> Dict[str, 
 
 def get_stock_summary() -> Dict[str, Any]:
     """Returns current WAC stock summary (one row per purity)."""
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     if not conn:
         return {"status": "error", "message": "Failed to get database connection"}
     try:
@@ -526,7 +535,7 @@ def recalculate_stock_summary_fn() -> Dict[str, Any]:
     in date/id order and recomputes WAC from scratch.
     Use after any manual DELETE or UPDATE on the stock table.
     """
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     if not conn:
         return {"status": "error", "message": "Failed to get database connection"}
     trans = conn.begin()
@@ -557,7 +566,7 @@ def insert_full_bill(bill_header: dict, items: list, totals: dict) -> dict:
     2. Inserts one row per item into `bill` table (stores rates, not computed totals)
     3. Inserts one row into `journal` (entry_type='bill', bill_no stored, amount=grand_total)
     """
-    conn = get_db_connection()
+    conn = get_db_connection(_get_company())
     if not conn:
         return {"status": "error", "message": "Failed to get database connection"}
 

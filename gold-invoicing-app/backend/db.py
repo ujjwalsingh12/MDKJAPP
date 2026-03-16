@@ -1,17 +1,16 @@
-from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import create_engine
-from sqlalchemy.orm import scoped_session, sessionmaker
-from sqlalchemy.sql import text
 
-db = SQLAlchemy()
-engine = None
-Session = None
+COMPANY_ENGINES = {}
 
 def init_db(app):
-    global engine, Session
-    db.init_app(app)
-    engine = create_engine(app.config["SQLALCHEMY_DATABASE_URI"])
-    Session = scoped_session(sessionmaker(bind=engine))
+    global COMPANY_ENGINES
+    for company, url_key in [('rajsi', 'DATABASE_URL_RAJSI'), ('mdkj', 'DATABASE_URL_MDKJ')]:
+        url = app.config.get(url_key)
+        if not url:
+            raise RuntimeError(f"Missing config key: {url_key}")
+        COMPANY_ENGINES[company] = create_engine(url, pool_pre_ping=True)
 
-def get_db_connection():
-    return engine.connect()
+def get_db_connection(company='rajsi'):
+    if company not in COMPANY_ENGINES:
+        raise ValueError(f"Unknown company: {company!r}")
+    return COMPANY_ENGINES[company].connect()
