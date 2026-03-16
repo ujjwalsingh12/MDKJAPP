@@ -7,6 +7,7 @@ import { useBillSubmit } from '../hooks/useBillSubmit';
 import CustomerForm from './bill/CustomerForm';
 import BillPreview from './bill/BillPreview';
 import BillControls from './bill/BillControls';
+import BillConfirmModal from './bill/BillConfirmModal';
 import UsageInstructions from './bill/UsageInstructions';
 import { storeInfo } from '../constants/storeConfig';
 import { addRecord } from '../api';
@@ -15,6 +16,7 @@ import './CreateBill.css';
 const CreateBill = () => {
   const billRef = useRef();
   const [isCreatingCustomer, setIsCreatingCustomer] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const location = useLocation();
   const editBill = location.state?.editBill ?? null;
 
@@ -110,6 +112,15 @@ const CreateBill = () => {
     }
   };
 
+  // Show confirmation modal before submitting — validate customer first
+  const handleRequestSubmit = () => {
+    if (!billHeader.customerCustId) {
+      alert('Please create or select a customer before submitting the bill.');
+      return;
+    }
+    setShowConfirmModal(true);
+  };
+
   // Handle print
   const handlePrint = () => {
     const printContent = billRef.current.innerHTML;
@@ -193,7 +204,7 @@ const CreateBill = () => {
           setTaxRates={setTaxRates}
           hallmarking={hallmarking}
           setHallmarking={setHallmarking}
-          onSubmit={handleSubmitBill}
+          onSubmit={handleRequestSubmit}
           onPrint={handlePrint}
         />
 
@@ -241,6 +252,21 @@ const CreateBill = () => {
 
         <UsageInstructions />
       </div>
+
+      {showConfirmModal && (
+        <BillConfirmModal
+          billHeader={billHeader}
+          items={items}
+          taxRates={taxRates}
+          hallmarking={hallmarking}
+          calculations={calculations}
+          onConfirm={() => {
+            setShowConfirmModal(false);
+            handleSubmitBill();
+          }}
+          onCancel={() => setShowConfirmModal(false)}
+        />
+      )}
     </div>
   );
 };
