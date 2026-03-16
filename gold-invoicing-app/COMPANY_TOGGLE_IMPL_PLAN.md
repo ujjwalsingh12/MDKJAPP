@@ -440,6 +440,220 @@ After clicking MDKJ (page reloads):
 
 ---
 
+---
+
+## Company-Specific UI — Feature Flags + `<CompanyGate>`
+
+### The problem
+
+Different companies need different columns, fields, and sections.
+Example: Rajsi doesn't use purity; MDKJ needs purity on bills and stock.
+Naively writing `{companyKey === 'mdkj' && <th>Purity</th>}` everywhere means:
+- String literals `'mdkj'` scattered across every component
+- Adding a third company requires a grep across every file
+- No single place to see "what differs between companies"
+
+### Approach: feature flags + `<CompanyGate>`
+
+**Two layers:**
+
+| Layer | What it does | Where it lives |
+|---|---|---|
+| `features` object in `companies.js` | Declares per-company capability flags | `constants/companies.js` |
+| `<CompanyGate>` component | Renders children only when condition matches | `components/CompanyGate.jsx` |
+
+Components never check `companyKey === 'mdkj'` directly.
+They either read `company.features.xxx` (for logic/computed values)
+or wrap JSX in `<CompanyGate only="mdkj">` (for conditional rendering).
+
+---
+
+### Step 1 — Add `features` to `companies.js`
+
+```js
+export const COMPANIES = {
+  rajsi: {
+    // ...existing fields...
+    features: {
+      showPurity:       false,   // Rajsi uses imitation jewellery — no purity column
+      showHallmarking:  true,    // Rajsi charges hallmarking
+      showGstin:        true,
+      showRate:         true,    // rate per gram shown on bill
+      showBankToggle:   true,    // cash vs bank toggle on entries
+    },
+  },
+  mdkj: {
+    // ...existing fields...
+    features: {
+      showPurity:       true,    // MDKJ tracks 18ct / 22ct / 24ct purity
+      showHallmarking:  true,
+      showGstin:        true,
+      showRate:         true,
+      showBankToggle:   true,
+    },
+  },
+};
+```
+
+Add / remove flags here as you discover more differences.
+This is the **single source of truth** — no other file needs to know company names.
+
+---
+
+### Step 2 — `<CompanyGate>` component (NEW file)
+
+```jsx
+// src/components/CompanyGate.jsx
+import { useCompany } from '../CompanyContext';
+
+/**
+ * Renders children only when the active company matches.
+ *
+ * Props (use one):
+ *   only="mdkj"   — render only for this company
+ *   hide="rajsi"  — render for every company EXCEPT this one
+ *
+ * Usage:
+ *   <CompanyGate only="mdkj"><th>Purity</th></CompanyGate>
+ *   <CompanyGate hide="rajsi"><PurityInput /></CompanyGate>
+ */
+export default function CompanyGate({ only, hide, children }) {
+    const { companyKey } = useCompany();
+    if (only && companyKey !== only) return null;
+    if (hide && companyKey === hide) return null;
+    return children;
+}
+```
+
+---
+
+### Step 3 — Usage patterns in components
+
+#### Table column (show/hide a `<th>` + `<td>`)
+
+```jsx
+import CompanyGate from '../components/CompanyGate';
+
+// In the table header:
+<thead>
+  <tr>
+    <th>Description</th>
+    <CompanyGate only="mdkj"><th>Purity</th></CompanyGate>
+    <th>Weight</th>
+    <th>Rate</th>
+    <th>Amount</th>
+  </tr>
+</thead>
+
+// In each row:
+<tr>
+  <td>{item.description}</td>
+  <CompanyGate only="mdkj"><td>{item.purity}</td></CompanyGate>
+  <td>{item.weight}</td>
+  <td>{item.rate}</td>
+  <td>{item.amount}</td>
+</tr>
+```
+
+#### Form field
+
+```jsx
+// Show purity input only for MDKJ
+<CompanyGate only="mdkj">
+    <label>Purity</label>
+    <input value={purity} onChange={...} />
+</CompanyGate>
+```
+
+#### Feature flag for logic (not JSX)
+
+```jsx
+import { useCompany } from '../CompanyContext';
+
+const { company } = useCompany();
+
+// In a hook or handler:
+const payload = {
+    description,
+    weight,
+    rate,
+    purity: company.features.showPurity ? purity : null,
+};
+```
+
+#### Default values that differ per company
+
+Add directly to `companies.js` and read via context:
+
+```js
+// In companies.js:
+rajsi: {
+    features: { showPurity: false, ... },
+    defaults: {
+        purity:   null,
+        hsnSac:   '711790',
+        description: 'Imitation Jewellery / ',
+    },
+},
+mdkj: {
+    features: { showPurity: true, ... },
+    defaults: {
+        purity:   '18 CT',
+        hsnSac:   '711790',
+        description: '',
+    },
+},
+
+// In useBillState.js:
+const { company } = useCompany();
+const DEFAULT_ITEM = {
+    id: null,
+    description: company.defaults.description,
+    purity:      company.defaults.purity,
+    hsnSac:      company.defaults.hsnSac,
+    weight:      1,
+    rate:        '',
+    amount:      0,
+    isEditing:   true,
+};
+```
+
+---
+
+### Known differences to implement (current list)
+
+| Feature | Rajsi | MDKJ | Where to apply |
+|---|---|---|---|
+| Purity column | hidden | visible | CreateBill items table, View Bills table, Stock table |
+| Default purity value | `null` | `'18 CT'` | DEFAULT_ITEM in useBillState / storeConfig |
+| Default description | `'Imitation Jewellery / '` | `''` | DEFAULT_ITEM |
+
+Add more rows here as you identify them — before implementing, not during.
+
+---
+
+### File to create
+
+| File | Action |
+|---|---|
+| `src/components/CompanyGate.jsx` | **CREATE** (12 lines) |
+| `src/constants/companies.js` | **MODIFY** — add `features` + `defaults` to each company |
+| `src/components/CreateBill.jsx` | **MODIFY** — wrap purity column with `<CompanyGate only="mdkj">` |
+| `src/pages/Bill.jsx` | **MODIFY** — wrap purity column in view table |
+| `src/hooks/useBillState.js` | **MODIFY** — read `company.defaults` for DEFAULT_ITEM |
+
+No other files need touching unless more differences are found.
+
+---
+
+### What to avoid
+
+- **Never** write `companyKey === 'mdkj'` directly in a component — use `<CompanyGate>` or `company.features.xxx`
+- **Never** duplicate feature logic — one flag in `companies.js`, used everywhere
+- **Don't** create per-company component files (e.g. `BillRajsi.jsx`, `BillMDKJ.jsx`) — that defeats the purpose; use `<CompanyGate>` for the differences inline
+
+---
+
 ## What is explicitly NOT changing
 
 - `backend/` — zero changes
