@@ -36,9 +36,9 @@ export const DEFAULT_HALLMARKING = {
 
 export const DEFAULT_ITEM = {
     id: null,
-    description: 'Imitation Jewellery / ',
+    description: _co.defaults.description,
     hsnSac: '711790',
-    purity: '18 CT',
+    purity: _co.defaults.purity,
     weight: 1,
     rate: '',
     amount: 0,

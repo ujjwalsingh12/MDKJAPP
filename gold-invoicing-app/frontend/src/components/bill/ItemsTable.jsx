@@ -2,8 +2,12 @@ import React from 'react';
 import ItemRow from './ItemRow';
 import HallmarkingRow from './HallmarkingRow';
 import { DEFAULT_ITEM } from '../../constants/storeConfig';
+import CompanyGate from '../CompanyGate';
+import { useCompany } from '../../CompanyContext';
 
 const ItemsTable = ({ items, setItems, selectedRowIndex, setSelectedRowIndex, hallmarking }) => {
+  const { company } = useCompany();
+  const showPurity = company.features.showPurity;
   const handleItemChange = (rowIndex, field, value) => {
     const newItems = [...items];
     if (field === 'weight' || field === 'rate') {
@@ -54,6 +58,11 @@ const ItemsTable = ({ items, setItems, selectedRowIndex, setSelectedRowIndex, ha
             <th className="create-bill__table-cell create-bill__table-cell--header">
               Description
             </th>
+            <CompanyGate only="mdkj">
+              <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">
+                Purity
+              </th>
+            </CompanyGate>
             <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">
               HSN/SAC
             </th>
@@ -82,6 +91,7 @@ const ItemsTable = ({ items, setItems, selectedRowIndex, setSelectedRowIndex, ha
               onItemChange={handleItemChange}
               onEditClick={handleEditClick}
               onDeleteRow={handleDeleteRow}
+              showPurity={showPurity}
             />
           ))}
           {hallmarking.pieces > 0 && (

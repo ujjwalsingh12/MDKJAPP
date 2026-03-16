@@ -11,6 +11,13 @@ export const COMPANIES = {
     billPrefix:   'RJ',
     accent:       '#b91c3a',   // deep crimson-red
     accentLight:  '#fdf0f2',   // light red tint
+    features: {
+      showPurity: false,   // imitation jewellery — no purity tracking
+    },
+    defaults: {
+      description: 'Imitation Jewellery / ',
+      purity:      null,
+    },
   },
   mdkj: {
     key:          'mdkj',
@@ -24,6 +31,13 @@ export const COMPANIES = {
     billPrefix:   'MJ',
     accent:       '#c9a227',   // warm gold
     accentLight:  '#fdf8ec',   // light golden tint
+    features: {
+      showPurity: true,    // real gold — purity (18ct / 22ct / 24ct) required
+    },
+    defaults: {
+      description: '',
+      purity:      '18 CT',
+    },
   },
 };
 

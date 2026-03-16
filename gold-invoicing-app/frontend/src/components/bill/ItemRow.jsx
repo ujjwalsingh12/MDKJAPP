@@ -8,14 +8,17 @@ const ItemRow = ({
   setSelectedRowIndex,
   onItemChange,
   onEditClick,
-  onDeleteRow
+  onDeleteRow,
+  showPurity = false,
 }) => {
   const handleKeyDown = (event, field) => {
     if (event.key === 'Enter') {
       onEditClick(rowIndex);
     } else if (event.key === 'Tab') {
       event.preventDefault();
-      const fields = ['description', 'hsnSac', 'weight', 'rate', 'amount'];
+      const fields = showPurity
+        ? ['description', 'purity', 'hsnSac', 'weight', 'rate', 'amount']
+        : ['description', 'hsnSac', 'weight', 'rate', 'amount'];
       const currentFieldIndex = fields.indexOf(field);
 
       if (currentFieldIndex < fields.length - 1) {
@@ -58,6 +61,27 @@ const ItemRow = ({
           </span>
         )}
       </td>
+
+      {/* Purity — MDKJ only */}
+      {showPurity && (
+        <td className="create-bill__table-cell create-bill__table-cell--center">
+          {item.isEditing ? (
+            <input
+              type="text"
+              className="create-bill__input create-bill__input--small"
+              value={item.purity || ''}
+              data-row={rowIndex}
+              data-field="purity"
+              onChange={(e) => onItemChange(rowIndex, 'purity', e.target.value)}
+              onKeyDown={(e) => handleKeyDown(e, 'purity')}
+            />
+          ) : (
+            <span className="create-bill__editable-text" onClick={() => onEditClick(rowIndex)}>
+              {item.purity || '—'}
+            </span>
+          )}
+        </td>
+      )}
 
       {/* HSN/SAC */}
       <td className="create-bill__table-cell create-bill__table-cell--center">

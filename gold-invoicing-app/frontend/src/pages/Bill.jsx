@@ -4,6 +4,8 @@ import { fetchAll } from "../api";
 import { storeInfo } from "../constants/storeConfig";
 import { formatCurrency, convertToWords } from "../utils/calculations";
 import BillHeader from "../components/bill/BillHeader";
+import CompanyGate from "../components/CompanyGate";
+import { useCompany } from "../CompanyContext";
 import "./Bills.css";
 import "../components/CreateBill.css";
 
@@ -18,6 +20,9 @@ const formatDate = (d) => {
 
 export default function Bills() {
     const navigate = useNavigate();
+    const { company } = useCompany();
+    const showPurity = company.features.showPurity;
+    const cols = showPurity ? 7 : 6;  // tfoot colSpan
     const [billDetails, setBillDetails] = useState([]);
     const [customers, setCustomers] = useState({});
     const [expandedBillNo, setExpandedBillNo] = useState(null);
@@ -149,6 +154,9 @@ export default function Bills() {
                             <tr className="create-bill__table-row create-bill__table-row--header">
                                 <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">S.No</th>
                                 <th className="create-bill__table-cell create-bill__table-cell--header">Description</th>
+                                <CompanyGate only="mdkj">
+                                    <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">Purity</th>
+                                </CompanyGate>
                                 <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">HSN/SAC</th>
                                 <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--center">Wt (g)</th>
                                 <th className="create-bill__table-cell create-bill__table-cell--header create-bill__table-cell--right">Rate (₹)</th>
@@ -159,14 +167,10 @@ export default function Bills() {
                             {printBill.items.map((item, i) => (
                                 <tr key={item.id} className="create-bill__table-row">
                                     <td className="create-bill__table-cell create-bill__table-cell--center">{i + 1}</td>
-                                    <td className="create-bill__table-cell">
-                                        {item.description}
-                                        {item.purity && (
-                                            <span style={{ display: "block", fontSize: "11px", color: "#666" }}>
-                                                Purity: {item.purity}
-                                            </span>
-                                        )}
-                                    </td>
+                                    <td className="create-bill__table-cell">{item.description}</td>
+                                    <CompanyGate only="mdkj">
+                                        <td className="create-bill__table-cell create-bill__table-cell--center">{item.purity || '—'}</td>
+                                    </CompanyGate>
                                     <td className="create-bill__table-cell create-bill__table-cell--center">{item.hsn_sac}</td>
                                     <td className="create-bill__table-cell create-bill__table-cell--center">
                                         {parseFloat(item.weight || 0).toFixed(3)}
@@ -327,7 +331,7 @@ export default function Bills() {
                                                     <tr>
                                                         <th>#</th>
                                                         <th>Description</th>
-                                                        <th>Purity</th>
+                                                        <CompanyGate only="mdkj"><th>Purity</th></CompanyGate>
                                                         <th>HSN/SAC</th>
                                                         <th className="r">Wt (g)</th>
                                                         <th className="r">Rate (₹)</th>
@@ -339,7 +343,7 @@ export default function Bills() {
                                                         <tr key={item.id}>
                                                             <td>{i + 1}</td>
                                                             <td>{item.description}</td>
-                                                            <td>{item.purity}</td>
+                                                            <CompanyGate only="mdkj"><td>{item.purity || '—'}</td></CompanyGate>
                                                             <td>{item.hsn_sac}</td>
                                                             <td className="r">{parseFloat(item.weight || 0).toFixed(3)}</td>
                                                             <td className="r">₹{formatCurrency(item.rate)}</td>
@@ -349,31 +353,31 @@ export default function Bills() {
                                                 </tbody>
                                                 <tfoot>
                                                     <tr className="bills__tfoot-sub">
-                                                        <td colSpan={6} className="r">Taxable Total</td>
+                                                        <td colSpan={cols} className="r">Taxable Total</td>
                                                         <td className="r">₹{formatCurrency(taxableTotal(bill))}</td>
                                                     </tr>
                                                     <tr className="bills__tfoot-sub">
-                                                        <td colSpan={6} className="r">CGST</td>
+                                                        <td colSpan={cols} className="r">CGST</td>
                                                         <td className="r">₹{formatCurrency(bill.cgst_amount)}</td>
                                                     </tr>
                                                     <tr className="bills__tfoot-sub">
-                                                        <td colSpan={6} className="r">SGST</td>
+                                                        <td colSpan={cols} className="r">SGST</td>
                                                         <td className="r">₹{formatCurrency(bill.sgst_amount)}</td>
                                                     </tr>
                                                     {bill.igst_amount > 0 && (
                                                         <tr className="bills__tfoot-sub">
-                                                            <td colSpan={6} className="r">IGST</td>
+                                                            <td colSpan={cols} className="r">IGST</td>
                                                             <td className="r">₹{formatCurrency(bill.igst_amount)}</td>
                                                         </tr>
                                                     )}
                                                     {bill.hallmarking > 0 && (
                                                         <tr className="bills__tfoot-sub">
-                                                            <td colSpan={6} className="r">Hallmarking</td>
+                                                            <td colSpan={cols} className="r">Hallmarking</td>
                                                             <td className="r">₹{formatCurrency(bill.hallmarking)}</td>
                                                         </tr>
                                                     )}
                                                     <tr className="bills__tfoot-grand">
-                                                        <td colSpan={6} className="r">Grand Total</td>
+                                                        <td colSpan={cols} className="r">Grand Total</td>
                                                         <td className="r">₹{formatCurrency(bill.grand_total)}</td>
                                                     </tr>
                                                 </tfoot>
