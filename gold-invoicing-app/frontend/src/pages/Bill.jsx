@@ -87,6 +87,9 @@ export default function Bills() {
                     cgst_amount,
                     sgst_amount,
                     igst_amount,
+                    cgstRate,
+                    sgstRate,
+                    igstRate,
                     hallmarking,
                     items: rows,
                 };
@@ -192,25 +195,23 @@ export default function Bills() {
                                 <tbody>
                                     <tr>
                                         <td className="bill-totals-label bold-cell">Total Taxable</td>
-                                        <td className="bill-totals-value right-align">₹{formatCurrency(taxableTotal(printBill))}</td>
+                                        <td className="bill-totals-value bold-cell right-align">₹{formatCurrency(taxableTotal(printBill))}</td>
                                     </tr>
                                     <tr>
-                                        <td className="bill-totals-label">CGST 1.5%</td>
+                                        <td className="bill-totals-label">CGST {printBill.cgstRate}%</td>
                                         <td className="bill-totals-value right-align">₹{formatCurrency(printBill.cgst_amount)}</td>
                                     </tr>
                                     <tr>
-                                        <td className="bill-totals-label">SGST 1.5%</td>
+                                        <td className="bill-totals-label">SGST {printBill.sgstRate}%</td>
                                         <td className="bill-totals-value right-align">₹{formatCurrency(printBill.sgst_amount)}</td>
                                     </tr>
-                                    {printBill.igst_amount > 0 && (
-                                        <tr>
-                                            <td className="bill-totals-label">IGST</td>
-                                            <td className="bill-totals-value right-align">₹{formatCurrency(printBill.igst_amount)}</td>
-                                        </tr>
-                                    )}
+                                    <tr>
+                                        <td className="bill-totals-label">IGST {printBill.igstRate}%</td>
+                                        <td className="bill-totals-value right-align">₹{formatCurrency(printBill.igst_amount)}</td>
+                                    </tr>
                                     {printBill.hallmarking > 0 && (
                                         <tr>
-                                            <td className="bill-totals-label">Hallmarking</td>
+                                            <td className="bill-totals-label">Hallmarking Charges</td>
                                             <td className="bill-totals-value right-align">₹{formatCurrency(printBill.hallmarking)}</td>
                                         </tr>
                                     )}

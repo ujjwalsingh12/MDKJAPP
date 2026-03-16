@@ -44,7 +44,6 @@ def run_paginated_query(query, conn, params=None, page=1, page_size=20,
         base_query += f" ORDER BY {sort_by} {order}"
 
     offset = (page - 1) * page_size
-    base_query += f" LIMIT {page_size} OFFSET {offset}"
 
     df = pd.read_sql(text(base_query), conn, params=params)
     df = df.astype(object).where(pd.notnull(df), None)
@@ -165,7 +164,6 @@ def run_free_query(raw_query: str, page: int = 1, page_size: int = 50,
         if sort_by:
             base_query += f" ORDER BY {sort_by} {sort_order.upper()}"
         offset = (page - 1) * page_size
-        base_query += f" LIMIT {page_size} OFFSET {offset}"
         df = pd.read_sql(text(base_query), conn)
         df = df.astype(object).where(pd.notnull(df), None)
         return df.to_dict(orient="records")
