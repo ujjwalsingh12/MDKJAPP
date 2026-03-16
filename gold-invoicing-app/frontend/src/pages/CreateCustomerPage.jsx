@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { fetchAll, fetchByGSTIN } from "../api";
+import React from "react";
 import CreateCustomer from "../components/CreateCustomer";
 import "../pages/EntryDashboard.css";
 

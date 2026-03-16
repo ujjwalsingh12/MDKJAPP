@@ -10,9 +10,6 @@ export const insertUnifiedEntry = (data) =>
 export const fetchAll = (table, params = {}) =>
     axios.get(`${API_BASE}/${table}/all`, { params });
 
-// Fetch by GSTIN
-export const fetchByGSTIN = (table, gstin) =>
-    axios.get(`${API_BASE}/${table}/customer/${gstin}`);
 
 // Add a new record to a specified table
 export const addRecord = (table, data) =>
@@ -50,17 +47,6 @@ export const fetchAllSanitized = async (table, params = {}) => {
     return sanitizeResponse(response.data);
 };
 
-// Update a record in a specified table
-// Update a journal entry
-export const check = (table, data) => {
-    console.log({
-        ...data,
-        entry_type: table,
-        entry_id: data["id"],
-    });
-    return updateRecord(table, data); // IMPORTANT
-};
-
 export const updateRecord = async (table, data) =>
     axios.post(`${API_BASE}/journal/update`, {
         ...data,
@@ -83,3 +69,10 @@ export const createCustomer = async (customerData) => {
 // Submit a full multi-item bill (stores to bill_details + consolidated bill + journal)
 export const submitBill = (billHeader, items, totals) =>
     axios.post(`${API_BASE}/bill/submit`, { bill_header: billHeader, items, totals });
+
+// Stock summary (WAC per purity)
+export const fetchStockSummary = () =>
+    axios.get(`${API_BASE}/stock_summary/all`);
+
+export const recalculateStockSummary = () =>
+    axios.post(`${API_BASE}/stock_summary/recalculate`);

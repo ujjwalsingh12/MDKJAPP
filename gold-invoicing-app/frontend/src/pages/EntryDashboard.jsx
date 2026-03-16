@@ -13,13 +13,12 @@ const EntryDashboard = () => {
         remark_text: null,
         bill_no: null,
         purity: null,
-        wt: null,
+        weight: null,
         rate: null,
         cgst: null,
         sgst: null,
         igst: null,
         cash_amount: null,
-        weight: null,
         is_debit: false,
     });
 
@@ -58,10 +57,16 @@ const EntryDashboard = () => {
             return;
         }
 
+        // For bill entries compute grand_total as amount (insert_journal needs p_amount)
+        const billAmount = entryType === 'bill'
+            ? (form.weight || 0) * (form.rate || 0) * (1 + ((form.cgst || 0) + (form.sgst || 0) + (form.igst || 0)) / 100)
+            : null;
+
         const payload = {
             ...form,
             entry_type: entryType,
             cust_id: selectedCustomer.cust_id,
+            ...(entryType === 'bill' && { amount: billAmount }),
         };
 
         const confirmationMessage = `
@@ -75,15 +80,15 @@ const EntryDashboard = () => {
     Bill Details:
     - Bill No: ${form.bill_no || 'N/A'}
     - Purity: ${form.purity || 'N/A'}
-    - Weight: ${form.wt || 'N/A'}
+    - Weight: ${form.weight || 'N/A'}
     - Rate: ${form.rate || 'N/A'}
     `.trim() : ''}
     ${entryType === 'cash' ? `
     Cash Details:
     - Cash Amount: ${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(form.cash_amount || 0)}
     `.trim() : ''}
-    ${(entryType === 'stock' || entryType === 'gold') ? `
-    Stock/Gold Details:
+    ${entryType === 'stock' ? `
+    Stock Details:
     - Purity: ${form.purity || 'N/A'}
     - Weight: ${form.weight || 'N/A'}
     `.trim() : ''}
@@ -106,13 +111,12 @@ const EntryDashboard = () => {
                 remark_text: null,
                 bill_no: null,
                 purity: null,
-                wt: null,
+                weight: null,
                 rate: null,
                 cgst: null,
                 sgst: null,
                 igst: null,
                 cash_amount: null,
-                weight: null,
                 is_debit: false
             });
         } catch (error) {
@@ -160,8 +164,8 @@ const EntryDashboard = () => {
                                 className="entry-dashboard__input"
                                 placeholder="Weight"
                                 type="number"
-                                value={form.wt || ''}
-                                onChange={(e) => handleChange('wt', parseFloat(e.target.value) || 0)}
+                                value={form.weight || ''}
+                                onChange={(e) => handleChange('weight', parseFloat(e.target.value) || 0)}
                             />
                             <input
                                 className="entry-dashboard__input"
@@ -244,7 +248,6 @@ const EntryDashboard = () => {
                     </>
                 );
             case 'stock':
-            case 'gold':
                 return (
                     <>
                         <div className="entry-dashboard__field">
@@ -324,7 +327,6 @@ const EntryDashboard = () => {
                 case 'b': setEntryType('bill');    break;
                 case 'c': setEntryType('cash');    break;
                 case 's': setEntryType('stock');   break;
-                case 'g': setEntryType('gold');    break;
                 case 'r': setEntryType('remarks'); break;
                 // Debit/credit toggle
                 case 'd': setForm(p => ({ ...p, is_debit: !p.is_debit })); break;
@@ -368,7 +370,6 @@ const EntryDashboard = () => {
                     <span><kbd>B</kbd> Bill</span>
                     <span><kbd>C</kbd> Cash</span>
                     <span><kbd>S</kbd> Stock</span>
-                    <span><kbd>G</kbd> Gold</span>
                     <span><kbd>R</kbd> Remarks</span>
                     <span style={{ borderLeft: '1px solid var(--acc-border)', paddingLeft: '10px' }}>
                         <kbd>D</kbd> Debit/Credit
@@ -389,7 +390,7 @@ const EntryDashboard = () => {
                 {/* Left: Buttons */}
                 <div className="entry-dashboard__button-group-nav">
                     <div className="col-md-8 col-sm-12">
-                        {['bill', 'cash', 'stock', 'gold', 'remarks'].map((type) => (
+                        {['bill', 'cash', 'stock', 'remarks'].map((type) => (
                             <button
                                 key={type}
                                 type="button"
@@ -508,7 +509,7 @@ const EntryDashboard = () => {
                                         style: 'currency',
                                         currency: 'INR'
                                     }).format(
-                                        form.wt * form.rate * (1 + (form.cgst + form.sgst + form.igst) / 100) || 0
+                                        form.weight * form.rate * (1 + (form.cgst + form.sgst + form.igst) / 100) || 0
                                     )}
                                     <span> </span>
                                     {form.is_debit ? 'Debited' : 'Credited'}
@@ -531,7 +532,7 @@ const EntryDashboard = () => {
                                 </strong>
                             </span>
                         </div>)}
-                    {(entryType == 'stock' || entryType == 'gold') && (
+                    {entryType == 'stock' && (
 
                         <div
                             className={`summary-row ${form.is_debit ? 'summary-row--debit' : 'summary-row--credit'
@@ -578,7 +579,7 @@ const EntryDashboard = () => {
                             </div>
                             <div className="summary-row">
                                 <span>Weight</span>
-                                <span>{form.wt || 'N/A'}</span>
+                                <span>{form.weight || 'N/A'}</span>
                             </div>
                             <div className="summary-row">
                                 <span>Rate</span>
@@ -599,7 +600,7 @@ const EntryDashboard = () => {
                         </div>
                     )}
 
-                    {(entryType === 'stock' || entryType === 'gold') && (
+                    {entryType === 'stock' && (
                         <>
                             <div className="summary-row">
                                 <span>Purity</span>

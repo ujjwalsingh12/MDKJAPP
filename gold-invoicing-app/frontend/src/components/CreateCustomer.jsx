@@ -21,9 +21,8 @@ const NewCustomerForm = ({ onSuccess }) => {
     };
 
     const validate = () => {
-        if (!form.gstin || form.gstin.length < 3) return "GSTIN is required";
         if (!form.name) return "Name is required";
-        // Optionally add more validation here
+        if (form.gstin && form.gstin.length < 3) return "GSTIN must be at least 3 characters if provided";
         return '';
     };
 
@@ -54,15 +53,14 @@ const NewCustomerForm = ({ onSuccess }) => {
                 <div className="form-table">
 
                     <div className="form-table__row">
-                        <span className="form-table__label">GSTIN *</span>
+                        <span className="form-table__label">GSTIN</span>
                         <span className="form-table__value">
                             <input
                                 className="entry-dashboard__input form-table__input"
                                 value={form.gstin}
                                 onChange={(e) => handleChange("gstin", e.target.value.toUpperCase())}
                                 maxLength={15}
-                                required
-                                placeholder="Enter GSTIN"
+                                placeholder="Enter GSTIN (optional)"
                             />
                         </span>
                     </div>

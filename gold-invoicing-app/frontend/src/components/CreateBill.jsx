@@ -38,7 +38,13 @@ const CreateBill = () => {
   } = useBillState(editBill);
 
   const calculations = useBillCalculations(items, taxRates, hallmarking);
-  const { handleSubmitBill } = useBillSubmit(billHeader, items, taxRates, customers, calculations);
+  const {
+    handleSubmitBill,
+    submittedBill,
+    handleDeductStock,
+    deducting,
+    clearSubmittedBill,
+  } = useBillSubmit(billHeader, items, taxRates, customers, calculations);
 
   // Handle customer selection from dropdown — customer already exists in DB
   const handleCustomerSelect = (customer) => {
@@ -178,6 +184,48 @@ const CreateBill = () => {
           onSubmit={handleSubmitBill}
           onPrint={handlePrint}
         />
+
+        {submittedBill && (
+          <div className="bill-stock-deduct print-hide">
+            <div className="bill-stock-deduct__body">
+              <div className="bill-stock-deduct__title">
+                Bill <strong>{submittedBill.billNumber}</strong> submitted
+              </div>
+              <div className="bill-stock-deduct__subtitle">
+                Deduct the sold items from stock to keep WAC accurate.
+              </div>
+              <div className="bill-stock-deduct__items">
+                {Object.entries(
+                  submittedBill.items.reduce((acc, i) => {
+                    if (i.purity && i.weight > 0)
+                      acc[i.purity] = (acc[i.purity] || 0) + i.weight;
+                    return acc;
+                  }, {})
+                ).map(([purity, weight]) => (
+                  <span key={purity} className="bill-stock-deduct__chip">
+                    {purity}: {weight.toFixed(3)} g
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="bill-stock-deduct__actions">
+              <button
+                className="bill-stock-deduct__btn-deduct"
+                onClick={handleDeductStock}
+                disabled={deducting}
+              >
+                {deducting ? 'Deducting…' : 'Deduct from Stock'}
+              </button>
+              <button
+                className="bill-stock-deduct__btn-skip"
+                onClick={clearSubmittedBill}
+                disabled={deducting}
+              >
+                Skip
+              </button>
+            </div>
+          </div>
+        )}
 
         <UsageInstructions />
       </div>

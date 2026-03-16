@@ -26,10 +26,13 @@ export default function Stock() {
         const loadSummary = async () => {
             setLoadingSummary(true);
             try {
-                const res = await fetchAll("bill_credit_summary", { page: 1, page_size: 1000 });
-                setSummary(res?.data || []);
+                const res = await fetchAll("stock_summary", { page: 1, page_size: 1000 });
+                // dedicated /stock_summary/all route returns {data: [...], status: "success"}
+                // generic /table/all returns a plain list — handle both
+                const payload = res?.data;
+                setSummary(Array.isArray(payload) ? payload : (payload?.data || []));
             } catch (e) {
-                console.error("Failed to load bill_credit_summary:", e);
+                console.error("Failed to load stock_summary:", e);
                 setSummary([]);
             } finally {
                 setLoadingSummary(false);
@@ -38,34 +41,19 @@ export default function Stock() {
         loadSummary();
     }, []);
 
-    // Group purity => { cashRow, bankRow }
-    const grouped = useMemo(() => {
-        const map = new Map();
-        for (const r of summary) {
-            const purity = (r?.purity ?? "UNKNOWN").toString();
-            const bank = !!r?.bank;
-
-            if (!map.has(purity)) map.set(purity, { purity, cash: null, bank: null });
-            const obj = map.get(purity);
-            if (bank) obj.bank = r;
-            else obj.cash = r;
-        }
-        return Array.from(map.values()).sort((a, b) => a.purity.localeCompare(b.purity));
-    }, [summary]);
-
-    // Totals (across all purity + both bank/cash)
+    // Totals across all purity rows
     const totals = useMemo(() => {
         let totalWeight = 0;
-        let weightedRateNumerator = 0; // sum(weight * avg_rate)
+        let weightedRateNumerator = 0;
         let approxValue = 0;
 
         for (const r of summary) {
-            const w = toNum(r?.total_weight);
-            const rate = toNum(r?.average_rate);
+            const w    = toNum(r?.total_weight);
+            const rate = toNum(r?.avg_rate);
 
-            totalWeight += w;
+            totalWeight           += w;
             weightedRateNumerator += w * rate;
-            approxValue += w * rate; // approximation using avg_rate
+            approxValue           += w * rate;
         }
 
         const weightedAvgRate = totalWeight > 0 ? weightedRateNumerator / totalWeight : 0;
@@ -83,7 +71,7 @@ export default function Stock() {
             <div className="accounts__header">
                 <h1 className="accounts__title">Stock Overview</h1>
                 <p className="accounts__subtitle">
-                    Powered by <strong>bill_credit_summary</strong> (net stock + avg rate). Raw movements are in <strong>stock</strong>.
+                    Powered by <strong>stock_summary</strong> (WAC per purity). Raw movements are in <strong>stock</strong>.
                 </p>
             </div>
 
@@ -95,7 +83,7 @@ export default function Stock() {
 
                 <div className="accounts__metrics">
                     <div className="accounts__metric accounts__metric--primary">
-                        <div className="accounts__metric-label">Summary Rows</div>
+                        <div className="accounts__metric-label">Purity Buckets</div>
                         <div className="accounts__metric-value">{loadingSummary ? "…" : totals.totalRows}</div>
                     </div>
 
@@ -116,51 +104,33 @@ export default function Stock() {
                 </div>
             </section>
 
-            {/* Purity-wise cards (Cash vs Bank) */}
+            {/* Per-purity WAC cards */}
             <section className="accounts__card">
                 <div className="accounts__card-head">
-                    <h3 className="accounts__card-title">Purity Summary (Cash vs Bank)</h3>
+                    <h3 className="accounts__card-title">Purity-wise WAC Summary</h3>
                 </div>
 
-                {grouped.length === 0 ? (
+                {summary.length === 0 ? (
                     <div style={{ opacity: 0.8 }}>{loadingSummary ? "Loading…" : "No summary data found."}</div>
                 ) : (
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 12 }}>
-                        {grouped.map((g) => {
-                            const cashW = toNum(g.cash?.total_weight);
-                            const cashR = toNum(g.cash?.average_rate);
-                            const bankW = toNum(g.bank?.total_weight);
-                            const bankR = toNum(g.bank?.average_rate);
-
-                            const cashV = cashW * cashR;
-                            const bankV = bankW * bankR;
-
-                            const updated =
-                                g.cash?.last_updated || g.bank?.last_updated || null;
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
+                        {[...summary].sort((a, b) => (a.purity || "").localeCompare(b.purity || "")).map((r) => {
+                            const w    = toNum(r.total_weight);
+                            const rate = toNum(r.avg_rate);
+                            const val  = w * rate;
+                            const updated = r.last_updated
+                                ? new Date(r.last_updated).toLocaleString("en-IN")
+                                : null;
 
                             return (
-                                <div key={g.purity} className="accounts__metric" style={{ padding: 14 }}>
-                                    <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 8 }}>{g.purity}</div>
-
-                                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                                        <div style={{ border: "1px solid rgba(255,255,255,0.08)", borderRadius: 10, padding: 10 }}>
-                                            <div style={{ opacity: 0.8, fontSize: 12, marginBottom: 6 }}>Cash</div>
-                                            <div style={{ fontSize: 13 }}>Weight: <strong>{fmt(cashW, 3)}</strong></div>
-                                            <div style={{ fontSize: 13 }}>Avg rate: <strong>{fmtRate(cashR)}</strong></div>
-                                            <div style={{ fontSize: 13 }}>Value: <strong>{money(cashV)}</strong></div>
-                                        </div>
-
-                                        <div style={{ border: "1px solid rgba(255,255,255,0.08)", borderRadius: 10, padding: 10 }}>
-                                            <div style={{ opacity: 0.8, fontSize: 12, marginBottom: 6 }}>Bank</div>
-                                            <div style={{ fontSize: 13 }}>Weight: <strong>{fmt(bankW, 3)}</strong></div>
-                                            <div style={{ fontSize: 13 }}>Avg rate: <strong>{fmtRate(bankR)}</strong></div>
-                                            <div style={{ fontSize: 13 }}>Value: <strong>{money(bankV)}</strong></div>
-                                        </div>
-                                    </div>
-
+                                <div key={r.purity} className="accounts__metric" style={{ padding: 14 }}>
+                                    <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 8 }}>{r.purity}</div>
+                                    <div style={{ fontSize: 13 }}>Weight: <strong>{fmt(w, 3)} g</strong></div>
+                                    <div style={{ fontSize: 13 }}>Avg rate: <strong>{fmtRate(rate)}</strong></div>
+                                    <div style={{ fontSize: 13 }}>Value: <strong>{money(val)}</strong></div>
                                     {updated && (
-                                        <div style={{ marginTop: 10, fontSize: 12, opacity: 0.7 }}>
-                                            Last updated: <strong>{updated}</strong>
+                                        <div style={{ marginTop: 8, fontSize: 11, opacity: 0.7 }}>
+                                            Last updated: {updated}
                                         </div>
                                     )}
                                 </div>
@@ -173,10 +143,10 @@ export default function Stock() {
             {/* Tables */}
             <section className="accounts__card">
                 <div className="accounts__card-head">
-                    <h3 className="accounts__card-title">bill_credit_summary (computed)</h3>
+                    <h3 className="accounts__card-title">stock_summary (WAC)</h3>
                 </div>
                 <div className="accounts__table-wrap">
-                    <ViewTables tableName="bill_credit_summary" initialParams={{ page: 1, page_size: 1000 }} />
+                    <ViewTables tableName="stock_summary" initialParams={{ page: 1, page_size: 1000 }} />
                 </div>
             </section>
 

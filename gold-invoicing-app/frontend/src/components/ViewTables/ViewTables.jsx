@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback } from "react";
-import { check } from "../../api/index";
+import { updateRecord } from "../../api/index";
 import "./ViewTables.css";
 
 import DataTable from "./components/DataTable";
@@ -80,7 +80,7 @@ const ViewTables = ({ tableName, initialParams = {} }) => {
 
     const { handleCellChange, handleEditClick, handleCancelClick, handleSaveClick } = useRowEditing({
         tableName, data, setData, sdata, setSdata, fetchData,
-        setError: setDataError, checkFn: check,
+        setError: setDataError, checkFn: updateRecord,
     });
 
     const { handlePrint } = useTablePrint({ tableName });

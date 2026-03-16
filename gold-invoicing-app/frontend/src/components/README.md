@@ -124,7 +124,12 @@ Newer implementation with the same feature set. Same sub-component and hook stru
 ## Other Components
 
 ### `Summary.jsx`
-Wraps `ViewTables` with the `bill_credit_summary` table. Displays the financial stock summary view at `/view/summary`.
+Bill summary page at `/view/summary`. Replaces the dropped `bill_credit_summary` table with on-demand computation from the `bill` table (per DB_CHANGES_REFERENCE.md).
+
+**Sections:**
+1. **Overall Metrics** — total bills, grand total (with tax), taxable amount, total weight sold
+2. **Purity-wise Bill Summary** — per-purity cards showing weight sold, taxable amount, bill count (this is the `bill_credit_summary` replacement: `GROUP BY purity` from bill rows)
+3. **bill (all line items)** — `ViewTables` wrapping the `bill` table with full date filter, search, sort, edit support
 
 ### `CreateCustomer.jsx`
 Form for creating a new customer (GSTIN required, name required, address/phone/email optional). Calls `createCustomer()` from the API layer on submit.

@@ -34,7 +34,7 @@ export default function NavBar() {
         { to: '/create-bill', label: 'Create Bill' },   // Alt+5
         { to: '/accounts', label: 'Accounts' },         // Alt+6
         { to: '/create-customer', label: 'New Customer' }, // Alt+7
-        { to: '/view/Summary', label: 'Summary' },      // Alt+8
+        { to: '/view/summary', label: 'Summary' },      // Alt+8
         { to: '/custom-view', label: 'Custom View' },   // Alt+9
     ];
 

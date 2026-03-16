@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { fetchAll, fetchByGSTIN } from "../api";
+import { fetchAll } from "../api";
 import ViewTables from "../components/ViewTables/ViewTables";
 import "./Accounts.css";
 import "../pages/EntryDashboard.css";
@@ -64,7 +64,8 @@ function computeCustomerSummaries(customers, journalEntries) {
     const map = new Map();
 
     for (const c of customers) {
-        map.set(c.gstin, {
+        map.set(c.cust_id, {
+            cust_id: c.cust_id,
             gstin: c.gstin,
             name: c.name,
             phone: c.phone,
@@ -79,10 +80,11 @@ function computeCustomerSummaries(customers, journalEntries) {
     }
 
     for (const e of journalEntries) {
-        const gstin = e.gstin;
-        if (!map.has(gstin)) {
-            map.set(gstin, {
-                gstin,
+        const cust_id = e.cust_id;
+        if (!map.has(cust_id)) {
+            map.set(cust_id, {
+                cust_id,
+                gstin: "",
                 name: "(Unknown Party)",
                 phone: "",
                 address: "",
@@ -95,7 +97,7 @@ function computeCustomerSummaries(customers, journalEntries) {
             });
         }
 
-        const row = map.get(gstin);
+        const row = map.get(cust_id);
         row.entriesCount += 1;
 
         const dated = isoDate(e.dated);
@@ -162,10 +164,11 @@ export default function Accounts() {
         if (!q) return customerSummaries;
 
         return customerSummaries.filter((c) => {
-            const name = (c.name || "").toLowerCase();
-            const phone = (c.phone || "").toString();
-            const gstin = (c.gstin || "").toLowerCase();
-            return name.includes(q) || phone.includes(q) || gstin.includes(q);
+            const name    = (c.name    || "").toLowerCase();
+            const phone   = (c.phone   || "").toString();
+            const gstin   = (c.gstin   || "").toLowerCase();
+            const cust_id = (c.cust_id || "").toLowerCase();
+            return name.includes(q) || phone.includes(q) || gstin.includes(q) || cust_id.includes(q);
         });
     }, [customerSearchTerm, customerSummaries]);
 
@@ -183,8 +186,9 @@ export default function Accounts() {
             const isBig = amt >= BIG;
             const dated = isoDate(e.dated);
             const isWeirdDated = !dated;
+            const noCustId = !e.cust_id;
             const remarksWithAmount = e.entry_type === "remarks" && safeNum(e.amount) > 0;
-            return isBig || isWeirdDated || remarksWithAmount;
+            return isBig || isWeirdDated || noCustId || remarksWithAmount;
         });
     }, [allJournal]);
 
@@ -193,10 +197,9 @@ export default function Accounts() {
     };
 
     const buildInitialParamsForViewTables = () => {
-        if (!selectedCustomer?.gstin) return { page: 1, page_size: 1000 };
+        if (!selectedCustomer?.cust_id) return { page: 1, page_size: 1000 };
 
-        // Let your backend ignore unknown params safely; otherwise add support in routes/queries.py
-        const p = { page: 1, page_size: 2000, gstin: selectedCustomer.gstin };
+        const p = { page: 1, page_size: 2000, cust_id: selectedCustomer.cust_id };
 
         if (filters.from) p.from = filters.from;
         if (filters.to) p.to = filters.to;
@@ -302,7 +305,7 @@ export default function Accounts() {
                         </thead>
                         <tbody>
                             {topCustomersByBill.map((c) => (
-                                <tr key={c.gstin} style={{ cursor: "pointer" }} onClick={() => handleSelectCustomer(c)}>
+                                <tr key={c.cust_id} style={{ cursor: "pointer" }} onClick={() => handleSelectCustomer(c)}>
                                     <td><strong>{c.name}</strong></td>
                                     <td>{c.gstin}</td>
                                     <td className="text-end">{formatINR(c.billTotal)}</td>
@@ -349,7 +352,7 @@ export default function Accounts() {
                         </thead>
                         <tbody>
                             {filteredCustomers.slice(0, 50).map((c) => (
-                                <tr key={c.gstin} style={{ cursor: "pointer" }} onClick={() => handleSelectCustomer(c)}>
+                                <tr key={c.cust_id} style={{ cursor: "pointer" }} onClick={() => handleSelectCustomer(c)}>
                                     <td><strong>{c.name}</strong></td>
                                     <td>{c.gstin}</td>
                                     <td className="text-end">{formatINR(c.net)}</td>
@@ -379,7 +382,7 @@ export default function Accounts() {
                         <h3 className="accounts__card-title">
                             Ledger: {selectedCustomer.name}
                         </h3>
-                        <div className="text-muted">GSTIN: {selectedCustomer.gstin}</div>
+                        <div className="text-muted">ID: {selectedCustomer.cust_id}{selectedCustomer.gstin ? ` · GSTIN: ${selectedCustomer.gstin}` : ""}</div>
                     </div>
 
                     <div className="accounts__filters">
@@ -472,7 +475,7 @@ export default function Accounts() {
                         <thead>
                             <tr>
                                 <th>Dated</th>
-                                <th>GSTIN</th>
+                                <th>Customer ID</th>
                                 <th>Type</th>
                                 <th className="text-end">Amount</th>
                                 <th>Bank</th>
@@ -483,7 +486,7 @@ export default function Accounts() {
                             {suspicious.slice(0, 20).map((e) => (
                                 <tr key={`${e.id}-${e.entry_id}`}>
                                     <td>{isoDate(e.dated) || "—"}</td>
-                                    <td>{e.gstin}</td>
+                                    <td>{e.cust_id}</td>
                                     <td>{e.entry_type}</td>
                                     <td className="text-end">{e.amount == null ? "—" : formatINR(e.amount)}</td>
                                     <td>{e.bank ? "Yes" : "No"}</td>
