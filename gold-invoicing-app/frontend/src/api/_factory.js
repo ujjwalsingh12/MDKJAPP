@@ -44,12 +44,29 @@ export function makeApi(baseURL, defaultHeaders = {}) {
             return sanitizeResponse(response.data);
         },
 
-        updateRecord: async (table, data) =>
-            instance.post('/journal/update', {
-                ...data,
-                entry_type: table,
-                entry_id: data['id'],
-            }),
+        updateRecord: async (table, data) => {
+            // Tables with non-standard primary key columns
+            const PK_MAP = { customer_details: 'cust_id', remarks: 'remark_id' };
+            const pkField = PK_MAP[table] || 'id';
+            const pkValue = data[pkField];
+
+            let response;
+            if (table === 'customer_details') {
+                // Direct PUT endpoint — doesn't go through the journal stored proc
+                response = await instance.put(`/customer_details/update/${pkValue}`, data);
+            } else {
+                response = await instance.post('/journal/update', {
+                    ...data,
+                    entry_type: table,
+                    entry_id: pkValue,
+                });
+            }
+
+            // Surface application-level errors (backend returns 200 + {status:'error'})
+            const body = response.data;
+            if (body?.status === 'error') throw new Error(body.message || 'Update failed');
+            return response;
+        },
 
         deleteRecord: (table, id, remark_text = null) =>
             instance.post('/journal/delete', {

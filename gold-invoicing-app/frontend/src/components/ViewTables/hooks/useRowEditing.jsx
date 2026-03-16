@@ -53,7 +53,7 @@ export const useRowEditing = ({
                 alert("Record updated successfully");
                 await fetchData();
             } catch (error) {
-                setError("Failed to update record. Please try again.");
+                setError(error.message || "Failed to update record. Please try again.");
             }
         },
         [checkFn, tableName, data, fetchData, setError]
