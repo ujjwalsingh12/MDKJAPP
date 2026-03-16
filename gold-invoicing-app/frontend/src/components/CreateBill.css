@@ -12,6 +12,14 @@
     --bill-gold: var(--bill-warm-rule);
 }
 
+/* Dark mode: remap bill vars to theme tokens */
+body.dark-mode {
+    --bill-warm-bg:     var(--acc-chip-bg);
+    --bill-warm-border: var(--acc-border);
+    --bill-warm-rule:   var(--acc-border);
+    --bill-gold:        var(--acc-border);
+}
+
 h2 {
     font-family: "Perpetua", "Georgia", "Times New Roman", serif;
 }
@@ -921,5 +929,116 @@ h2 {
         border: 3px solid #c62828 !important;
         padding: 8px !important;
         background: none !important;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════
+   Dark mode — screen only
+   All hardcoded light colors that don't use --acc-* vars.
+   @media screen ensures zero bleed into print.
+   ══════════════════════════════════════════════════════════ */
+@media screen {
+    /* Editing-state row highlight */
+    body.dark-mode .create-bill__is-editing {
+        background: color-mix(in srgb, #f87171 12%, var(--acc-surface));
+        border-color: #f87171;
+    }
+
+    /* Bill preview container */
+    body.dark-mode .bill-preview {
+        background: var(--acc-surface);
+        color: var(--acc-text);
+    }
+
+    /* Header text */
+    body.dark-mode .bill-title {
+        color: var(--acc-muted);
+    }
+
+    body.dark-mode .bill-subtitle {
+        color: var(--acc-text);
+    }
+
+    body.dark-mode .bill-store-address {
+        color: var(--acc-muted);
+    }
+
+    body.dark-mode .bill-store-contact {
+        color: var(--acc-muted);
+    }
+
+    /* Bill info section */
+    body.dark-mode .bill-section-title {
+        color: var(--acc-muted);
+        border-bottom-color: var(--acc-border);
+    }
+
+    body.dark-mode .bill-customer-name {
+        color: var(--acc-text);
+    }
+
+    body.dark-mode .bill-customer-detail {
+        color: var(--acc-muted);
+    }
+
+    body.dark-mode .bill-metadata-line {
+        color: var(--acc-muted);
+    }
+
+    /* Hallmark row inner text (background uses --bill-warm-bg already remapped) */
+    body.dark-mode .hallmark-row .label {
+        color: var(--acc-muted);
+    }
+
+    body.dark-mode .hallmark-row .value {
+        color: var(--acc-text);
+    }
+
+    body.dark-mode .hallmark-row .separator {
+        color: var(--acc-border);
+    }
+
+    /* Amount in words inner text (background uses --bill-warm-bg already remapped) */
+    body.dark-mode .amount-in-words strong {
+        color: var(--acc-muted);
+    }
+
+    body.dark-mode .amount-in-words span {
+        color: var(--acc-text);
+    }
+
+    /* Stock deduction panel */
+    body.dark-mode .bill-stock-deduct {
+        background: color-mix(in srgb, #f9a825 8%, var(--acc-surface));
+        border-color: #b07d00;
+    }
+
+    body.dark-mode .bill-stock-deduct__title {
+        color: var(--acc-text);
+    }
+
+    body.dark-mode .bill-stock-deduct__subtitle {
+        color: var(--acc-muted);
+    }
+
+    body.dark-mode .bill-stock-deduct__chip {
+        background: color-mix(in srgb, #f9a825 15%, var(--acc-surface));
+        border-color: #b07d00;
+        color: var(--acc-text);
+    }
+
+    body.dark-mode .bill-stock-deduct__btn-skip {
+        color: var(--acc-muted);
+        border-color: var(--acc-border);
+    }
+
+    body.dark-mode .bill-stock-deduct__btn-skip:hover:not(:disabled) {
+        background: var(--acc-chip-bg);
+    }
+
+    /* Draft bill indicator */
+    body.dark-mode .bill-container--draft {
+        background: color-mix(in srgb, #ef9a9a 8%, var(--acc-surface));
+        border-color: #ef9a9a;
     }
 }
