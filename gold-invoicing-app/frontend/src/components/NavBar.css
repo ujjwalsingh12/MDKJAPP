@@ -5,7 +5,7 @@
 
 .navbar {
     background: var(--acc-surface, #fff) !important;
-    border-bottom: 1px solid var(--acc-border, #e2e8f0) !important;
+    border-bottom: 2px solid var(--company-accent, #e2e8f0) !important;
     border-radius: 0 !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
     padding: 8px 16px;
@@ -46,7 +46,7 @@
 .navbar-nav .nav-link:hover,
 .navbar .nav-link:hover {
     background: var(--acc-chip-bg, #f1f5f9) !important;
-    color: var(--acc-primary, #3b82f6) !important;
+    color: var(--company-accent, #3b82f6) !important;
     border-color: var(--acc-border, #e2e8f0);
 }
 
@@ -56,7 +56,7 @@
 .nav-item.active {
     color: #fff !important;
     font-weight: 600;
-    background: var(--acc-primary, #3b82f6) !important;
+    background: var(--company-accent, #3b82f6) !important;
     border-color: transparent !important;
     box-shadow: none;
 }
@@ -76,13 +76,13 @@
 
 .btn:hover,
 .btn-outline-secondary:hover {
-    background: color-mix(in srgb, var(--acc-primary, #3b82f6) 10%, var(--acc-chip-bg, #f1f5f9)) !important;
-    border-color: var(--acc-primary, #3b82f6) !important;
+    background: color-mix(in srgb, var(--company-accent, #3b82f6) 10%, var(--acc-chip-bg, #f1f5f9)) !important;
+    border-color: var(--company-accent, #3b82f6) !important;
 }
 
 .btn:focus,
 .btn-outline-secondary:focus {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc-primary, #3b82f6) 25%, transparent) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--company-accent, #3b82f6) 25%, transparent) !important;
 }
 
 .btn-outline-secondary {
