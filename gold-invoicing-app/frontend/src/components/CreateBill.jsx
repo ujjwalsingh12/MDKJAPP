@@ -40,6 +40,7 @@ const CreateBill = () => {
   const calculations = useBillCalculations(items, taxRates, hallmarking);
   const {
     handleSubmitBill,
+    hasBeenSubmitted,
     submittedBill,
     handleDeductStock,
     deducting,
@@ -128,7 +129,18 @@ const CreateBill = () => {
 
   return (
     <div className="bill-scope">
-      <div className="bill-container">
+      <div className={`bill-container${hasBeenSubmitted ? '' : ' bill-container--draft'}`}>
+
+        {!hasBeenSubmitted && (
+          <div className="bill-draft-banner">
+            <span className="bill-draft-banner__icon">&#9888;</span>
+            <div className="bill-draft-banner__text">
+              <strong>Bill not submitted.</strong>
+              {' '}Submit before printing — this copy is not saved to the database.
+            </div>
+          </div>
+        )}
+
         {editBill && (
           <div style={{
             background: '#fff8e1',

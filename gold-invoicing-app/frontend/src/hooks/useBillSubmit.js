@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { submitBill, insertUnifiedEntry } from '../api';
 
 export const useBillSubmit = (billHeader, items, taxRates, customers, totals) => {
-  const [submittedBill, setSubmittedBill] = useState(null);
-  const [deducting,     setDeducting]     = useState(false);
+  const [submittedBill,    setSubmittedBill]    = useState(null);
+  const [hasBeenSubmitted, setHasBeenSubmitted] = useState(false);
+  const [deducting,        setDeducting]        = useState(false);
 
   const handleSubmitBill = async () => {
     console.group('[useBillSubmit] handleSubmitBill called');
@@ -34,6 +35,7 @@ export const useBillSubmit = (billHeader, items, taxRates, customers, totals) =>
       console.debug('[useBillSubmit] submitBill response:', response.data);
       if (response.data?.status === 'success') {
         alert('Bill submitted successfully.');
+        setHasBeenSubmitted(true);
         // Snapshot bill for the optional stock-deduction step
         setSubmittedBill({
           billNumber: billHeader.billNumber,
@@ -110,6 +112,7 @@ export const useBillSubmit = (billHeader, items, taxRates, customers, totals) =>
 
   return {
     handleSubmitBill,
+    hasBeenSubmitted,
     submittedBill,
     handleDeductStock,
     deducting,
