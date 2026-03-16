@@ -327,6 +327,37 @@
     font-size: 14px;
 }
 
+/* ── Preset category tabs ─────────────────────────────────────── */
+.cv__preset-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.cv__preset-tab {
+    padding: 4px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--acc-border);
+    background: var(--acc-chip-bg);
+    color: var(--acc-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.cv__preset-tab:hover {
+    color: var(--acc-text);
+    border-color: var(--acc-primary);
+}
+
+.cv__preset-tab--active {
+    background: var(--acc-primary);
+    border-color: var(--acc-primary);
+    color: #fff;
+}
+
 /* ── Responsive ───────────────────────────────────────────────── */
 @media (max-width: 700px) {
     .cv__input--password {
