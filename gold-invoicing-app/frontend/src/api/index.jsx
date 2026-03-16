@@ -1,78 +1,22 @@
-import axios from 'axios';
+// Reads the active company from localStorage (set once per page load — we always
+// reload on company switch, so this value is always fresh).
+// All existing imports across the app continue to work unchanged.
 
-const API_BASE = 'http://localhost:5003/api/queries';
+import * as rajsiApi from './rajsi';
+import * as mdkjApi  from './mdkj';
 
-// --- JOURNAL ENTRY INSERT (Only insert endpoint used for all types)
-export const insertUnifiedEntry = (data) =>
-    axios.post(`${API_BASE}/journal/entry`, data);
+const _active = localStorage.getItem('activeCompany') || 'rajsi';
+const _api    = _active === 'mdkj' ? mdkjApi : rajsiApi;
 
-// Generic fetch for any table
-export const fetchAll = (table, params = {}) =>
-    axios.get(`${API_BASE}/${table}/all`, { params });
-
-
-// Add a new record to a specified table
-export const addRecord = (table, data) =>
-    axios.post(`${API_BASE}/${table}/add`, data);
-
-// Fetch schema of a specified table
-export const fetchTableSchema = (table) =>
-    axios.get(`${API_BASE}/${table}/schema`);
-
-// Utility function to sanitize responses by converting NaN to null
-export const sanitizeResponse = (data) => {
-    if (Array.isArray(data)) {
-        return data.map((row) =>
-            Object.fromEntries(
-                Object.entries(row).map(([key, value]) => [
-                    key,
-                    isNaN(value) && typeof value === 'number' ? null : value,
-                ])
-            )
-        );
-    } else if (typeof data === 'object' && data !== null) {
-        return Object.fromEntries(
-            Object.entries(data).map(([key, value]) => [
-                key,
-                isNaN(value) && typeof value === 'number' ? null : value,
-            ])
-        );
-    }
-    return data;
-};
-
-// Example usage of sanitizeResponse in fetchAll
-export const fetchAllSanitized = async (table, params = {}) => {
-    const response = await fetchAll(table, params);
-    return sanitizeResponse(response.data);
-};
-
-export const updateRecord = async (table, data) =>
-    axios.post(`${API_BASE}/journal/update`, {
-        ...data,
-        entry_type: table,  // ensure the entry_type is passed based on table name
-        entry_id: data['id']
-    });
-
-// Delete a journal entry
-export const deleteRecord = (table, id, remark_text = null) =>
-    axios.post(`${API_BASE}/journal/delete`, {
-        entry_type: table,
-        entry_id: id,
-        remark_text  // Optional, can be used for audit
-    });
-
-export const createCustomer = async (customerData) => {
-    return axios.post(`${API_BASE}/customer_details/add`, customerData);
-};
-
-// Submit a full multi-item bill (stores to bill_details + consolidated bill + journal)
-export const submitBill = (billHeader, items, totals) =>
-    axios.post(`${API_BASE}/bill/submit`, { bill_header: billHeader, items, totals });
-
-// Stock summary (WAC per purity)
-export const fetchStockSummary = () =>
-    axios.get(`${API_BASE}/stock_summary/all`);
-
-export const recalculateStockSummary = () =>
-    axios.post(`${API_BASE}/stock_summary/recalculate`);
+export const insertUnifiedEntry      = (...a) => _api.insertUnifiedEntry(...a);
+export const fetchAll                = (...a) => _api.fetchAll(...a);
+export const addRecord               = (...a) => _api.addRecord(...a);
+export const fetchTableSchema        = (...a) => _api.fetchTableSchema(...a);
+export const sanitizeResponse        = (...a) => _api.sanitizeResponse(...a);
+export const fetchAllSanitized       = (...a) => _api.fetchAllSanitized(...a);
+export const updateRecord            = (...a) => _api.updateRecord(...a);
+export const deleteRecord            = (...a) => _api.deleteRecord(...a);
+export const createCustomer          = (...a) => _api.createCustomer(...a);
+export const submitBill              = (...a) => _api.submitBill(...a);
+export const fetchStockSummary       = (...a) => _api.fetchStockSummary(...a);
+export const recalculateStockSummary = (...a) => _api.recalculateStockSummary(...a);

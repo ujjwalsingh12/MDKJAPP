@@ -89,6 +89,52 @@
     margin-left: auto;
 }
 
+/* ── Company toggle pill ─────────────────────────── */
+.company-toggle {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--acc-chip-bg, #f1f5f9);
+    border: 1px solid var(--acc-border, #e2e8f0);
+    border-radius: 8px;
+    margin-right: 8px;
+}
+
+.company-toggle__btn {
+    padding: 4px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--acc-text-muted, #64748b);
+    transition: background 0.15s, color 0.15s;
+}
+
+.company-toggle__btn--active {
+    background: var(--company-accent);
+    color: #fff;
+}
+
+.company-toggle__btn:not(.company-toggle__btn--active):hover {
+    background: var(--acc-border, #e2e8f0);
+    color: var(--acc-text, #1a1a1a);
+}
+
+/* Accent dot before brand name */
+.navbar-brand::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--company-accent, #888);
+    margin-right: 7px;
+    vertical-align: middle;
+}
+
 @media print {
     nav,
     .container-fluid {

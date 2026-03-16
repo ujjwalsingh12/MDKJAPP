@@ -1,48 +1,46 @@
-// Store configuration — all values come from the active .env.COMPANY file.
-// Switch companies with: ./switch.sh rajsi  or  ./switch.sh mdkj
+import { COMPANIES, DEFAULT_COMPANY } from './companies';
 
-const BILL_PREFIX = import.meta.env.VITE_STORE_BILL_PREFIX || 'RJ';
+const _key = localStorage.getItem('activeCompany') || DEFAULT_COMPANY;
+const _co  = COMPANIES[_key] || COMPANIES[DEFAULT_COMPANY];
 
 export const storeInfo = {
-  storeName: 'Rajsi Art Jewels',
-  storeAddress: '381/5A/5D, Meerapur, Prayagraj, Uttar Pradesh 211003',
-  phone: '+91-9519568171',
-  email: 'rajsiartjewel@gmail.com',
-  gstin: '09GXHPS8208A1Z9',
-  thankYouMessage: 'Thank you for choosing Rajsi!'
-};
-
-export const DEFAULT_TAX_RATES = {
-  cgst: 1.5,
-  sgst: 1.5,
-  igst: 0
-};
-
-export const DEFAULT_HALLMARKING = {
-  charges: 45.00,
-  pieces: 0,
-  cgst: 9.0,
-  sgst: 9.0
-};
-
-export const DEFAULT_ITEM = {
-  id: null,
-  description: 'Imitation Jewellery / ',
-  hsnSac: '711790',
-  purity: '18 CT',
-  weight: 1,
-  rate: "",
-  amount: 0,
-  isEditing: true
+    storeName:       _co.storeName,
+    storeAddress:    _co.address,
+    phone:           _co.phone,
+    email:           _co.email,
+    gstin:           _co.gstin,
+    thankYouMessage: _co.thankYou,
 };
 
 export const generateBillNumber = () => {
-  const currentYear = new Date().getFullYear();
-  const lastTwoDigits = currentYear.toString().slice(-2);
-  const prevYear = (parseInt(lastTwoDigits) - 1).toString().padStart(2, '0');
-  return `${BILL_PREFIX}/${prevYear}-${lastTwoDigits}/001`;
+    const y  = new Date().getFullYear();
+    const yy = y.toString().slice(-2);
+    const py = (parseInt(yy) - 1).toString().padStart(2, '0');
+    return `${_co.billPrefix}/${py}-${yy}/001`;
 };
 
-export const getCurrentDate = () => {
-  return new Date().toISOString().split('T')[0];
+export const getCurrentDate = () => new Date().toISOString().split('T')[0];
+
+export const DEFAULT_TAX_RATES = {
+    cgst: 1.5,
+    sgst: 1.5,
+    igst: 0,
+};
+
+export const DEFAULT_HALLMARKING = {
+    charges: 45.00,
+    pieces: 0,
+    cgst: 9.0,
+    sgst: 9.0,
+};
+
+export const DEFAULT_ITEM = {
+    id: null,
+    description: 'Imitation Jewellery / ',
+    hsnSac: '711790',
+    purity: '18 CT',
+    weight: 1,
+    rate: '',
+    amount: 0,
+    isEditing: true,
 };

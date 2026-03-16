@@ -1,6 +1,7 @@
 import React, { useContext, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { DarkModeContext } from '../DarkModeContext';
+import { useCompany } from '../CompanyContext';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import './NavBar.css';
@@ -23,6 +24,7 @@ function NavItem({ to, label }) {
 
 export default function NavBar() {
     const { darkMode, toggleDarkMode } = useContext(DarkModeContext);
+    const { company, companyKey, switchCompany, COMPANIES } = useCompany();
     const navigate = useNavigate();
 
     // Alt+1..9 to jump to nav item (Alt is safe on all browsers/OS)
@@ -40,14 +42,11 @@ export default function NavBar() {
 
     useEffect(() => {
         const onKeyDown = (e) => {
-            // Don't fire while typing in inputs/textareas
             const tag = (e.target?.tagName || '').toLowerCase();
             const isTypingTarget =
                 tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
             if (isTypingTarget) return;
 
-            // Alt+1..9 → jump to nav item
-            // Alt is safe on all browsers/OS (Ctrl+num is owned by browser tabs)
             if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
                 const idx = Number(e.key) - 1;
                 const route = navLinks[idx]?.to;
@@ -63,13 +62,26 @@ export default function NavBar() {
 
     return (
         <nav
-            className={`navbar navbar-expand-lg ${darkMode ? 'navbar-dark bg-dark ms-auto' : 'navbar-light bg-light ms-auto'
-                }`}
+            className={`navbar navbar-expand-lg ${darkMode ? 'navbar-dark bg-dark ms-auto' : 'navbar-light bg-light ms-auto'}`}
         >
             <div className="container-fluid">
-                <span className="navbar-brand fw-bold fs-4">MDKJ Invoicing App</span>
+                <span className="navbar-brand fw-bold fs-5">{company.label}</span>
 
-                <button className="btn btn-outline-secondary ms-auto" onClick={toggleDarkMode}>
+                {/* Company toggle pill */}
+                <div className="company-toggle">
+                    {Object.values(COMPANIES).map(c => (
+                        <button
+                            key={c.key}
+                            className={`company-toggle__btn${companyKey === c.key ? ' company-toggle__btn--active' : ''}`}
+                            onClick={() => switchCompany(c.key)}
+                            title={c.label}
+                        >
+                            {c.key.toUpperCase()}
+                        </button>
+                    ))}
+                </div>
+
+                <button className="btn btn-outline-secondary" onClick={toggleDarkMode}>
                     {darkMode ? '🌞' : '🌙'}
                 </button>
 
