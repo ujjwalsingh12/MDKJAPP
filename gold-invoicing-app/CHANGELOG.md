@@ -5,6 +5,56 @@ Entries are in reverse chronological order (newest first).
 
 ---
 
+## 2026-03-16
+
+### feat — Multi-company dual-pool DB routing
+- `backend/config.py` rewritten: `DATABASE_URL_RAJSI` + `DATABASE_URL_MDKJ` config keys
+- `backend/db.py` rewritten: `COMPANY_ENGINES` dict, `get_db_connection(company)` selects pool by company name
+- `backend/__init__.py`: `before_request` middleware reads `X-Company` header → sets `flask.g.company`
+- `backend/services/queries.py`: `_get_company()` helper; all 13 `get_db_connection()` calls updated
+- `frontend/src/api/rajsi.js` + `mdkj.js`: each sets `X-Company: rajsi/mdkj` default header via `makeApi()`
+- Both DBs reset to clean new schema and seeded; `schema_rajsi.sql` + `schema_mdkj.sql` dump files committed
+
+### feat — DB restructure (new schema)
+- Dropped: old `bill` (single-row-per-bill), `bill_credit_summary`, `gold`, `journal_entry` tables
+- Renamed: `bill_details` → `bill` (one row per line item)
+- `stock` gains `rate`, `amount`, `description` columns (absorbs gold use cases)
+- `customer_details`: dropped `id SERIAL`, `cust_id VARCHAR(50)` is now sole PK
+- `cash`, `remarks`, `journal`: dropped `gstin` column; `remarks` gains `dated`
+- New stored procs: `insert_journal()`, `update_journal()`, `delete_journal()` (replaces unified_* family)
+- `stock_summary` table + `trg_update_stock_summary` trigger for WAC tracking
+- Migration scripts: `migrate_rajsi.sql`, `migrate_mdkj.sql`
+
+### fix — Create Bill dark mode
+- `CreateBill.css`: `body.dark-mode` block remaps `--bill-warm-*` CSS vars; `@media screen` wrapper ensures dark styles never bleed into print
+- All hardcoded light colors overridden for dark mode (bill preview bg, text, stock deduct panel, draft banner)
+
+### feat — Bill submission confirmation modal (`BillConfirmModal.jsx`)
+- New `BillConfirmModal` component shows full bill details (customer, items table, tax breakdown, grand total) before submitting
+- `CreateBill.jsx`: `handleRequestSubmit` validates customer then shows modal; actual submit only on confirm
+
+### feat — Custom View overhaul
+- Fixed missing `X-Company` header (queries were always hitting rajsi DB regardless of active company)
+- Fixed stale table names (`bill_details`, `gold` removed; replaced with correct new schema refs)
+- 34 preset queries in 5 tabbed categories: Browse, Bills, Customers, Edit/Fix, Debug
+- Subtitle shows active company name
+
+### fix — View Bills print matching Create Bill print
+- `Bill.jsx`: `groupedBills` now returns `cgstRate`, `sgstRate`, `igstRate` (derived from first row)
+- Totals section uses dynamic rates instead of hardcoded "1.5%"
+- "Hallmarking" → "Hallmarking Charges" label; `bold-cell` on Total Taxable value
+
+### fix — ViewTables inline edit (5 bugs)
+Five bugs caused "Record updated successfully" when nothing actually changed:
+
+1. **Silent error swallowing** — `updateRecord` never checked response body; backend returning HTTP 200 + `{status:'error'}` always showed success (most visible: bill edits, which the stored proc blocks). Fixed: `_factory.js` now throws if `body.status === 'error'`.
+2. **`dated` always nulled** — `update_journal_entry` set `dated = None` for any string value; date field could never be changed. Fixed: parse with `datetime.strptime`.
+3. **`remark_text` wrong key** — extracted `d.get('remark_text')` but remarks rows have `remark` column; remark content could never change. Fixed: `d.get('remark_text') or d.get('remark')`.
+4. **`remarks` wrong PK** — PK is `remark_id` not `id`; `entry_id: data['id']` was always `undefined`. Fixed: `PK_MAP` in `_factory.js` maps table → correct PK field.
+5. **`customer_details` wrong endpoint + wrong PK** — has `cust_id` PK, no `id`, and is not a journal entry. Fixed: routed to `PUT /customer_details/update/<cust_id>`; backend `update_record_by_id` uses `_TABLE_PK` dict and excludes PK from SET clause.
+
+---
+
 ## 2026-02-26
 
 ### feat — Require customer creation before bill submit (`af3a029`)

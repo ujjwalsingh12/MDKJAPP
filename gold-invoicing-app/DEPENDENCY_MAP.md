@@ -169,14 +169,24 @@ These tables are accessed by name dynamically. The table name is passed as a str
 
 ### `POST /journal/update` (Update an entry)
 
-**Request:** Same as insert, but `entry_id` is REQUIRED. `dated` is ignored (passed as null).
+**Request:** Same as insert, but `entry_id` is REQUIRED. All fields including `dated` (`YYYY-MM-DD`) are applied.
+
+**Supported entry types:** `cash`, `stock`, `remarks`. Bills cannot be updated — delete and re-submit instead.
+
+**Primary key rules (handled by `_factory.js`):**
+- `cash`, `stock`, `bill` → `entry_id = row.id`
+- `remarks` → `entry_id = row.remark_id`
+- `customer_details` → routed to `PUT /customer_details/update/<cust_id>` instead (not this endpoint)
 
 ```json
 {
   "entry_id": 42,
-  "entry_type": "bill",
-  "gstin": "...",
-  ... (same fields as insert)
+  "entry_type": "cash",
+  "amount": 50000,
+  "dated": "2026-03-16",
+  "bank": false,
+  "is_debit": true,
+  "cust_id": "RAJSI-001"
 }
 ```
 
@@ -321,7 +331,7 @@ amount_max=50000         ← range: amount <= 50000
 | `EntryDashboard.jsx` | `POST /journal/entry` | entry_type, gstin, is_debit, dated, bank, remark_text, bill_no, purity, wt, rate, cgst, sgst, igst, cash_amount, weight | status (success/fail only) |
 | `CreateBill.jsx` | `POST /customer_details/add` | name, phone, address, email, gstin (optional) | `data.cust_id` |
 | `useBillSubmit.js` | `POST /bill/submit` | bill_header, items[], totals | status, bill_id |
-| `useRowEditing.jsx` (ViewTables2) | `POST /journal/update` | all row fields + entry_type (=table name) + entry_id (=row.id) | success/fail |
+| `useRowEditing.jsx` (ViewTables) | `POST /journal/update` or `PUT /customer_details/update/<cust_id>` | all row fields + entry_type + entry_id (uses table-specific PK) | throws on error |
 | `ViewTables2` delete | `POST /journal/delete` | entry_type, entry_id, remark_text | success/fail |
 | `useTableData.jsx` | `GET /<tableName>/all` | page, page_size, sort_by, sort_order, + filter params | data[] |
 | `useCustomers.jsx` | `GET /customer_details/all` | page=1, page_size=2000 | cust_id, name, phone, address |
