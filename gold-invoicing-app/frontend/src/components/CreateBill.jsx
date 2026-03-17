@@ -138,40 +138,32 @@ const CreateBill = () => {
     printWindow.print();
   };
 
+  // ── Bill state banner ───────────────────────────────────────────
+  let billBanner;
+  if (!hasBeenSubmitted && !editBill) {
+    billBanner = { type: 'draft', icon: '⚠', printHide: false,
+      text: <><strong>Draft</strong> — not saved. Submit before printing.</> };
+  } else if (hasBeenSubmitted && !editBill) {
+    billBanner = { type: 'submitted', icon: '✓', printHide: true,
+      text: <>Submitted — saved as bill <strong>{submittedBill?.billNumber}</strong>.</> };
+  } else if (!hasBeenSubmitted && editBill) {
+    billBanner = { type: 'editing', icon: '✎', printHide: false,
+      text: <>Editing <strong>{editBill.bill_no}</strong> — changes not saved. Re-submit to update.</> };
+  } else {
+    billBanner = { type: 'resubmitted', icon: '✓', printHide: true,
+      text: <>Re-submitted as <strong>{submittedBill?.billNumber}</strong>. Delete the original from <strong>Journal</strong> if needed.</> };
+  }
+
+  const containerMod = hasBeenSubmitted ? '' : editBill ? ' bill-container--editing' : ' bill-container--draft';
+
   return (
     <div className="bill-scope">
-      <div className={`bill-container${hasBeenSubmitted ? '' : ' bill-container--draft'}`}>
+      <div className={`bill-container${containerMod}`}>
 
-        {!hasBeenSubmitted && (
-          <div className="bill-draft-banner">
-            <span className="bill-draft-banner__icon">&#9888;</span>
-            <div className="bill-draft-banner__text">
-              <strong>Bill not submitted.</strong>
-              {' '}Submit before printing — this copy is not saved to the database.
-            </div>
-          </div>
-        )}
-
-        {editBill && (
-          <div style={{
-            background: '#fff8e1',
-            border: '1.5px solid #f9a825',
-            borderRadius: '8px',
-            padding: '10px 16px',
-            marginBottom: '12px',
-            fontSize: '13px',
-            color: '#5d4037',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px'
-          }}>
-            <span style={{ fontSize: '16px' }}>✏️</span>
-            <span>
-              Editing bill <strong>{editBill.bill_no}</strong> — submitting will save a new entry with this bill number.
-              Delete the original from <strong>Journal</strong> view if needed.
-            </span>
-          </div>
-        )}
+        <div className={`bill-state-banner bill-state-banner--${billBanner.type}${billBanner.printHide ? ' print-hide' : ''}`}>
+          <span className="bill-state-banner__icon">{billBanner.icon}</span>
+          <div className="bill-state-banner__text">{billBanner.text}</div>
+        </div>
         <CustomerForm
           billHeader={billHeader}
           setBillHeader={setBillHeader}

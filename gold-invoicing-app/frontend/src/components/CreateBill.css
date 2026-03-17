@@ -880,9 +880,9 @@ h2 {
     background: #f5f5f5;
 }
 
-/* ── Draft / unsubmitted bill indicator ─────────────────────────── */
+/* ── Bill state indicator ────────────────────────────────────────── */
 
-/* Container tint — screen only */
+/* Container tints — screen only */
 .bill-container--draft {
     background: rgba(255, 235, 238, 0.45);
     border: 2px dashed #ef9a9a;
@@ -890,13 +890,18 @@ h2 {
     padding: 12px;
 }
 
-/* Warning banner — shows on BOTH screen and print */
-.bill-draft-banner {
+.bill-container--editing {
+    background: rgba(255, 248, 225, 0.6);
+    border: 2px dashed #f9a825;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+/* State banner — base */
+.bill-state-banner {
     display: flex;
     align-items: center;
     gap: 12px;
-    background: #c62828;
-    color: #fff;
     padding: 10px 16px;
     border-radius: 6px;
     margin-bottom: 14px;
@@ -904,29 +909,68 @@ h2 {
     line-height: 1.4;
 }
 
-.bill-draft-banner__icon {
-    font-size: 20px;
+.bill-state-banner__icon {
+    font-size: 18px;
     flex-shrink: 0;
 }
 
-.bill-draft-banner__text {
+.bill-state-banner__text {
     flex: 1;
 }
 
+/* Draft — red, shown in print */
+.bill-state-banner--draft {
+    background: #c62828;
+    color: #fff;
+}
+
+/* Editing — amber, shown in print */
+.bill-state-banner--editing {
+    background: #f9a825;
+    color: #3e2723;
+}
+
+/* Submitted — green, hidden in print via .print-hide */
+.bill-state-banner--submitted {
+    background: #2e7d32;
+    color: #fff;
+}
+
+/* Re-submitted — dark green, hidden in print via .print-hide */
+.bill-state-banner--resubmitted {
+    background: #1b5e20;
+    color: #fff;
+}
+
 @media print {
-    /* Keep banner visible and red in print */
-    .bill-draft-banner {
-        background: #c62828 !important;
-        color: #fff !important;
+    /* Draft and editing banners stay visible and coloured in print */
+    .bill-state-banner--draft,
+    .bill-state-banner--editing {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
         border-radius: 4px;
         margin-bottom: 10px;
     }
 
-    /* Red border around the whole bill when not submitted */
+    .bill-state-banner--draft {
+        background: #c62828 !important;
+        color: #fff !important;
+    }
+
+    .bill-state-banner--editing {
+        background: #f9a825 !important;
+        color: #3e2723 !important;
+    }
+
+    /* Coloured border around whole bill when unsaved */
     .bill-container--draft {
         border: 3px solid #c62828 !important;
+        padding: 8px !important;
+        background: none !important;
+    }
+
+    .bill-container--editing {
+        border: 3px solid #f9a825 !important;
         padding: 8px !important;
         background: none !important;
     }
