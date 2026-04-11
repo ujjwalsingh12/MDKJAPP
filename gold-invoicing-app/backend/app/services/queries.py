@@ -44,6 +44,7 @@ def run_paginated_query(query, conn, params=None, page=1, page_size=20,
         base_query += f" ORDER BY {sort_by} {order}"
 
     offset = (page - 1) * page_size
+    base_query += f" LIMIT {page_size} OFFSET {offset}"
 
     df = pd.read_sql(text(base_query), conn, params=params)
     df = df.astype(object).where(pd.notnull(df), None)
@@ -99,24 +100,13 @@ def insert_record(table_name, data):
         conn.close()
 
 
-_TABLE_PK = {
-    'customer_details': 'cust_id',
-    'remarks': 'remark_id',
-}
-
 def update_record_by_id(table_name, record_id, data):
     conn = get_db_connection(_get_company())
-    pk_col = _TABLE_PK.get(table_name, 'id')
-    # Exclude PK and read-only columns from the SET clause
-    excluded = {pk_col, 'id', 'created_at', 'remark_id', 'cust_id'}
-    update_data = {k: v for k, v in data.items() if k not in excluded}
-    if not update_data:
-        return {"status": "error", "message": "No updatable fields provided"}
-    set_clause = ', '.join([f"{k} = :{k}" for k in update_data])
-    update_data['pk_val'] = record_id
-    query = text(f"UPDATE {table_name} SET {set_clause} WHERE {pk_col} = :pk_val")
+    set_clause = ', '.join([f"{k} = :{k}" for k in data.keys()])
+    data["record_id"] = record_id
+    query = text(f"UPDATE {table_name} SET {set_clause} WHERE id = :record_id")
     try:
-        conn.execute(query, update_data)
+        conn.execute(query, data)
         conn.commit()
         return {"status": "updated"}
     except Exception as e:
@@ -175,6 +165,7 @@ def run_free_query(raw_query: str, page: int = 1, page_size: int = 50,
         if sort_by:
             base_query += f" ORDER BY {sort_by} {sort_order.upper()}"
         offset = (page - 1) * page_size
+        base_query += f" LIMIT {page_size} OFFSET {offset}"
         df = pd.read_sql(text(base_query), conn)
         df = df.astype(object).where(pd.notnull(df), None)
         return df.to_dict(orient="records")
@@ -313,7 +304,7 @@ def update_journal_entry(
             is_debit    = d.get('is_debit')
             dated       = d.get('dated')
             bank        = d.get('bank', False)
-            remark_text = d.get('remark_text') or d.get('remark')
+            remark_text = d.get('remark_text')
             purity      = d.get('purity')
             weight      = d.get('weight')
             rate        = d.get('rate')
@@ -323,10 +314,7 @@ def update_journal_entry(
             entry_type = entry_type_or_data
 
         if isinstance(dated, str):
-            try:
-                dated = datetime.strptime(dated, '%Y-%m-%d').date()
-            except (ValueError, TypeError):
-                dated = None
+            dated = None  # don't parse — let DB keep existing value
 
         query = text("""
             SELECT * FROM public.update_journal(
