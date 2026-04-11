@@ -5,6 +5,26 @@ Entries are in reverse chronological order (newest first).
 
 ---
 
+## 2026-04-11
+
+### feat — `payment_type` field on bill (frontend only; backend pending)
+- `useBillState.js`: `paymentType` added to `billHeader` (default `''`; restored from `editData.payment_type` on edit)
+- `CustomerForm.jsx`: Payment Type `<select>` added (options: Cash, UPI, Credit Card, Debit Card, Bank Transfer, Cheque); hidden from print via `.print-hide` on parent section
+- `BillInfo.jsx`: Payment Method line rendered conditionally in `.bill-metadata` — only shows when `paymentType` is set
+- `Bill.jsx`: `paymentType` extracted from `first.payment_type` in groupedBills memo; shown in print area metadata and as a pill badge in the Bill History accordion row
+- `Bills.css`: `.bills__history-payment` pill style added
+- **Backend not yet implemented** — see `PENDING_WORK.md` §1 for DB migration + `insert_full_bill()` changes
+
+### fix — Pagination: LIMIT/OFFSET now actually applied
+- `services/queries.py`: `run_paginated_query` and `run_free_query` were computing `offset` but never appending `LIMIT/OFFSET` to the query string — fixed
+
+### fix — `update_record_by_id` simplified
+- Removed `_TABLE_PK` map; always uses `WHERE id = :record_id`
+- Removed `remark_text` fallback alias
+- Removed date parsing on journal update (let DB keep existing `dated`)
+
+---
+
 ## 2026-03-16
 
 ### feat — Multi-company dual-pool DB routing

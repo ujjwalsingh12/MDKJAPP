@@ -146,6 +146,24 @@ const CustomerForm = ({
           />
         </div>
 
+        {/* Payment Type */}
+        <div className="create-bill__form-group">
+          <label className="create-bill__label">Payment Type:</label>
+          <select
+            className="create-bill__input"
+            value={billHeader.paymentType || ''}
+            onChange={(e) => handleHeaderChange('paymentType', e.target.value)}
+          >
+            <option value="">— Not Specified —</option>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Credit Card">Credit Card</option>
+            <option value="Debit Card">Debit Card</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Cheque">Cheque</option>
+          </select>
+        </div>
+
         {/* Create new customer button — spans full width, below all fields */}
         {!isCreatingCustomer && !customerLinked && customerSearchTerm.length > 0 && (
           <div style={{ gridColumn: '1 / -1' }}>

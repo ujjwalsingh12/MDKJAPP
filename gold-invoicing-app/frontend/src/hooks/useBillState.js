@@ -28,7 +28,8 @@ export const useBillState = (editData = null) => {
       customerAddress: '',
       customerEmail: '',
       customerGstin: '',
-      customerCustId: ''
+      customerCustId: '',
+      paymentType: ''
     };
     return {
       billNumber: editData.bill_no,
@@ -38,7 +39,8 @@ export const useBillState = (editData = null) => {
       customerAddress: editData.customerAddress || '',
       customerEmail: editData.customerEmail || '',
       customerGstin: editData.customerGstin || '',
-      customerCustId: editData.cust_id || ''
+      customerCustId: editData.cust_id || '',
+      paymentType: editData.payment_type || ''
     };
   });
 

@@ -290,7 +290,8 @@ amount_max=50000         ← range: amount <= 50000
     "customerAddress": "Varanasi, UP",
     "customerEmail": "",
     "customerGstin": "",
-    "customerCustId": "RAMESH KUMAR-1"
+    "customerCustId": "RAMESH KUMAR-1",
+    "paymentType": "Cash"
   },
   "items": [
     {
@@ -516,7 +517,28 @@ Goal: Allow entries with a GSTIN not in `customer_details`.
 
 ---
 
-## 6. ViewTables Auto-Render Behavior
+---
+
+## 6. Pending / Partial Implementations
+
+### `payment_type` column on `bill` table
+
+**Status:** Frontend complete, backend + DB pending. See `PENDING_WORK.md` §1 for full details.
+
+| Layer | Status | Notes |
+|---|---|---|
+| Frontend state | ✅ Done | `billHeader.paymentType` in `useBillState.js` |
+| Frontend form | ✅ Done | Dropdown in `CustomerForm.jsx` |
+| Frontend preview | ✅ Done | `BillInfo.jsx` renders conditionally |
+| Frontend view/print | ✅ Done | `Bill.jsx` — print metadata + history badge |
+| Backend `insert_full_bill()` | ❌ Pending | Must extract `paymentType` from bill_header and INSERT into bill rows |
+| DB schema | ❌ Pending | `ALTER TABLE bill ADD COLUMN payment_type VARCHAR(30)` on both DBs |
+
+Until the backend is implemented, `paymentType` is accepted by the frontend but silently dropped by the backend. Existing bills fetched from DB will have `payment_type = null` → nothing is shown.
+
+---
+
+## 7. ViewTables Auto-Render Behavior
 
 ViewTables2 (and ViewTables) dynamically render all columns returned by the API. You do NOT need to update ViewTables when:
 - Adding a new column to a table (it will auto-appear)

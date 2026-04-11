@@ -83,6 +83,7 @@ export default function Bills() {
                     customerGstin: cust?.gstin || "",
                     customerAddress: cust?.address || "",
                     customerEmail: cust?.email || "",
+                    paymentType: first.payment_type || "",
                     grand_total,
                     cgst_amount,
                     sgst_amount,
@@ -149,6 +150,11 @@ export default function Bills() {
                             <p className="bill-metadata-line">
                                 <strong>Date:</strong> {formatDate(printBill.dated)}
                             </p>
+                            {printBill.paymentType && (
+                                <p className="bill-metadata-line">
+                                    <strong>Payment:</strong> {printBill.paymentType}
+                                </p>
+                            )}
                         </div>
                     </div>
 
@@ -293,6 +299,9 @@ export default function Bills() {
                                             <span className="bills__history-billno">{bill.bill_no}</span>
                                             <span className="bills__history-customer">{bill.customerName}</span>
                                             <span className="bills__history-date">{formatDate(bill.dated)}</span>
+                                            {bill.paymentType && (
+                                                <span className="bills__history-payment">{bill.paymentType}</span>
+                                            )}
                                             <span className="bills__history-count">
                                                 {bill.items.length} item{bill.items.length !== 1 ? "s" : ""}
                                             </span>

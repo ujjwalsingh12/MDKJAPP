@@ -34,6 +34,11 @@ const BillInfo = ({ billHeader }) => {
             year: 'numeric'
           }).replace(/ /g, ' ')}
         </p>
+        {billHeader.paymentType && (
+          <p className="bill-metadata-line">
+            <strong>Payment:</strong> {billHeader.paymentType}
+          </p>
+        )}
       </div>
     </div>
   );
