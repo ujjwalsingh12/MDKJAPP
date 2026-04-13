@@ -5,6 +5,32 @@ Entries are in reverse chronological order (newest first).
 
 ---
 
+## 2026-04-13
+
+### chore — Migrate from 3-container Docker dev to production-ready serving
+
+**Phase 1: Drop Vite container (Docker, 2 containers)**
+- `frontend/src/api/rajsi.js` + `mdkj.js`: API base URL now reads `VITE_API_BASE` env var (fallback: `http://localhost:5003/api/queries`)
+- `frontend/.env.production`: sets `VITE_API_BASE=/api/queries` — relative URL baked into production build, no localhost hardcode
+- `backend/app/__init__.py`: added SPA static file serving + React Router catch-all (`/<path:path>`); registered after blueprints so `/api/*` routes always win; `FRONTEND_DIR` resolved via `pathlib.Path` from `FRONTEND_DIST` env var
+- `backend/requirements.txt`: added `gunicorn` (Linux/Docker) and `waitress` (Windows native)
+- `backend/Dockerfile`: CMD changed from `flask run` to `gunicorn wsgi:app -w 2 -b 0.0.0.0:5003 --timeout 60`
+- `docker-compose.yml`: removed `frontend:` service; added `./frontend/dist:/app/frontend_dist` volume mount to backend
+- `.env`: added `FRONTEND_DIST=/app/frontend_dist`
+- `build-and-run.bat` + `build-and-run.sh`: new single-click launchers (npm build → docker compose up → open browser)
+
+**Phase 2: No Docker — native Windows**
+- `.env.local`: new env template for native Windows (`@localhost` not `@db`, `FLASK_ENV=production`, `FRONTEND_DIST=../frontend/dist`)
+- `setup.bat`: one-time setup — creates Python venv, pip install, initialises both PostgreSQL databases
+- `start.bat`: daily launcher — starts PG Windows service if stopped, launches via `waitress-serve`, opens browser
+- `backup.bat`: timestamped `pg_dump` of both databases, auto-deletes backups older than 30 days
+- `.gitattributes`: forces CRLF line endings for `.bat`/`.ps1` files on Windows checkout (WORA safety)
+- `Migration from docker to local.md`: comprehensive reference for both phases including WORA gotchas, verification checklist
+
+**Docs updated:** `INSTALL.md`, `SETUP_NEW_MACHINE.md`, `CODEBASE.md`, `MULTI_COMPANY.md`, `DEPENDENCY_MAP.md`, `backend/README.md`
+
+---
+
 ## 2026-04-11
 
 ### feat — `payment_type` field on bill (frontend only; backend pending)

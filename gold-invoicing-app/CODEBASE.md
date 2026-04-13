@@ -21,8 +21,12 @@ gold-invoicing-app/
 
 ```
 [React Frontend] → HTTP (Axios) → [Flask Backend] → [PostgreSQL DB]
-      :5173 (dev)                      :5003              :5432
+  served by Flask                      :5003              :5432
+       :5003
 ```
+
+React is built to static files (`npm run build → dist/`) and served directly by
+Flask. There is no separate frontend server. Everything runs through port 5003.
 
 All financial writes go through PostgreSQL **stored procedures** (`unified_insert_journal_entry`, `unified_update_journal_entry`, `unified_delete_journal_entry`). The Flask layer just validates inputs and wraps DB calls in explicit transactions.
 
@@ -68,12 +72,19 @@ A flat BIS government hallmarking fee charged per piece on bills.
 ## Running the App
 
 ```bash
-# Start everything (DB + backend + frontend)
-docker-compose up --build
+# First time or after frontend code changes (builds React then starts containers)
+./build-and-run.sh          # Mac/Linux
+# build-and-run.bat         # Windows (double-click)
+
+# Daily start (when dist/ is already built)
+docker compose up -d
+
+# Stop
+docker compose down
 
 # Database operations
-docker exec -t gold_pg pg_dump -U postgres gold_db > gold_db_dump.sql   # dump
-docker exec -it gold_pg psql -U postgres -d gold_db                       # psql shell
+docker exec -t gold_pg pg_dump -U postgres gold_db_rajsi > schema_rajsi.sql
+docker exec -it gold_pg psql -U postgres -d gold_db_rajsi   # psql shell
 ```
 
 ---

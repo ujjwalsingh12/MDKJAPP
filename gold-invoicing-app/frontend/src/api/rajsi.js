@@ -1,6 +1,6 @@
 import { makeApi } from './_factory';
 
-const API_BASE = 'http://localhost:5003/api/queries';
+const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:5003/api/queries';
 
 export const {
     insertUnifiedEntry,

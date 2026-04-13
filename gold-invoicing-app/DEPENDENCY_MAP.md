@@ -392,11 +392,14 @@ If you rename any of these DB columns, you must update the corresponding fronten
 | `last_updated` | bill_credit_summary | Stock.jsx | `row.last_updated` |
 
 ### API Base URL
-Hardcoded in one place only: `frontend/src/api/index.jsx`
+Defined in two places — `frontend/src/api/rajsi.js` and `frontend/src/api/mdkj.js`:
 ```js
-const API_BASE = 'http://localhost:5003/api/queries';
+const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:5003/api/queries';
 ```
-Change here if the backend port or path changes.
+- In dev (`npm run dev`): `VITE_API_BASE` is unset → falls back to `http://localhost:5003/api/queries`
+- In production build: `frontend/.env.production` sets `VITE_API_BASE=/api/queries` (relative URL, same-origin)
+
+To change the backend port: update `docker-compose.yml` port mapping AND set `VITE_API_BASE` in `.env` (dev) or `.env.production` (build).
 
 ### Password for `/free` endpoint
 Hardcoded in `backend/app/routes/queries.py`:
@@ -493,7 +496,9 @@ Goal: Allow entries with a GSTIN not in `customer_details`.
 | Layer | Files to Update |
 |---|---|
 | Backend | `docker-compose.yml` — port mapping |
-| Frontend | `frontend/src/api/index.jsx:API_BASE` — only one place |
+| Frontend | `VITE_API_BASE` in `.env` (dev) and `frontend/.env.production` (build) |
+
+Note: In production builds the API URL is `/api/queries` (relative), so port changes don't affect the built artifact — only the Docker port mapping matters.
 
 ---
 

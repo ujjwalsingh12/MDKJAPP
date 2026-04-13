@@ -32,7 +32,7 @@ It will ask which company to activate (rajsi or mdkj), then build and start ever
 
 ### 3. Open the app
 
-- **Frontend:** http://localhost:5173
+- **App (frontend + API):** http://localhost:5003
 - **API health:** http://localhost:5003/api/queries/health
 
 That's it.
@@ -42,11 +42,18 @@ That's it.
 ## Day-to-Day Commands
 
 ```bash
-docker-compose up -d        # start everything
-docker-compose down         # stop everything
+# Start everything (builds frontend if dist/ doesn't exist)
+./build-and-run.sh          # Mac/Linux
+# build-and-run.bat         # Windows (double-click)
+
+docker compose up -d        # start containers only (when dist/ already built)
+docker compose down         # stop everything
 ./switch.sh rajsi           # switch to Rajsi Art Jewels
 ./switch.sh mdkj            # switch to MDKJ Jewellers
 ```
+
+> **Note:** The frontend (React) is now served by Flask at port 5003.
+> Port 5173 (Vite dev server) is no longer used in normal operation.
 
 ---
 
@@ -78,7 +85,7 @@ Flask doesn't auto-reload inside Docker. Restart the backend:
 docker-compose restart backend
 ```
 
-**Port already in use (5173, 5003, or 5432)**
+**Port already in use (5003 or 5432)**
 Stop whatever is using that port, or change the port mapping in `docker-compose.yml`.
 
 **Wipe everything and start fresh**

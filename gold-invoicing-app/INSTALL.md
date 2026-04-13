@@ -4,7 +4,9 @@ Follow these steps exactly. The whole process takes about 5–10 minutes.
 
 ---
 
-## Step 1 — Install Docker Desktop
+## Option A — With Docker (recommended if Docker Desktop is already installed)
+
+### Step 1 — Install Docker Desktop
 
 Docker is the only thing you need to install. It runs the entire app for you.
 
@@ -19,7 +21,7 @@ Docker is the only thing you need to install. It runs the entire app for you.
 
 ---
 
-## Step 2 — Download the App
+### Step 2 — Download the App
 
 You will receive a link or a ZIP file for the app. Download it and **unzip it** to a folder you can find easily, like your Desktop or Documents.
 
@@ -27,98 +29,67 @@ You should now have a folder called something like `gold-invoicing-app`.
 
 ---
 
-## Step 3 — Open Terminal
+### Step 3 — Launch the App
 
-**On Mac:**
-- Press `Cmd + Space`, type **Terminal**, press Enter
+**On Windows — double-click:**
+```
+build-and-run.bat
+```
 
-**On Windows:**
-- Press the Windows key, type **cmd**, press Enter
+**On Mac — open Terminal in the app folder and run:**
+```
+./build-and-run.sh
+```
+
+The script will:
+- Build the app interface (takes 2–5 minutes the first time)
+- Start the database and server automatically
+- Open the app in your browser
 
 ---
 
-## Step 4 — Go to the App Folder
+### Step 4 — Open the App
 
-In the terminal, type the following (replace the path with wherever you saved the folder):
+Your browser will open automatically. If it doesn't, go to:
 
-**Mac:**
-```
-cd ~/Desktop/gold-invoicing-app
-```
-
-**Windows:**
-```
-cd C:\Users\YourName\Desktop\gold-invoicing-app
-```
-
-Press Enter.
-
----
-
-## Step 5 — Run the Setup
-
-**Mac / Linux — paste this and press Enter:**
-```
-./setup.sh rajsi
-```
-
-**Windows (PowerShell) — paste this and press Enter:**
-```
-.\setup.ps1 rajsi
-```
-
-**Windows (Git Bash) — paste this and press Enter:**
-```
-bash setup.sh rajsi
-```
-
-The script will now:
-- Build the app (takes 2–5 minutes the first time — you'll see text scrolling)
-- Set up the database automatically
-- Start everything
-
-When you see this, it's done:
-
-```
-╔══════════════════════════════════════╗
-║         Setup complete!              ║
-╚══════════════════════════════════════╝
-```
-
----
-
-## Step 6 — Open the App
-
-Open your browser (Chrome or Firefox recommended) and go to:
-
-**http://localhost:5173**
+**http://localhost:5003**
 
 The billing app will load. You're all set.
 
 ---
 
-## Starting the App in the Future
+### Starting the App in the Future
 
-You only need to run the setup once. From the next day onwards:
+You only need to run `build-and-run` once. From the next day onwards:
 
 1. Make sure **Docker Desktop is open and running**
-2. Open Terminal and go to the app folder (same as Step 4)
-3. Run:
-```
-docker-compose up -d
-```
-4. Open your browser and go to **http://localhost:5173**
+2. Double-click **`build-and-run.bat`** (Windows) or run **`./build-and-run.sh`** (Mac)
+3. Browser opens automatically to **http://localhost:5003**
 
 ---
 
-## Stopping the App
+### Stopping the App
 
-When you're done for the day, open Terminal in the app folder and run:
+Open Terminal in the app folder and run:
 ```
-docker-compose down
+docker compose down
 ```
 
 This safely stops everything. Your data is always saved.
+
+---
+
+## Option B — Without Docker (native Windows, no Docker needed)
+
+See [Migration from docker to local.md](Migration%20from%20docker%20to%20local.md) — Phase 2 section for full instructions.
+
+**Short version:**
+1. Install PostgreSQL 15 for Windows
+2. Install Python 3.11+ for Windows
+3. Double-click `setup.bat` (one time only)
+4. Double-click `start.bat` every day
+
+App opens at **http://localhost:5003**. No Docker, no terminal needed.
 
 ---
 
@@ -126,23 +97,17 @@ This safely stops everything. Your data is always saved.
 
 **App not opening / blank screen**
 - Make sure Docker Desktop is running (check the menu bar / taskbar)
-- Wait 30 seconds after running `docker-compose up -d` and try again
+- Wait 30 seconds after running `build-and-run` and try again
 
-**"Permission denied" when running setup.sh (Mac)**
+**"Permission denied" when running build-and-run.sh (Mac)**
 - Run this first, then try again:
 ```
-chmod +x setup.sh
-./setup.sh rajsi
-```
-
-**"cannot be loaded because running scripts is disabled" (Windows PowerShell)**
-- Run this once in PowerShell to allow scripts, then try again:
-```
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+chmod +x build-and-run.sh
+./build-and-run.sh
 ```
 
 **Port already in use error**
-- Another app is using the same ports. Restart your computer and try again.
+- Another app is using port 5003. Restart your computer and try again.
 
 **Anything else**
 - Take a screenshot of the error and send it to your support contact.

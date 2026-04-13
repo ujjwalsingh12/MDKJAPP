@@ -1,0 +1,8 @@
+# Ensure Windows batch files always have CRLF line endings on checkout.
+# Without this, .bat files edited on Mac (LF only) may misbehave on Windows.
+*.bat   text eol=crlf
+*.ps1   text eol=crlf
+*.cmd   text eol=crlf
+
+# Normalise all other text files to LF
+*       text=auto

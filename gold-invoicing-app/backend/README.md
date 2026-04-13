@@ -30,38 +30,39 @@ app = create_app()
 #### `app/__init__.py`
 The actual application factory. Does everything:
 - Creates Flask app, loads `Config`
-- Enables **Flask-CORS** for all `/api/*` routes (so React on port 5173 can call Flask on 5003)
-- Calls `init_db(app)` to set up the database engine
+- Enables **Flask-CORS** for all `/api/*` routes
+- Calls `init_db(app)` to set up the dual database engines
 - Registers two active blueprints:
   - `customer_bp` at `/api/customers`
   - `queries_bp` at `/api/queries`
-- Defines a home route `/` returning a status message
+- Registers a catch-all route that serves the React production build from `FRONTEND_DIST`
+  (SPA fallback to `index.html` so React Router works on page refresh)
 
 ---
 
 ### Configuration
 
 #### `config.py`
-Holds the `Config` class. Reads all database credentials from **environment variables**:
-- `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`
-- Builds `SQLALCHEMY_DATABASE_URI` from them
+Holds the `Config` class. Reads from **environment variables**:
+- `DATABASE_URL_RAJSI` — full connection string for Rajsi Art Jewels DB
+- `DATABASE_URL_MDKJ` — full connection string for MDKJ Jewellers DB
 - `SECRET_KEY` defaults to `"dev"` if not set
 
-Set these in `.env` before running.
+Set these in `.env` (Docker) or `.env.local` (native Windows) before running.
 
 ---
 
 ### Database
 
 #### `db.py`
-Sets up the database connection layer. Defines:
-- `db` — Flask-SQLAlchemy instance
-- `engine` — raw SQLAlchemy engine (used by all active services)
-- `Session` — scoped session factory
-- `init_db(app)` — initializes engine and session bound to the app
-- `get_db_connection()` — returns a raw `engine.connect()` connection
+Sets up the **dual-engine** database connection layer. Defines:
+- `COMPANY_ENGINES` — dict mapping `'rajsi'` and `'mdkj'` to their SQLAlchemy engines
+- `init_db(app)` — creates both engines from `DATABASE_URL_RAJSI` / `DATABASE_URL_MDKJ`
+- `get_db_connection(company)` — returns a raw `engine.connect()` for the given company
 
-All service functions use `get_db_connection()` (raw engine) for explicit transaction control via `conn.begin()` / `trans.commit()` / `trans.rollback()`.
+The active company per request is set by `before_request` middleware reading the `X-Company` HTTP header, stored in `flask.g.company`.
+
+All service functions use `get_db_connection()` for explicit transaction control via `conn.begin()` / `trans.commit()` / `trans.rollback()`.
 
 ---
 
@@ -85,12 +86,19 @@ Customer inserts/reads go through `queries_bp` using the `customer_details` tabl
 ## Environment Variables Required
 
 ```
-DB_USER=postgres
-DB_PASSWORD=mysecret
-DB_HOST=db
-DB_PORT=5432
-DB_NAME=gold_db
+# Dual DB connection strings
+DATABASE_URL_RAJSI=postgresql://postgres:mysecret@db:5432/gold_db_rajsi
+DATABASE_URL_MDKJ=postgresql://postgres:mysecret@db:5432/gold_db_mdkj
+
+# Flask
 SECRET_KEY=your-secret-key
 FLASK_APP=wsgi.py
-FLASK_ENV=development
+FLASK_ENV=development       # use 'production' for native Windows installs
+
+# Frontend dist path (where Flask looks for built React files)
+FRONTEND_DIST=/app/frontend_dist   # Docker default
+# FRONTEND_DIST=../frontend/dist   # native Windows alternative
 ```
+
+> **Docker vs native Windows:** Docker uses `@db:5432` as the DB hostname (Docker internal DNS).
+> Native Windows installs use `@localhost:5432`. See `.env.local` for the Windows template.

@@ -7,4 +7,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-CMD ["flask", "run", "--host=0.0.0.0", "--port=5003"]
+CMD ["gunicorn", "wsgi:app", "-w", "2", "-b", "0.0.0.0:5003", "--timeout", "60"]

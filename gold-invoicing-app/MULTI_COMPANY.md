@@ -139,20 +139,23 @@ separate — they coexist in the same Postgres instance but share no data.
 Morning: working on Rajsi
 ──────────────────────────────────────────────────────
 (already active, nothing to do)
-docker-compose up -d
-npm run dev  (inside frontend/)
+./build-and-run.sh          # or double-click build-and-run.bat on Windows
+# App opens at http://localhost:5003
 
 Switch to MDKJ mid-day
 ──────────────────────────────────────────────────────
 ./switch.sh mdkj
-docker-compose restart backend
-(frontend reloads automatically)
+docker compose restart backend
+# Both companies are always served by the same Flask process via X-Company header.
+# switch.sh updates the .env so the correct DB URL loads on restart.
 
 Adding a new store detail (e.g. update Rajsi's address)
 ──────────────────────────────────────────────────────
 Edit .env.rajsi
 ./switch.sh rajsi          # re-applies the file
-docker-compose restart backend
+docker compose restart backend
+# Then rebuild frontend so the new VITE_STORE_* values are baked in:
+cd frontend && npm run build && cd ..
 git add .env.rajsi && git commit -m "update Rajsi address"
 
 Setting up a third company later
