@@ -55,4 +55,4 @@ Thumbs.db
 *~
 
 # Git specific
-*.orig
+*.orig.claude/
